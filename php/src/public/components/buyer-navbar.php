@@ -2,11 +2,21 @@
 ?>
 <nav class="navbar">
     <div class="navbar-container">
-        <div id="buyerNavbar" class="navbar-content" style="display: flex; width: 100%; align-items: center; justify-content: space-between;">
+        <div id="buyerNavbar" class="navbar-content">
             <a href="#" class="navbar-logo">
                 <div class="logo-icon">🛍️</div>
                 <span>Nimonspedia</span>
             </a>
+            <div class="search-bar">
+                <form action="search.php" method="GET" class="search-form">
+                    <input 
+                        type="text" 
+                        name="query"
+                        class="search-input"
+                        placeholder="Cari produk, toko, atau kategori..."
+                    >
+                </form>
+            </div>
             <div class="navbar-buyer">
                 <div class="navbar-actions">
                     <a href="#" class="cart-icon" title="Shopping Cart">

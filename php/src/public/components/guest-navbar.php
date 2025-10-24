@@ -2,7 +2,7 @@
 ?>
 <nav class="navbar">
     <div class="navbar-container">
-        <div id="guestNavbar" class="navbar-content" style="display: flex; width: 100%; align-items: center; justify-content: space-between;">
+        <div id="guestNavbar" class="navbar-content" >
             <a href="#" class="navbar-logo">
                 <div class="logo-icon">🛍️</div>
                 <span>Nimonspedia</span>
