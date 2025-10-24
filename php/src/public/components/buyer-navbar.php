@@ -1,0 +1,39 @@
+<?php
+?>
+<nav class="navbar">
+    <div class="navbar-container">
+        <div id="buyerNavbar" class="navbar-content" style="display: flex; width: 100%; align-items: center; justify-content: space-between;">
+            <a href="#" class="navbar-logo">
+                <div class="logo-icon">🛍️</div>
+                <span>Nimonspedia</span>
+            </a>
+            <div class="navbar-buyer">
+                <div class="navbar-actions">
+                    <a href="#" class="cart-icon" title="Shopping Cart">
+                        🛒
+                        <span class="cart-badge">3</span>
+                    </a>      
+                    <div class="balance-display" onclick="openTopupModal()">
+                        <span>Balance: Rp 1.250.000</span>
+                    </div>
+                    <div class="user-menu">
+                        <div class="user-avatar" onclick="toggleBuyerDropdown()">YA</div>
+                        <div class="dropdown-menu" id="buyerDropdown">
+                            <a href="#" class="dropdown-item">
+                                <span>Profile</span>
+                            </a>
+                            <a href="#" class="dropdown-item">
+                                <span>Order History</span>
+                            </a>
+                            <button class="dropdown-item logout" onclick="handleLogout()">
+                                <span>Logout</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</nav>
+
+
