@@ -1,0 +1,217 @@
+<?php
+
+/**
+ * Utility functions for the application
+ */
+
+/**
+ * Sanitize output to prevent XSS attacks
+ */
+function escape($value) {
+    return htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
+}
+
+/**
+ * Check if user is logged in
+ */
+function isLoggedIn() {
+    return isset($_SESSION['user_id']);
+}
+
+/**
+ * Get current user ID
+ */
+function getCurrentUserId() {
+    return $_SESSION['user_id'] ?? null;
+}
+
+/**
+ * Get current user role
+ */
+function getCurrentUserRole() {
+    return $_SESSION['user_role'] ?? null;
+}
+
+/**
+ * Check if current user is a buyer
+ */
+function isBuyer() {
+    return getCurrentUserRole() === 'BUYER';
+}
+
+/**
+ * Check if current user is a seller
+ */
+function isSeller() {
+    return getCurrentUserRole() === 'SELLER';
+}
+
+/**
+ * Redirect to a URL
+ */
+function redirect($url) {
+    header("Location: $url");
+    exit;
+}
+
+/**
+ * Return JSON response
+ */
+function jsonResponse($data, $statusCode = 200) {
+    http_response_code($statusCode);
+    header('Content-Type: application/json');
+    echo json_encode($data);
+    exit;
+}
+
+/**
+ * Validate required fields
+ */
+function validateRequired($fields, $data) {
+    $errors = [];
+    foreach ($fields as $field) {
+        if (!isset($data[$field]) || empty(trim($data[$field]))) {
+            $errors[] = ucfirst($field) . ' is required';
+        }
+    }
+    return $errors;
+}
+
+/**
+ * Validate email format
+ */
+function validateEmail($email) {
+    return filter_var($email, FILTER_VALIDATE_EMAIL) !== false;
+}
+
+/**
+ * Validate password strength
+ */
+function validatePassword($password) {
+    $errors = [];
+    
+    if (strlen($password) < 8) {
+        $errors[] = 'Password must be at least 8 characters long';
+    }
+    
+    if (!preg_match('/[A-Z]/', $password)) {
+        $errors[] = 'Password must contain at least one uppercase letter';
+    }
+    
+    if (!preg_match('/[a-z]/', $password)) {
+        $errors[] = 'Password must contain at least one lowercase letter';
+    }
+    
+    if (!preg_match('/[0-9]/', $password)) {
+        $errors[] = 'Password must contain at least one number';
+    }
+    
+    if (!preg_match('/[^A-Za-z0-9]/', $password)) {
+        $errors[] = 'Password must contain at least one special character';
+    }
+    
+    return $errors;
+}
+
+/**
+ * Hash password
+ */
+function hashPassword($password) {
+    return password_hash($password, PASSWORD_DEFAULT);
+}
+
+/**
+ * Verify password
+ */
+function verifyPassword($password, $hash) {
+    return password_verify($password, $hash);
+}
+
+/**
+ * Format currency (Indonesian Rupiah)
+ */
+function formatCurrency($amount) {
+    return 'Rp ' . number_format($amount, 0, ',', '.');
+}
+
+/**
+ * Upload file helper
+ */
+function uploadFile($file, $uploadDir = 'public/uploads/') {
+    $allowedTypes = ['jpg', 'jpeg', 'png', 'webp'];
+    $maxSize = 2 * 1024 * 1024; // 2MB
+    
+    if (!isset($file['tmp_name']) || $file['error'] !== UPLOAD_ERR_OK) {
+        throw new Exception('File upload error');
+    }
+    
+    if ($file['size'] > $maxSize) {
+        throw new Exception('File too large (max 2MB)');
+    }
+    
+    $extension = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
+    if (!in_array($extension, $allowedTypes)) {
+        throw new Exception('Invalid file type. Only JPG, JPEG, PNG, and WebP are allowed');
+    }
+    
+    $filename = uniqid() . '.' . $extension;
+    $destination = $uploadDir . $filename;
+    
+    if (!is_dir($uploadDir)) {
+        mkdir($uploadDir, 0755, true);
+    }
+    
+    if (!move_uploaded_file($file['tmp_name'], $destination)) {
+        throw new Exception('Failed to upload file');
+    }
+    
+    return $destination;
+}
+
+/**
+ * Generate CSRF token
+ */
+function generateCSRFToken() {
+    if (!isset($_SESSION['csrf_token'])) {
+        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+    }
+    return $_SESSION['csrf_token'];
+}
+
+/**
+ * Verify CSRF token
+ */
+function verifyCSRFToken($token) {
+    return isset($_SESSION['csrf_token']) && hash_equals($_SESSION['csrf_token'], $token);
+}
+
+/**
+ * Require authentication
+ */
+function requireAuth() {
+    if (!isLoggedIn()) {
+        redirect('/login');
+    }
+}
+
+/**
+ * Require buyer role
+ */
+function requireBuyer() {
+    requireAuth();
+    if (!isBuyer()) {
+        http_response_code(403);
+        die('Access denied');
+    }
+}
+
+/**
+ * Require seller role
+ */
+function requireSeller() {
+    requireAuth();
+    if (!isSeller()) {
+        http_response_code(403);
+        die('Access denied');
+    }
+}
