@@ -47,8 +47,6 @@ class AuthController extends BaseController {
         $email = $_POST['email'];
         $password = $_POST['password'];
 
-        echo "username: $username, email: $email, password: $password\n";
-
 
         // cek apakah user ada 
         $stmt = $this->db->query(
@@ -60,13 +58,18 @@ class AuthController extends BaseController {
 
             // user ada, cek apakah password dan email benar
             $user = $stmt->fetch();
-            print_r($user);
 
             if (isset($user) && password_verify($_POST['password'], $user['password']) && $email === $user['email']) {
-                // User found, log in the user
-
+                
+                // set session
                 $_SESSION['user_id'] = $user['user_id'];
-                $this->redirect('/login');
+                $_SESSION['role'] = $user['role'];
+
+                if ($user['role'] === 'BUYER') {
+                    $this->redirect('/products');
+                } else { // seller
+                    $this->redirect('/dashboard');
+                }
             } else {
                 // Invalid password or email
                 $this->render('auth/login', [
@@ -85,30 +88,6 @@ class AuthController extends BaseController {
                 'hideNavbar' => true
             ]);
         }
-
-    //     if ($stmt->rowCount() > 0) {
-    //         // User found, verify password
-    //         $user = $stmt->fetch();
-    //         if (password_verify($_POST['password'], $user['password'])) {
-    //             // Password is correct, log in the user
-    //             $_SESSION['user_id'] = $user['id'];
-    //             $this->redirect('/dashboard');
-    //         } else {
-    //             // Invalid password
-    //             $this->render('auth/login', [
-    //                 'error' => 'Invalid email or password',
-    //                 'title' => 'Login - Nimonspedia',
-    //                 'hideNavbar' => true
-    //             ]);
-    //         }
-    //     } else {
-    //         // User not found
-    //         $this->render('auth/login', [
-    //             'error' => 'Invalid email or password',
-    //             'title' => 'Login - Nimonspedia',
-    //             'hideNavbar' => true
-    //         ]);
-    //     }
     }
     
     private function handleRegister() {
@@ -132,7 +111,23 @@ class AuthController extends BaseController {
     
     public function logout() {
         // TODO: Implement logout logic
+        session_start();
         session_destroy();
-        $this->redirect('/login');
+
+        // Cek apakah request via AJAX (bisa menggunakan header X-Requested-With)
+        $isAjax = isset($_SERVER['HTTP_X_REQUESTED_WITH']) && 
+                strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest';
+
+        if ($isAjax) {
+            // Kirim response JSON
+            header('Content-Type: application/json');
+            echo json_encode([
+                'status' => 'success',
+                'message' => 'Logout berhasil'
+            ]);
+        } else {
+            // Jika bukan AJAX, redirect biasa
+            $this->redirect('/login');
+        }
     }
 }

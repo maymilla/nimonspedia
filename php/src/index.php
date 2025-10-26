@@ -20,14 +20,19 @@ $router = new Router();
 $requestUri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 $requestMethod = $_SERVER['REQUEST_METHOD'];
 
+
 // Remove the base path if running in a subdirectory
 $basePath = '';
 if (!empty($basePath)) {
     $requestUri = substr($requestUri, strlen($basePath));
 }
 
+
 // Route the request
 try {
+    // echo "uri : $requestUri<br>";
+    // echo "method : $requestMethod<br>";
+
     $router->route($requestMethod, $requestUri);
 } catch (Exception $e) {
     // Handle routing errors
@@ -39,3 +44,4 @@ try {
     echo "<p><strong>Request Method:</strong> " . $requestMethod . "</p>";
     echo "<pre>" . $e->getTraceAsString() . "</pre>";
 }
+

@@ -14,10 +14,10 @@ CREATE TYPE order_status AS ENUM ('waiting_approval', 'approved', 'rejected', 'o
 -- Create User table
 CREATE TABLE "User" (
     user_id SERIAL PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
     email VARCHAR(255) UNIQUE NOT NULL,
     password VARCHAR(255) NOT NULL,
     role user_role NOT NULL,
-    name VARCHAR(255) NOT NULL,
     address TEXT NOT NULL,
     balance INTEGER DEFAULT 0,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,

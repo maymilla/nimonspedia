@@ -37,7 +37,7 @@
                 <div class="seller-balance">
                     <span>Balance: Rp 5.000.000</span>
                 </div>
-                <button class="seller-logout" onclick="handleLogout()">Logout</button>
+                <button class="seller-logout" id="logoutBtn">Logout</button>
             </div>
         </div>
     </div>

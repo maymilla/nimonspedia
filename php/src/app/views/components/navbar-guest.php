@@ -9,8 +9,8 @@
             </a>
         </div>
         <div class="navbar-guest">
-            <a href="#" class="btn btn-secondary">Login</a>
-            <a href="#" class="btn btn-primary">Register</a>
+            <a href="/login" class="btn btn-secondary">Login</a>
+            <a href="/register" class="btn btn-primary">Register</a>
         </div>
     </div>
 </nav>

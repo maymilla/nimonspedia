@@ -35,7 +35,7 @@
                             <a href="#" class="dropdown-item">
                                 <span>Order History</span>
                             </a>
-                            <button class="dropdown-item logout" onclick="handleLogout()">
+                            <button class="dropdown-item logout" id="logoutBtn">
                                 <span>Logout</span>
                             </button>
                         </div>
