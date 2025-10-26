@@ -13,9 +13,10 @@ class Router {
 
         // Public routes (no auth required)
         $this->get('/', 'HomeController@index');
+
         $this->get('/login', 'AuthController@login');
         $this->post('/login', 'AuthController@login');
-        $this->get('/register', 'AuthController@showRegister');
+        $this->get('/register', 'AuthController@register');
         $this->post('/register', 'AuthController@register');
         $this->get('/products', 'ProductController@index');
         $this->get('/products/{id}', 'ProductController@show');
