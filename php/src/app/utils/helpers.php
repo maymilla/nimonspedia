@@ -29,7 +29,7 @@ function getCurrentUserId() {
  * Get current user role
  */
 function getCurrentUserRole() {
-    return $_SESSION['user_role'] ?? null;
+    return $_SESSION['role'] ?? null;
 }
 
 /**

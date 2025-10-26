@@ -1,6 +1,4 @@
 <?php
-// filepath: php/src/app/controllers/AuthController.php
-
 class AuthController extends BaseController {
     
     public function login() {
@@ -9,12 +7,11 @@ class AuthController extends BaseController {
 
             $stmt = $this->db->query('SELECT * FROM "User"');
             $userdata = $stmt->fetchAll();
-            print_r($userdata);
+            // var_dump($userdata);
 
-            // Render login form with layout
             $this->render('auth/login', [
                 'title' => 'Login - Nimonspedia',
-                'hideNavbar' => true  // Don't show navbar on login page
+                'hideNavbar' => true  
                 
             ]);
         } else if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -25,7 +22,6 @@ class AuthController extends BaseController {
     
     public function register() {
         if ($_SERVER['REQUEST_METHOD'] === 'GET') {
-            // Render register form with layout
 
 
             $stmt = $this->db->query('SELECT * FROM "User"');
@@ -33,11 +29,10 @@ class AuthController extends BaseController {
 
             $this->render('auth/register', [
                 'title' => 'Register - Nimonspedia',
-                'hideNavbar' => true,  // Don't show navbar on register page
+                'hideNavbar' => true,  
                 'users' => $userdata
             ]);
         } else if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            // Handle register POST request
             $this->handleRegister();
         }
     }
@@ -97,7 +92,22 @@ class AuthController extends BaseController {
         $role = $_POST['role'];
         $address = $_POST['address'];
 
+        // cek apakah email atau username sudah terdaftar
+        $stmt = $this->db->query(
+            'SELECT * FROM "User" WHERE email = ? OR name = ?',
+            [$email, $username]
+        );
 
+        if ($stmt->rowCount() > 0) {
+            $this->render('auth/register', [
+                'error' => 'Email or username already registered',
+                'title' => 'Register - Nimonspedia',
+                'hideNavbar' => true
+            ]);
+            return;
+        }
+
+        // simpan ke database
         $stmt = $this->db->query(
             'INSERT INTO "User" (email, password, role, name, address) VALUES (?,?,?,?,?)',
             [$email, $password, $role, $username, $address]
@@ -105,16 +115,30 @@ class AuthController extends BaseController {
 
         
         // redirect ke login page 
+        
         header("Location: /login");
         exit;
     }
     
     public function logout() {
-        // TODO: Implement logout logic
         session_start();
+        $_SESSION = [];
         session_destroy();
 
-        // Cek apakah request via AJAX (bisa menggunakan header X-Requested-With)
+        // Hapus cookie session di browser
+        if (ini_get("session.use_cookies")) {
+            $params = session_get_cookie_params();
+            setcookie(
+                session_name(), 
+                '', 
+                time() - 42000,
+                $params["path"], 
+                $params["domain"],
+                $params["secure"], 
+                $params["httponly"]
+            );
+        }
+
         $isAjax = isset($_SERVER['HTTP_X_REQUESTED_WITH']) && 
                 strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest';
 

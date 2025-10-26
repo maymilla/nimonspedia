@@ -19,40 +19,42 @@ class Router {
         $this->get('/register', 'AuthController@register');
         $this->post('/register', 'AuthController@register');
         $this->get('/products', 'ProductController@index');
-        $this->get('/products/{id}', 'ProductController@show');
-        $this->get('/stores/{id}', 'StoreController@show');
+        $this->get('/products/{id}', 'ProductController@index');
+        $this->get('/stores/{id}', 'StoreController@index');
         
         // API routes (AJAX endpoints)
         $this->post('/api/products/search', 'ProductController@search');
-        $this->post('/api/cart/add', 'CartController@add');
-        $this->get('/api/cart', 'CartController@index');
-        $this->put('/api/cart/{id}', 'CartController@update');
-        $this->delete('/api/cart/{id}', 'CartController@remove');
+        $this->post('/api/shoppingcart/add', 'ShoppingCartController@add');
+        $this->get('/api/shoppingcart', 'ShoppingCartController@index');
+        $this->put('/api/shoppingcart/{id}', 'ShoppingCartController@update');
+        $this->delete('/api/shoppingcart/{id}', 'ShoppingCartController@remove');
         
         // Authenticated routes (auth required)
         $this->get('/logout', 'AuthController@logout');
+        $this->post('/logout', 'AuthController@logout');
         
         // Buyer routes
-        $this->get('/cart', 'CartController@show');
-        $this->get('/checkout', 'CheckoutController@show');
+        $this->get('/shoppingcart', 'ShoppingCartController@index');
+        $this->get('/checkout', 'CheckoutController@index');
         $this->post('/checkout', 'CheckoutController@process');
         $this->get('/orders', 'OrderController@buyerIndex');
-        $this->get('/profile', 'ProfileController@show');
+        $this->get('/orderhistory', 'OrderHistoryController@index');
+        $this->get('/profile', 'ProfileController@index');
         $this->put('/profile', 'ProfileController@update');
         $this->post('/balance/topup', 'ProfileController@topup');
         
         // Seller routes
         $this->get('/dashboard', 'DashboardController@index');
-        $this->get('/seller/products', 'SellerProductController@index');
-        $this->get('/seller/products/create', 'SellerProductController@create');
-        $this->post('/seller/products', 'SellerProductController@store');
-        $this->get('/seller/products/{id}/edit', 'SellerProductController@edit');
-        $this->put('/seller/products/{id}', 'SellerProductController@update');
-        $this->delete('/seller/products/{id}', 'SellerProductController@destroy');
-        $this->get('/seller/orders', 'SellerOrderController@index');
-        $this->put('/seller/orders/{id}/approve', 'SellerOrderController@approve');
-        $this->put('/seller/orders/{id}/reject', 'SellerOrderController@reject');
-        $this->put('/seller/orders/{id}/ship', 'SellerOrderController@ship');
+        $this->get('/productmanagement', 'ProductManagementController@index');
+        $this->get('/productmanagement/create', 'ProductManagementController@create');
+        $this->post('/productmanagement', 'ProductManagementController@store');
+        $this->get('/productmanagement/{id}/edit', 'ProductManagementController@edit');
+        $this->put('/productmanagement/{id}', 'ProductManagementController@update');
+        $this->delete('/productmanagement/{id}', 'ProductManagementController@destroy');
+        $this->get('/ordermanagement', 'OrderManagementController@index');
+        $this->put('/ordermanagement/{id}/approve', 'OrderManagementController@approve');
+        $this->put('/ordermanagement/{id}/reject', 'OrderManagementController@reject');
+        $this->put('/ordermanagement/{id}/ship', 'OrderManagementController@ship');
     }
     
     public function get($path, $handler) {

@@ -5,22 +5,22 @@
     <div class="navbar-container">
         <div id="sellerNavbar" class="navbar-content">
             <div class="navbar-seller">
-                <a href="#" class="navbar-logo">
+                <a href="/dashboard" class="navbar-logo">
                     <div class="logo-icon">🛍️</div>
                     <span>Nimonspedia</span>
                 </a>
     
                 <div class="seller-nav-menu" onclick="toggleSellerDropdown()">
-                    <a href="#" class="nav-link">Menu</a>
+                    <span class="nav-link">Menu</span>
                 </div>
                 <div class="dropdown-menu" id="sellerDropdown">
-                    <a href="#" class="dropdown-item">
+                    <a href="/dashboard" class="dropdown-item">
                         <span>Dashboard</span>
                     </a>
-                    <a href="#" class="dropdown-item">
+                    <a href="/productmanagement" class="dropdown-item">
                         <span>Products</span>
                     </a>
-                    <a href="#" class="dropdown-item">
+                    <a href="/ordermanagement" class="dropdown-item">
                         <span>Orders</span>
                     </a>
                 </div>

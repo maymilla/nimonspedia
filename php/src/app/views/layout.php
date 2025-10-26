@@ -17,27 +17,23 @@
     if (!isset($hideNavbar) || !$hideNavbar):
         switch ($role) {
             case 'SELLER':
-                include __DIR__ . '/components/navbar-seller.php';
+                include __DIR__ . '/components/navbarSeller.php';
                 break;
             case 'BUYER':
-                include __DIR__ . '/components/navbar-buyer.php';
+                include __DIR__ . '/components/navbarBuyer.php';
                 break;
             default:
-                include __DIR__ . '/components/navbar-guest.php';
+                include __DIR__ . '/components/navbarGuest.php';
                 break;
         }
     endif; 
     ?>
     
+    <script src="https://cdn.quilljs.com/1.3.6/quill.min.js"></script>
+    <script src="/public/js/app.js"></script>
     <main class="main-content">
         <?= $content ?? '' ?>
     </main>
-    <script src="https://cdn.quilljs.com/1.3.6/quill.min.js"></script>
-    <script src="/public/js/app.js"></script>
-    <script>
-        console.log(window.location.href);      // URL lengkap
-        console.log(window.location.pathname);  // path setelah domain
-    </script>
     
     <?php if (isset($additionalScripts)): ?>
         <?= $additionalScripts ?>

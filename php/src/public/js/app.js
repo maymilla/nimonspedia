@@ -14,6 +14,7 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 
+
 // seller
 function toggleSellerDropdown() {
     const dropdown = document.getElementById('sellerDropdown');
