@@ -9,7 +9,7 @@
         <!-- <pre><?php var_dump($users); ?></pre> -->
 
         
-        <form action="/register" method="POST" class="auth-form">
+        <form action="/register" method="POST" class="auth-form" enctype="multipart/form-data">
             <!-- Pilih role -->
             <label>
                 <input type="radio" name="role" value="BUYER" checked> Buyer
@@ -21,35 +21,35 @@
             <ul>
                 <li>
                     <label for="username">Username</label>
-                    <input type="text" id="username" name="username" required>
+                    <input type="text" id="username" name="username" >
                 </li>
                 
                 <li>
                     <label for="email">Email: </label>
-                    <input type="email" id="email" name="email" required>
+                    <input type="email" id="email" name="email" >
                 </li>
                 <li>
                     <label for="password">Password: </label>
-                    <input type="password" id="password" name="password" required>
+                    <input type="password" id="password" name="password" >
                 </li>
                 <li>
                     <label for="address">Address: </label>
-                    <input type="text" id="address" name="address" required>
+                    <input type="text" id="address" name="address" >
                 </li>
 
                 <!-- Fields khusus Seller -->
-                <!-- <li class="seller-only">
+                <li class="seller-only">
                     <label for="store_name">Nama Toko: </label>
                     <input type="text" id="store_name" name="store_name" required>
                 </li>
                 <li class="seller-only">
                     <label for="store_description">Deskripsi Toko:</label>
                     <textarea name="store_description" id="store_description" rows="6" cols="50" required></textarea>
-                </li> -->
-                <!-- <li class="seller-only">
+                </li>
+                <li class="seller-only">
                     <label for="logo">Logo: </label>
-                    <input type="file" id="logo" name="logo" accept=".png, .jpg, .jpeg" required>
-                </li> -->
+                    <input type="file" id="logo" name="logo" accept=".png, .jpg, .jpeg" >
+                </li>
 
             </ul>
             

@@ -86,6 +86,7 @@ class AuthController extends BaseController {
     }
     
     private function handleRegister() {
+
         $username = $_POST['username'];
         $email = $_POST['email'];
         $password = password_hash($_POST['password'], PASSWORD_DEFAULT);
@@ -107,17 +108,65 @@ class AuthController extends BaseController {
             return;
         }
 
+        
         // simpan ke database
         $stmt = $this->db->query(
             'INSERT INTO "User" (email, password, role, name, address) VALUES (?,?,?,?,?)',
             [$email, $password, $role, $username, $address]
         );
+        
+        // ambil user id 
+        $stmt = $this->db->query(
+            'SELECT user_id FROM "User" WHERE email = ?',
+            [$email]
+        );
 
+        $user_id = $stmt->fetchColumn(); 
+
+        if (isset($_POST['role']) && $_POST['role'] === 'SELLER') {
+
+            // handle logo seller 
+            $targetDir = "public/upload/";
+    
+            if (isset($_FILES['logo']) && $_FILES['logo']['error'] === UPLOAD_ERR_OK) {
+                $fileTmpPath = $_FILES['logo']['tmp_name'];
+                $fileName = $_FILES['logo']['name'];
+                $fileExtension = pathinfo($fileName, PATHINFO_EXTENSION);
+                $newFileName = $username . '_logo.' . $fileExtension;
+    
+                $destPath = $targetDir . $newFileName;
+    
+                if (!move_uploaded_file($fileTmpPath, $destPath)) {
+                    // echo "Error moving the uploaded file.";
+                    $this->render('auth/register', [
+                        'error' => 'Error uploading logo file',
+                        'title' => 'Register - Nimonspedia',
+                        'hideNavbar' => true
+                    ]);
+                }
+            }
+
+            $store_name = $_POST['store_name'];
+            $store_description = $_POST['store_description'];
+
+
+            $stmt = $this->db->query(
+                'INSERT INTO Store (user_id, store_name, store_description, store_logo_path) VALUES (?,?,?,?)',
+                [$user_id, $store_name, $store_description, $destPath]
+            );
+
+        }
+            
         
-        // redirect ke login page 
-        
-        header("Location: /login");
-        exit;
+        // set session dan redirect ke login page 
+        $_SESSION['user_id'] = $user_id;
+        $_SESSION['role'] = $role;
+
+        if ($role === 'BUYER') {
+            $this->redirect('/products');
+        } else { // seller
+            $this->redirect('/dashboard');
+        }
     }
     
     public function logout() {
