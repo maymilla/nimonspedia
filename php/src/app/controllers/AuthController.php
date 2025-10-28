@@ -55,14 +55,24 @@ class AuthController extends BaseController {
             $user = $stmt->fetch();
 
             if (isset($user) && password_verify($_POST['password'], $user['password']) && $email === $user['email']) {
-                
-                // set session
-                $_SESSION['user_id'] = $user['user_id'];
-                $_SESSION['role'] = $user['role'];
 
+                // ambil path avatar jika ada 
+                // harusnya bisa lebih rapi kalo pake model (todo: bikin model)
+                if ($user['role'] === 'SELLER') {
+                    $stmt = $this->db->query(
+                        'SELECT store_logo_path FROM Store WHERE user_id = ?',
+                        [$user['user_id']]
+                    );
+                    $store = $stmt->fetch();
+                    $destPath = $store ? $store['store_logo_path'] : null;
+                }
+                
+                // set session dan redirect 
                 if ($user['role'] === 'BUYER') {
+                    $this->setSession($user['user_id'], $user['name'], $user['role']);
                     $this->redirect('/products');
                 } else { // seller
+                    $this->setSession($user['user_id'], $user['name'], $user['role'], $destPath);
                     $this->redirect('/dashboard');
                 }
             } else {
@@ -159,13 +169,24 @@ class AuthController extends BaseController {
             
         
         // set session dan redirect ke login page 
-        $_SESSION['user_id'] = $user_id;
-        $_SESSION['role'] = $role;
-
+        
         if ($role === 'BUYER') {
+            $this->setSession($user_id, $username, $role);
             $this->redirect('/products');
         } else { // seller
+            $this->setSession($user_id, $username, $role, $destPath);
             $this->redirect('/dashboard');
+        }
+    }
+
+    // masih bisa ditambah ya
+    private function setSession($user_id, $username, $role, $avatar_path = null) {
+        $_SESSION['user_id'] = $user_id;
+        $_SESSION['username'] = $username;
+        $_SESSION['role'] = $role;
+
+        if (isset($avatar_path)) {
+            $_SESSION['avatar_path'] = $avatar_path;
         }
     }
     
