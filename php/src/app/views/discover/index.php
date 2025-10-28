@@ -29,14 +29,15 @@
     $pagedProducts = array_slice($products, $start, $perPage);
 
     foreach ($pagedProducts as $p) {
-      $image = htmlspecialchars($p['image']);
-      $name = htmlspecialchars($p['name']);
+      $image = htmlspecialchars($p['main_image_path']);
+      $name = htmlspecialchars($p['product_name']);
       $price = htmlspecialchars($p['price']);
-      $rating = htmlspecialchars($p['rating']);
-      $sold = htmlspecialchars($p['sold']);
-      $store = htmlspecialchars($p['store']);
+      $stock = htmlspecialchars($p['stock']);
+      $store = htmlspecialchars($p['store_id']);
+      $rating = '4.5'; // Placeholder rating
+      $sold = '100';  // Placeholder sold count
 
-      include '../components/productCard.php';
+      include(__DIR__ . '/../components/productCard.php');
     }
     ?>
   </div>
