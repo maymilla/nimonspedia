@@ -70,15 +70,22 @@ class AuthController extends BaseController {
                 // set session dan redirect 
                 if ($user['role'] === 'BUYER') {
                     $this->setSession($user['user_id'], $user['name'], $user['role']);
-                    $this->redirect('/products');
+                    $this->render('components/productDiscovery', [
+                        'notification' => 'Login successful! Welcome to Nimonspedia',
+                        'notification_type' => 'success'
+                    ]);                
                 } else { // seller
                     $this->setSession($user['user_id'], $user['name'], $user['role'], $destPath);
-                    $this->redirect('/dashboard');
+                    $this->render('components/dashboard', [
+                        'notification' => 'Login successful! Welcome to Nimonspedia',
+                        'notification_type' => 'success'
+                    ]);
                 }
             } else {
                 // Invalid password or email
                 $this->render('auth/login', [
-                    'error' => 'Invalid email or password',
+                    'notification' => 'Invalid email or password',
+                    'notification_type' => 'error',
                     'title' => 'Login - Nimonspedia',
                     'hideNavbar' => true
                 ]);
@@ -88,7 +95,8 @@ class AuthController extends BaseController {
         } else {
             // User not found
             $this->render('auth/login', [
-                'error' => 'Invalid username',
+                'notification' => 'Invalid username',
+                'notification_type' => 'error',
                 'title' => 'Login - Nimonspedia',
                 'hideNavbar' => true
             ]);
@@ -111,7 +119,8 @@ class AuthController extends BaseController {
 
         if ($stmt->rowCount() > 0) {
             $this->render('auth/register', [
-                'error' => 'Email or username already registered',
+                'notification' => 'Email or username already registered',
+                'notification_type' => 'error',
                 'title' => 'Register - Nimonspedia',
                 'hideNavbar' => true
             ]);
@@ -149,7 +158,8 @@ class AuthController extends BaseController {
                 if (!move_uploaded_file($fileTmpPath, $destPath)) {
                     // echo "Error moving the uploaded file.";
                     $this->render('auth/register', [
-                        'error' => 'Error uploading logo file',
+                        'notification' => 'Error uploading logo file',
+                        'notification_type' => 'error',
                         'title' => 'Register - Nimonspedia',
                         'hideNavbar' => true
                     ]);
@@ -172,10 +182,16 @@ class AuthController extends BaseController {
         
         if ($role === 'BUYER') {
             $this->setSession($user_id, $username, $role);
-            $this->redirect('/products');
+            $this->render('components/productDiscovery', [
+                'notification' => 'Registration successful! Welcome to Nimonspedia',
+                'notification_type' => 'success'
+            ]);
         } else { // seller
             $this->setSession($user_id, $username, $role, $destPath);
-            $this->redirect('/dashboard');
+            $this->render('components/dashboard', [
+                'notification' => 'Registration successful! Welcome to Nimonspedia',
+                'notification_type' => 'success'
+            ]);
         }
     }
 
@@ -213,11 +229,12 @@ class AuthController extends BaseController {
                 strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest';
 
         if ($isAjax) {
-            // Kirim response JSON
-            header('Content-Type: application/json');
-            echo json_encode([
-                'status' => 'success',
-                'message' => 'Logout berhasil'
+            // redirect ke login page
+            $this->render('auth/login', [
+                'notification' => 'You have been logged out successfully',
+                'notification_type' => 'success',
+                'title' => 'Login - Nimonspedia',
+                'hideNavbar' => true
             ]);
         } else {
             // Jika bukan AJAX, redirect biasa

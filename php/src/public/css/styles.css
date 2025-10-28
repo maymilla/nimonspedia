@@ -341,19 +341,24 @@ ul {
     height: 100vh;
     display: flex;
     gap: 20px;
-    justify-content: center;
+    justify-content: flex-start;
     align-items: center;
     flex-direction: column;
     background-image: url(/public/assets/leaves.webp);
+    background-repeat: repeat;
+    background-size: auto;
+    background-position: center;
+    min-height: 100vh;
+    height: 100%;
 }
 
 .auth-logo {
     font-size: 50px;
     font-weight: 700;
+    margin-top: 40px;
     margin-bottom: 20px;
     text-decoration: none;
     color: var(--primary);
-
 }
 
 .auth-card {
@@ -364,6 +369,8 @@ ul {
     background-color: white;
     border-radius: 12px;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    min-width: 400px;
+
 }
 
 .auth-input-list {
@@ -379,11 +386,21 @@ ul {
 
 
 .auth-input {
-    border: 2px solid var(--neutral-200);
+    padding: 10px 16px 10px 10px;
+    border: 2px solid #e0e0e0;
     border-radius: 6px;
+    font-size: 14px;
+    background-color: white;
+    transition: all 0.3s ease;
+    outline: none;
     width: 100%;
-    height: 40px;
 }
+
+.auth-input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
 .auth-input::placeholder {
     color: #999;
 }
@@ -393,11 +410,54 @@ ul {
     font-weight: 700;
     color: var(--text-primary);
     text-align: center;
-    margin-bottom: -30px;
 }
 
 .auth-link {
     font-size: 14px;
     color: var(--text-secondary);
     text-align: center;
+    margin-bottom: 100px;
 }
+
+
+/* register */
+
+.auth-role-selection {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    flex-direction: row;
+}
+
+
+
+.auth-role-label {
+  padding: 10px 24px;
+  border: 2px solid #27ae60;
+  border-radius: 8px;
+  background-color: white;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  color: var(--primary);
+}
+
+.auth-role-label input[type="radio"] {
+  display: none;
+}
+
+.auth-role-label:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+}
+
+.auth-role-label:has(input[type="radio"]:checked) {
+    background-color: var(--primary);
+    color: white;
+}
+
+
+

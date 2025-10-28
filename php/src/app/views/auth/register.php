@@ -1,65 +1,55 @@
-<!-- placeholder -->
-<?php
-?>
-
 <div class="auth-container">
-    <div class="auth-card">
-        <h1>Register to Nimonspedia</h1>
+    <a href="/" class="auth-logo">
+        <span>Nimonspedia</span>
+    </a>    
+    <form action="/register" method="POST" class="auth-card" enctype="multipart/form-data">
 
-        <!-- <pre><?php var_dump($users); ?></pre> -->
+        <p class="auth-subtitle">Daftar</p>
 
-        
-        <form action="/register" method="POST" class="auth-form" enctype="multipart/form-data">
-            <!-- Pilih role -->
-            <label>
-                <input type="radio" name="role" value="BUYER" checked> Buyer
+        <!-- Pilih role -->
+        <div class="auth-role-selection">
+            <label class="auth-role-label">
+                <input class="auth-role-label" type="radio" name="role" value="BUYER" checked> Buyer
             </label>
-            <label>
-                <input type="radio" name="role" value="SELLER"> Seller
+            <label class="auth-role-label">
+                <input class="auth-role-label" type="radio" name="role" value="SELLER"> Seller
             </label>
+        </div>
 
-            <ul>
-                <li>
-                    <label for="username">Username</label>
-                    <input type="text" id="username" name="username" >
-                </li>
-                
-                <li>
-                    <label for="email">Email: </label>
-                    <input type="email" id="email" name="email" >
-                </li>
-                <li>
-                    <label for="password">Password: </label>
-                    <input type="password" id="password" name="password" >
-                </li>
-                <li>
-                    <label for="address">Address: </label>
-                    <input type="text" id="address" name="address" >
-                </li>
-
-                <!-- Fields khusus Seller -->
-                <li class="seller-only">
-                    <label for="store_name">Nama Toko: </label>
-                    <input type="text" id="store_name" name="store_name" required>
-                </li>
-                <li class="seller-only">
-                    <label for="store_description">Deskripsi Toko:</label>
-                    <textarea name="store_description" id="store_description" rows="6" cols="50" required></textarea>
-                </li>
-                <li class="seller-only">
-                    <label for="logo">Logo: </label>
-                    <input type="file" id="logo" name="logo" accept=".png, .jpg, .jpeg" >
-                </li>
-
-            </ul>
+         <ul class="auth-input-list">
+            <li class="auth-input-item">
+                <input class="auth-input" type="text" id="username" name="username" placeholder="Username" required>
+            </li>
             
-            <button type="submit" class="btn btn-primary">Register</button>
-        </form>
+            <li class="auth-input-item">
+                <input class="auth-input" type="email" id="email" name="email" placeholder="Email" required>
+            </li>
+            <li class="auth-input-item">
+                <input class="auth-input" type="password" id="password" name="password" placeholder="Password" required>
+            </li>
+            <li class="auth-input-item">
+                <input class="auth-input" type="text" id="address" name="address" placeholder="Address" required>
+            </li>
+
+            <!-- Fields khusus Seller -->
+            <li class="seller-only">
+                <input class="auth-input" type="text" id="store_name" name="store_name" placeholder="Nama Toko" required>
+            </li>
+            <li class="seller-only">
+                <textarea class="auth-input" name="store_description" id="store_description" rows="6" cols="50" placeholder="Deskripsi Toko" required></textarea>
+            </li>
+            <li class="seller-only">
+                <input class="auth-input" type="file" id="logo" name="logo" accept=".png, .jpg, .jpeg" >
+            </li>
+
+        </ul>
         
-        <p class="auth-link">
-            Already have an account? <a href="/login">Login here</a>
-        </p>
-    </div>
+        <button type="submit" class="btn btn-primary">Register</button>
+    </form>
+    
+    <p class="auth-link">
+        Sudah punya akun? <a href="/login">Login di sini</a>
+    </p>
 </div>
 
 

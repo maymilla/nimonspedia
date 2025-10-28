@@ -11,9 +11,18 @@
     <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
 </head>
 <body>
-    <?php 
-    $role = $_SESSION['role'] ?? null;
 
+    <?php 
+    // menampilkan notifikasi toast jika ada
+    if (isset($notification) && !empty($notification) && isset($notification_type) && !empty($notification_type)) {
+        Toast::show($notification, $notification_type);
+        $notification = null;
+        $notification_type = null;
+    }
+
+
+    // menampilkan header sesuai role user yang login
+    $role = $_SESSION['role'] ?? null;
     if (!isset($hideNavbar) || !$hideNavbar):
         switch ($role) {
             case 'SELLER':
