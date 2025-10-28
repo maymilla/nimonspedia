@@ -35,7 +35,9 @@ document.addEventListener('click', function(event) {
 
 // buyer 
 function toggleBuyerDropdown() {
+    console.log('Toggling buyer dropdown');
     const dropdown = document.getElementById('buyerDropdown');
+    console.log(dropdown);
     dropdown.classList.toggle('active');
 }
 
@@ -46,8 +48,12 @@ function closeBuyerDropdown() {
 
 document.addEventListener('click', function(event) {
     const userMenu = document.querySelector('.user-menu');
+
     if (userMenu && !userMenu.contains(event.target)) {
         closeBuyerDropdown();
+        console.log('Clicked outside user menu, closing dropdown');
+    } else {
+        console.log('Clicked inside user menu');
     }
 });
 

@@ -35,9 +35,9 @@ body {
     color: #111827;
 }
 
-.navbar {
+/* .navbar {
     background-color: white;
-    border-bottom: 1px solid #e5e7eb;
+    border: 8px solid black;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
     position: sticky;
     top: 0;
@@ -52,15 +52,19 @@ body {
     align-items: center;
     justify-content: space-between;
     height: 70px;
-}
+} */
 
-.navbar-content {
+.navbar {
+    background-color: white;
     display: flex;
     align-items: center;
-    width: 100%;
-    justify-content: space-between;
+    justify-content: flex-end;
+    gap: 30px;
+    padding-right: 30px;
+    padding-left: 30px;
+    height: 70px;
+    border-bottom: 1px solid var(--neutral-200);
 }
-
 
 .navbar-logo {
     display: flex;
@@ -69,12 +73,8 @@ body {
     text-decoration: none;
     color: var(--primary);
     font-weight: 700;
-    font-size: 20px;
-    transition: color 0.3s ease;
-}
-
-.navbar-logo:hover {
-    color: var(--primary-dark);
+    font-size: 30px;
+    margin-right: auto;
 }
 
 
@@ -92,13 +92,7 @@ body {
 }
 
 
-/* navbar untuk guest */
-
-.navbar-guest {
-    display: flex;
-    align-items: center;
-    gap: 20px;
-}
+/* navbarGuest */
 
 .btn {
     padding: 10px 20px;
@@ -134,21 +128,8 @@ body {
     color: white;
 }
 
-/* navbar untuk buyer */
+/* navbarBuyer */
 
-.navbar-buyer {
-    display: flex;
-    align-items: center;
-    gap: 30px;
-}
-
-.navbar-actions {
-    display: flex;
-    align-items: center;
-    gap: 25px;
-}
-
-/* Cart Icon */
 .cart-icon {
     position: relative;
     cursor: pointer;
@@ -216,10 +197,13 @@ body {
     font-weight: 700;
     cursor: pointer;
     transition: transform 0.3s ease;
+    overflow: hidden;
 }
 
-.user-avatar:hover {
-    transform: scale(1.05);
+.user-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
 }
 
 .dropdown-menu {
@@ -281,15 +265,16 @@ body {
     background-color: rgba(239, 68, 68, 0.1);
 }
 
-/* seller navbar */
-.navbar-seller {
+/* navbarSeller */
+
+/* .navbar-seller {
     display: flex;
     position: relative;
     align-items: center;
     gap: 40px;
     width: 100%;
     margin-left: 40px;
-}
+} */
 
 .seller-nav-menu {
     display: flex;
@@ -345,37 +330,29 @@ body {
     background-color: var(--neutral-300);
 }
 
-
 /* search bar */
 
 .search-bar {
-    flex: 1;
-    max-width: 500px;
     display: flex;
     align-items: center;
-}
-
-.search-form {
-    width: 100%;
     position: relative;
-    display: flex;
-    align-items: center;
+    width: 500px;
+    flex-shrink: 1;
 }
 
 .search-input {
-    width: 100%;
     padding: 10px 16px 10px 40px;
-    border: 1px solid #e0e0e0;
+    border: 2px solid #e0e0e0;
     border-radius: 6px;
     font-size: 14px;
-    background-color: #f9f9f9;
+    background-color: white;
     transition: all 0.3s ease;
     outline: none;
+    width: 100%;
 }
 
 .search-input:focus {
-    background-color: #ffffff;
-    border-color: #2563eb;
+    border-color: var(--primary);
     box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
 }
 
