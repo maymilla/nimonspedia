@@ -1,19 +1,21 @@
 <?php
+
 class AuthController extends BaseController {
+    private $userModel;
+
+    public function __construct() {
+        parent::__construct();
+        $this->userModel = new UserModel();  // Inisialisasi UserModel
+    }
     
     public function login() {
         if ($_SERVER['REQUEST_METHOD'] === 'GET') {
-
-
-            $stmt = $this->db->query('SELECT * FROM "User"');
-            $userdata = $stmt->fetchAll();
-            // var_dump($userdata);
-
+            // Handle login GET request
             $this->render('auth/login', [
                 'title' => 'Login - Nimonspedia',
                 'hideNavbar' => true  
-                
             ]);
+
         } else if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             // Handle login POST request
             $this->handleLogin();
@@ -22,164 +24,140 @@ class AuthController extends BaseController {
     
     public function register() {
         if ($_SERVER['REQUEST_METHOD'] === 'GET') {
-
-
-            $stmt = $this->db->query('SELECT * FROM "User"');
-            $userdata = $stmt->fetchAll();
-
+            // Handle register GET request
             $this->render('auth/register', [
                 'title' => 'Register - Nimonspedia',
-                'hideNavbar' => true,  
-                'users' => $userdata
+                'hideNavbar' => true
             ]);
         } else if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            // Handle register POST request
             $this->handleRegister();
         }
     }
     
     private function handleLogin() {
+
+        // ambil data dari form POST
         $username = $_POST['username'];
         $email = $_POST['email'];
         $password = $_POST['password'];
 
 
-        // cek apakah user ada 
-        $stmt = $this->db->query(
-            'SELECT * FROM "User" WHERE name = ?',
-            [$username]
-        );
-        
-        if ($stmt->rowCount() > 0) {
-
-            // user ada, cek apakah password dan email benar
-            $user = $stmt->fetch();
-
-            if (isset($user) && password_verify($_POST['password'], $user['password']) && $email === $user['email']) {
-
-                // ambil path avatar jika ada 
-                // harusnya bisa lebih rapi kalo pake model (todo: bikin model)
-                if ($user['role'] === 'SELLER') {
-                    $stmt = $this->db->query(
-                        'SELECT store_logo_path FROM Store WHERE user_id = ?',
-                        [$user['user_id']]
-                    );
-                    $store = $stmt->fetch();
-                    $destPath = $store ? $store['store_logo_path'] : null;
-                }
-                
-                // set session dan redirect 
-                if ($user['role'] === 'BUYER') {
-                    $this->setSession($user['user_id'], $user['name'], $user['role']);
-                    $this->render('components/productDiscovery', [
-                        'notification' => 'Login successful! Welcome to Nimonspedia',
-                        'notification_type' => 'success'
-                    ]);                
-                } else { // seller
-                    $this->setSession($user['user_id'], $user['name'], $user['role'], $destPath);
-                    $this->render('components/dashboard', [
-                        'notification' => 'Login successful! Welcome to Nimonspedia',
-                        'notification_type' => 'success'
-                    ]);
-                }
-            } else {
-                // Invalid password or email
-                $this->render('auth/login', [
-                    'notification' => 'Invalid email or password',
-                    'notification_type' => 'error',
-                    'title' => 'Login - Nimonspedia',
-                    'hideNavbar' => true
-                ]);
-            }
-
-            
-        } else {
-            // User not found
+        // cek apakah user ada         
+        if (!$this->userModel->isUsernameExists($username)) {
             $this->render('auth/login', [
-                'notification' => 'Invalid username',
+                'notification' => 'Username tidak valid',
+                'notification_type' => 'error',
+                'title' => 'Login - Nimonspedia',
+                'hideNavbar' => true
+            ]);
+            exit();
+        }
+
+        // ambil data user dari model
+        $user = $this->userModel->getUserByUsername($username);
+        $username = $user['name'];
+        $realPassword = $user['password'];
+        $realEmail = $user['email'];
+        $userid = $user['user_id'];
+        $role = $user['role'];
+        
+        // cek apakah password dan email benar
+        if (!isset($user) || !password_verify($password, $realPassword) || $email !== $realEmail) {
+            $this->render('auth/login', [
+                'notification' => 'Email atau password tidak valid',
                 'notification_type' => 'error',
                 'title' => 'Login - Nimonspedia',
                 'hideNavbar' => true
             ]);
         }
+
+        // ambil path avatar seller jika ada
+        if ($role === "SELLER") {
+            $avatarPath = $this->userModel->getAvatarPathByUserId($userid);
+            if (empty($avatarPath)) {
+                $this->render('auth/login', [
+                    'notification' => 'Avatar tidak ditemukan untuk seller ini.',
+                    'notification_type' => 'error',
+                    'title' => 'Login - Nimonspedia',
+                    'hideNavbar' => true
+                ]);
+            }
+        }
+
+        // set session dan redirect 
+        if ($role === 'BUYER') {
+            $this->setSession($userid, $username, $role);
+            $this->render('components/productDiscovery', [
+                'notification' => 'Login successful! Welcome to Nimonspedia',
+                'notification_type' => 'success'
+            ]);                
+        } else { // seller
+            $this->setSession($userid, $username, $role, $avatarPath);
+            $this->render('components/dashboard', [
+                'notification' => 'Login successful! Welcome to Nimonspedia',
+                'notification_type' => 'success'
+            ]);
+        }
+
     }
     
     private function handleRegister() {
 
+        // ambil data dari form POST
         $username = $_POST['username'];
         $email = $_POST['email'];
         $password = password_hash($_POST['password'], PASSWORD_DEFAULT);
         $role = $_POST['role'];
         $address = $_POST['address'];
+        $avatar = $_FILES['avatar'] ?? null;
+        $store_name = $_POST['store_name'] ?? null;
+        $store_description = $_POST['store_description'] ?? null;
 
         // cek apakah email atau username sudah terdaftar
-        $stmt = $this->db->query(
-            'SELECT * FROM "User" WHERE email = ? OR name = ?',
-            [$email, $username]
-        );
-
-        if ($stmt->rowCount() > 0) {
+        if ($this->userModel->isUsernameExists($username) || $this->userModel->isEmailExists($email)) {
             $this->render('auth/register', [
                 'notification' => 'Email or username already registered',
                 'notification_type' => 'error',
                 'title' => 'Register - Nimonspedia',
                 'hideNavbar' => true
             ]);
-            return;
+            exit();
         }
 
-        
-        // simpan ke database
-        $stmt = $this->db->query(
-            'INSERT INTO "User" (email, password, role, name, address) VALUES (?,?,?,?,?)',
-            [$email, $password, $role, $username, $address]
-        );
-        
-        // ambil user id 
-        $stmt = $this->db->query(
-            'SELECT user_id FROM "User" WHERE email = ?',
-            [$email]
-        );
+        // simpan ke database dan ambil user id nya
+        $user_id = $this->userModel->addUser($email, $password, $role, $username, $address);
 
-        $user_id = $stmt->fetchColumn(); 
+        // handle data khusus seller 
+        if ($role === 'SELLER') {
 
-        if (isset($_POST['role']) && $_POST['role'] === 'SELLER') {
-
-            // handle logo seller 
             $targetDir = "public/upload/";
-    
-            if (isset($_FILES['logo']) && $_FILES['logo']['error'] === UPLOAD_ERR_OK) {
-                $fileTmpPath = $_FILES['logo']['tmp_name'];
-                $fileName = $_FILES['logo']['name'];
+            if (isset($avatar) && $avatar['error'] === UPLOAD_ERR_OK) {
+                $fileTmpPath = $avatar['tmp_name'];
+                $fileName = $avatar['name'];
                 $fileExtension = pathinfo($fileName, PATHINFO_EXTENSION);
-                $newFileName = $username . '_logo.' . $fileExtension;
+                $newFileName = $username . '_avatar.' . $fileExtension;
     
                 $destPath = $targetDir . $newFileName;
     
                 if (!move_uploaded_file($fileTmpPath, $destPath)) {
                     // echo "Error moving the uploaded file.";
                     $this->render('auth/register', [
-                        'notification' => 'Error uploading logo file',
+                        'notification' => 'Error uploading avatar file',
                         'notification_type' => 'error',
                         'title' => 'Register - Nimonspedia',
                         'hideNavbar' => true
                     ]);
                 }
             }
-
-            $store_name = $_POST['store_name'];
-            $store_description = $_POST['store_description'];
-
-
-            $stmt = $this->db->query(
-                'INSERT INTO Store (user_id, store_name, store_description, store_logo_path) VALUES (?,?,?,?)',
-                [$user_id, $store_name, $store_description, $destPath]
-            );
+            
+            // simpan data toko ke database
+            $this->userModel->addStore($user_id, $store_name, $store_description, $destPath);
 
         }
             
         
-        // set session dan redirect ke login page 
-        
+        // set session dan redirect  
         if ($role === 'BUYER') {
             $this->setSession($user_id, $username, $role);
             $this->render('components/productDiscovery', [
@@ -195,14 +173,13 @@ class AuthController extends BaseController {
         }
     }
 
-    // masih bisa ditambah ya
-    private function setSession($user_id, $username, $role, $avatar_path = null) {
+    private function setSession($user_id, $username, $role, $avatarPath = null) {
         $_SESSION['user_id'] = $user_id;
         $_SESSION['username'] = $username;
         $_SESSION['role'] = $role;
 
-        if (isset($avatar_path)) {
-            $_SESSION['avatar_path'] = $avatar_path;
+        if (isset($avatarPath)) {
+            $_SESSION['avatar_path'] = $avatarPath;
         }
     }
     
