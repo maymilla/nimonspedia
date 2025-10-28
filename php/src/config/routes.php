@@ -40,7 +40,9 @@ class Router {
         $this->get('/orders', 'OrderController@buyerIndex');
         $this->get('/orderhistory', 'OrderHistoryController@index');
         $this->get('/profile', 'ProfileController@index');
-        $this->put('/profile', 'ProfileController@update');
+        $this->get('/profile/edit-username', 'ProfileController@editUsername');
+        $this->get('/profile/edit-password', 'ProfileController@editPassword');
+        $this->get('/profile/edit-address', 'ProfileController@editAddress');
         $this->post('/balance/topup', 'ProfileController@topup');
         
         // Seller routes

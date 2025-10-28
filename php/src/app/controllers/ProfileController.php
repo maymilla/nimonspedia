@@ -7,5 +7,12 @@ class ProfileController extends BaseController {
             'hideNavbar' => false
         ]);
     }
+
+    public function editUsername() {
+        $this->render('modal/profile-edit-username', [
+            'title' => 'Edit Username - Nimonspedia',
+            'hideNavbar' => true
+        ]);
+    }
 }
 ?>
