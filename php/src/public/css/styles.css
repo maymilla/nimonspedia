@@ -374,14 +374,9 @@ ul {
 }
 
 .auth-input-list {
-    /* border: 4px solid black; */
     display: flex;
     flex-direction: column;
     gap: 20px;
-}
-
-.auth-input-item {
-    /* border: 4px solid red; */
 }
 
 
@@ -436,7 +431,6 @@ ul {
 }
 
 
-
 .auth-role-label {
   padding: 10px 24px;
   border: 2px solid #27ae60;
@@ -464,6 +458,101 @@ ul {
     background-color: var(--primary);
     color: white;
 }
+
+
+/* profile */
+
+.profile-container {
+    width: 100%;
+    height: 90vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.avatar-container {
+    width: 450px;
+    height: 550px;
+    border-radius: 9px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+    flex-direction: column;
+    /* border: 2px solid black; */
+
+}
+
+
+.avatar-container-2 {
+    width: 400px;
+    height: 400px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 24px;
+    font-weight: bold;
+    background-color: var(--neutral-100);
+    /* border: 2px solid black; */
+
+}
+
+.profile-change-container {
+    width: 400px;
+    height: 100px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 24px;
+    font-weight: bold;
+    background-color: var(--neutral-100);
+    /* border: 2px solid black; */
+
+}
+
+.profile-details {
+    width: 1000px;
+    height: 550px;
+    border-radius: 9px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    gap: 25px;
+    /* border: 2px solid black; */
+
+}
+
+.profile-details-title {
+    width: 1000px;
+    height: 70px;
+    border-radius: 9px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 32px;
+    font-weight: bold;
+    background-color: var(--neutral-100);
+    /* border: 2px solid black; */
+
+}
+
+.profile-details-2 {
+    width: 1000px;
+    height: 450px;
+    border-radius: 9px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: var(--neutral-100);
+    /* border: 2px solid black; */
+}
+
+
+
+
+
+
 
 
 
