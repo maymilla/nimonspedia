@@ -2,8 +2,7 @@
 // components/seller-navbar.php
 ?>
 <nav class="navbar">
-    <a href="/dashboard" class="navbar-logo">
-        <div class="logo-icon">🛍️</div>
+    <a href="/dashboard" class="logo">
         <span>Nimonspedia</span>
     </a>
     <form action="search.php" method="GET" class="search-bar">

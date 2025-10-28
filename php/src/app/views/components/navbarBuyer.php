@@ -1,6 +1,5 @@
 <nav class="navbar">
-    <a href="products" class="navbar-logo">
-        <div class="logo-icon">🛍️</div>
+    <a href="products" class="logo">
         <span>Nimonspedia</span>
     </a>
     <form action="search.php" method="GET" class="search-bar">

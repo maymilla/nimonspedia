@@ -1,8 +1,7 @@
 <?php
 ?>
 <nav class="navbar">
-    <a href="products" class="navbar-logo">
-        <div class="logo-icon">🛍️</div>
+    <a href="products" class="logo">
         <span>Nimonspedia</span>
     </a>
     <a href="/login" class="btn btn-secondary">Login</a>
