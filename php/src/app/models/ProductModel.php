@@ -1,3 +1,5 @@
+<?php
+
 class ProductModel {
     private $db;
 
@@ -6,17 +8,23 @@ class ProductModel {
     }
 
     public function getAll() {
-        return $this->db->query("SELECT * FROM products")->fetchAll();
+        return $this->db->query("SELECT * FROM product")->fetchAll();
     }
 
     public function getById($id) {
-        $stmt = $this->db->prepare("SELECT * FROM products WHERE id = ?");
+        $stmt = $this->db->query("SELECT * FROM product WHERE id = ?");
         $stmt->execute([$id]);
         return $stmt->fetch();
     }
 
+    public function getByStoreId($storeId) {
+        $stmt = $this->db->query("SELECT * FROM product WHERE store_id = ?");
+        $stmt->execute([$storeId]);
+        return $stmt->fetchAll();
+    }
+
     public function add($data) {
-        $stmt = $this->db->prepare("INSERT INTO products (store_id, product_name, description, price, stock, main_image_path)
+        $stmt = $this->db->query("INSERT INTO product (store_id, product_name, description, price, stock, main_image_path)
                                     VALUES (?, ?, ?, ?, ?, ?)");
         return $stmt->execute([
             $data['store_id'],
@@ -29,7 +37,7 @@ class ProductModel {
     }
 
     public function update($id, $data) {
-        $stmt = $this->db->prepare("UPDATE products 
+        $stmt = $this->db->query("UPDATE product 
                                     SET store_id = ?, product_name = ?, description = ?, price = ?, stock = ?, main_image_path = ?
                                     WHERE id=?");
         return $stmt->execute([
@@ -44,7 +52,7 @@ class ProductModel {
     }
 
     public function delete($id) {
-        $stmt = $this->db->prepare("DELETE FROM products WHERE id=?");
+        $stmt = $this->db->query("DELETE FROM product WHERE id=?");
         return $stmt->execute([$id]);
     }
 }

@@ -1,24 +1,31 @@
 <?php
-require_once __DIR__ . '/../models/ProductModel.php';
 
 class ProductController extends BaseController {
     private $productModel;
 
     public function __construct() {
         parent::__construct(); 
-        $this->productModel = new ProductModel($this->db);
+        $this->productModel = new ProductModel();
     }
 
     public function discover() {
-        $products = $this->productModel->getAllProducts();
-        $this->render('views/discover', [
+        $products = $this->productModel->getAll();
+        $this->render('discover/index', [
             'title' => 'Discover Produk',
             'products' => $products
         ]);
     }
 
+    public function storePage() {
+        $products = $this->productModel->getAll();
+        $this->render('views/store', [
+            'title' => 'Store Produk',
+            'products' => $products
+        ]);
+    }
+
     // POST 
-    public function store() {
+    public function addProduct() {
         $data['store_id'] = $_SESSION['user_id']; 
         $data['product_name'] = $_POST['product_name'];
         $data['description'] = $_POST['description'];
@@ -35,8 +42,10 @@ class ProductController extends BaseController {
             move_uploaded_file($fileTmp, $imgPath);
         }
 
-        $this->productModel->addProduct($data);
+        $this->productModel->add($data);
 
         $this->redirect('/dashboard'); 
     }
 }
+
+
