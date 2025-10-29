@@ -39,6 +39,8 @@ class Router {
         $this->get('/profile', 'ProfileController@show');
         $this->put('/profile', 'ProfileController@update');
         $this->post('/balance/topup', 'ProfileController@topup');
+        $this->get('/discover', handler: 'ProductController@discover');
+        $this->get('/store/{id}', handler: 'StoreController@show');
         
         // Seller routes
         $this->get('/dashboard', 'DashboardController@index');

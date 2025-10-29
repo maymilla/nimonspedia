@@ -18,7 +18,6 @@
     <?php
     
 
-    // BARU DICEK DI LOKAL
     $perPage = 15;
     $totalProducts = count($products);
     $totalPages = ceil($totalProducts / $perPage);

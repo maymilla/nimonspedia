@@ -9,7 +9,7 @@ class ProductController extends BaseController {
     }
 
     public function discover() {
-        $products = $this->productModel->getAll();
+        $products = $this->productModel->getgetByStoreId();
         $this->render('discover/index', [
             'title' => 'Discover Produk',
             'products' => $products
@@ -18,7 +18,7 @@ class ProductController extends BaseController {
 
     public function storePage() {
         $products = $this->productModel->getAll();
-        $this->render('views/store', [
+        $this->render('store/index', [
             'title' => 'Store Produk',
             'products' => $products
         ]);

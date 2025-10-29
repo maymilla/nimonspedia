@@ -18,8 +18,7 @@ class ProductModel {
     }
 
     public function getByStoreId($storeId) {
-        $stmt = $this->db->query("SELECT * FROM product WHERE store_id = ?");
-        $stmt->execute([$storeId]);
+        $stmt = $this->db->query("SELECT * FROM product WHERE store_id = ?", [$storeId]);
         return $stmt->fetchAll();
     }
 
