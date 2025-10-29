@@ -27,7 +27,7 @@ class StoreModel {
             isset($data['balance']) ? $data['balance'] : 0]
         );
 
-        return $stmt->
+        return $stmt->execute();
     }
 
     public function update($id, $data) {
