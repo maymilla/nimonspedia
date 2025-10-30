@@ -215,3 +215,9 @@ function requireSeller() {
         die('Access denied');
     }
 }
+
+function requireGuest() {
+    if (isLoggedIn()) {
+        redirect('/');
+    }
+}

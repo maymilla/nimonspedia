@@ -3,7 +3,11 @@
 class HomeController extends BaseController {
     
     public function index() {
-        // Redirect to products page (product discovery)
-        $this->redirect('/products');
+        $role = $_SESSION['role'] ?? 'guest';
+        if ($role === 'SELLER') {
+            $this->redirect('/dashboard');
+        } else {
+            $this->redirect('/products');
+        }
     }
 }

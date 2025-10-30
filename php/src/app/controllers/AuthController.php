@@ -73,26 +73,16 @@ class AuthController extends BaseController {
         }
 
         // ambil path avatar seller jika ada
-        if ($role === "SELLER") {
-            $avatarPath = $this->userModel->getAvatarPathByUserId($userid);
-            if (empty($avatarPath)) {
-                $this->render('auth/login', [
-                    'notification' => 'Avatar tidak ditemukan untuk seller ini.',
-                    'notification_type' => 'error',
-                    'title' => 'Login - Nimonspedia',
-                    'hideNavbar' => true
-                ]);
-            }
-        }
+        $avatarPath = $this->userModel->getAvatarPathByUserId($userid) ?? "/public/assets/default-avatar.webp";
+
 
         // set session dan redirect 
         if ($role === 'BUYER') {
-            $this->setSession($userid, $username, $role, null, $password);
+            $this->setSession($userid, $username, $role, $avatarPath, $password);
             $this->render('components/productDiscovery', [
                 'notification' => 'Login successful! Welcome to Nimonspedia',
-                'notification_type' => 'success',
-                'hideNavbar' => false
-            ]);                
+                'notification_type' => 'success'
+            ]);               
         } else { // seller
             $this->setSession($userid, $username, $role, $avatarPath);
             $this->render('components/dashboard', [
@@ -158,10 +148,11 @@ class AuthController extends BaseController {
 
         }
             
+        $defaultAvatarPath = "/public/assets/default-avatar.webp";
         
         // set session dan redirect  
         if ($role === 'BUYER') {
-            $this->setSession($user_id, $username, $role, $password);
+            $this->setSession($user_id, $username, $role, $defaultAvatarPath, $password);
             $this->render('components/productDiscovery', [
                 'notification' => 'Registration successful! Welcome to Nimonspedia',
                 'notification_type' => 'success'
@@ -188,38 +179,48 @@ class AuthController extends BaseController {
     }
     
     public function logout() {
-        session_start();
+        
+        // Hapus semua data session
         $_SESSION = [];
         session_destroy();
 
+
         // Hapus cookie session di browser
-        if (ini_get("session.use_cookies")) {
-            $params = session_get_cookie_params();
-            setcookie(
-                session_name(), 
-                '', 
-                time() - 42000,
-                $params["path"], 
-                $params["domain"],
-                $params["secure"], 
-                $params["httponly"]
-            );
-        }
+        // if (ini_get("session.use_cookies")) {
+        //     $params = session_get_cookie_params();
+        //     setcookie(
+        //         session_name(), 
+        //         '', 
+        //         time() - 42000,
+        //         $params["path"], 
+        //         $params["domain"],
+        //         $params["secure"], 
+        //         $params["httponly"]
+        //     );
+        // }
 
-        $isAjax = isset($_SERVER['HTTP_X_REQUESTED_WITH']) && 
-                strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest';
+        // $isAjax = isset($_SERVER['HTTP_X_REQUESTED_WITH']) && 
+        //         strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest';
 
-        if ($isAjax) {
-            // redirect ke login page
-            $this->render('auth/login', [
-                'notification' => 'You have been logged out successfully',
-                'notification_type' => 'success',
-                'title' => 'Login - Nimonspedia',
-                'hideNavbar' => true
-            ]);
-        } else {
-            // Jika bukan AJAX, redirect biasa
-            $this->redirect('/login');
-        }
+        // if ($isAjax) {
+        //     // redirect ke login page
+        //     $this->render('auth/login', [
+        //         'notification' => 'You have been logged out successfully',
+        //         'notification_type' => 'success',
+        //         'title' => 'Login - Nimonspedia',
+        //         'hideNavbar' => true
+        //     ]);
+        // } else {
+        //     // Jika bukan AJAX, redirect biasa
+        //     $this->redirect('/login');
+        // }
+
+        // redirect ke login page
+        $this->render('auth/login', [
+            'notification' => 'You have been logged out successfully',
+            'notification_type' => 'success',
+            'title' => 'Login - Nimonspedia',
+            'hideNavbar' => true
+        ]);
     }
 }

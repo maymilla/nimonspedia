@@ -38,7 +38,8 @@
         }
     endif; 
     ?>
-    
+
+
     <script src="https://cdn.quilljs.com/1.3.6/quill.min.js"></script>
     <script src="/public/js/app.js"></script>
     <main class="main-content">
@@ -48,5 +49,10 @@
     <?php if (isset($additionalScripts)): ?>
         <?= $additionalScripts ?>
     <?php endif; ?>
+
+    <script>
+        // debugging
+        console.log("session :", <?= json_encode($_SESSION) ?>);
+    </script>
 </body>
 </html>

@@ -1,3 +1,8 @@
+
+<?php
+    // harus logout dulu
+    requireGuest();
+?>
 <div class="auth-container">
     <a href="/" class="auth-logo">
         <span>Nimonspedia</span>

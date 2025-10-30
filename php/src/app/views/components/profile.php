@@ -1,3 +1,8 @@
+<?php
+    // halaman khusus buyer
+    requireBuyer();
+?>
+
 <div class="profile-container">
     <div class="profile-container-info">
         <?php

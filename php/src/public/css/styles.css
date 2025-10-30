@@ -184,6 +184,7 @@ ul {
 .dropdown-menu {
   position: absolute;
   top: 100%;
+  right: 0;
   background-color: white;
   border: 1px solid var(--border-color);
   border-radius: 8px;
@@ -197,13 +198,6 @@ ul {
   z-index: 1001;
 }
 
-#buyerDropdown.dropdown-menu {
-  right: 0;
-}
-
-#sellerDropdown.dropdown-menu {
-  left: auto;
-}
 
 .dropdown-menu.active {
   opacity: 1;
