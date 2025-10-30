@@ -12,18 +12,18 @@
         <div class="store-info">
         <h1><?= htmlspecialchars($store['store_name'] ?? "Nama Toko") ?></h1>
         <div class="store-info">
-            <p>Trusted Seller • Bergabung sejak 2023</p>
+            <p></p>
             <p><?= htmlspecialchars($store['store_description'] ?? 'Deskripsi singkat toko...') ?></p>
         </div>
         </div>
     </div>
 
-    <div class="store-right">
+    <!-- <div class="store-right">
         <div class="rating-section">
           <div class="rating-value">⭐ <?= htmlspecialchars($store['rating'] ?? '0') ?></div>
           <div class="rating-text">Rating</div>
         </div>
-    </div>
+    </div> -->
     </div>
 
   <div class="filterBar">
@@ -49,16 +49,14 @@
         $pagedProducts = array_slice($products, $start, $perPage);
 
         foreach ($pagedProducts as $p) {
-          $image = htmlspecialchars($p['main_image_path'] ?? '');
-          $name = htmlspecialchars($p['product_name'] ?? '' );
-          $price = htmlspecialchars($p['price']?? '');
-          $stock = htmlspecialchars($p['stock']?? '');
-          $store = htmlspecialchars($p['store_id']?? '');
-          $rating = '4.5'; // Placeholder rating
-          $sold = '100';  // Placeholder sold count
+        $image = htmlspecialchars($p['main_image_path'] ?? '');
+        $name = htmlspecialchars($p['product_name'] ?? '');
+        $price = htmlspecialchars($p['price']?? 0);
+        $stock = htmlspecialchars($p['stock']?? 0);
+        $store = htmlspecialchars($p['store_name'] ?? '');
 
-          include(__DIR__ . '/../components/productCard.php');
-        }
+        include(__DIR__ . '/../components/productCard.php');
+      }
       ?>
     </div>
   </div>
