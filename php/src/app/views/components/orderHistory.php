@@ -9,3 +9,5 @@ print_r($_SESSION);
 echo "<br>cookie data : <br>";
 print_r($_COOKIE);
 ?>
+
+
