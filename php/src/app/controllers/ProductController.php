@@ -9,7 +9,7 @@ class ProductController extends BaseController {
     }
 
     public function discover() {
-        $products = $this->productModel->getAllWithStore();
+        $products = $this->productModel->getAllWithStoreAndCategory();
         $this->render('discover/index', [
             'title' => 'Discover Produk',
             'products' => $products,
