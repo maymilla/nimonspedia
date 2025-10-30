@@ -47,7 +47,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 </head>
 <body>
 
-<div class="container">
+<div class="container-input-product">
   <h2>Tambah Produk</h2>
 
   <?php if (!empty($errors)): ?>
@@ -73,10 +73,14 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <label>Kategori</label>
     <select name="category">
       <option value="">Pilih Kategori</option>
-      <option value="1">Elektronik</option>
-      <option value="2">Fashion</option>
-      <option value="3">Makanan</option>
+        <?php foreach ($category as $c): ?>
+          <option value="<?= $c['category_id'] ?>">
+            <?= $c['name'] ?>
+          </option>
+        <?php endforeach; ?>
     </select>
+
+    <input type="hidden" name="category_id" id="categoryInput" value="">
 
     <label>Harga</label>
     <input type="number" name="price" min="1000">
@@ -106,9 +110,16 @@ const preview = document.getElementById('preview');
 const changePhoto = document.getElementById('changePhoto');
 const saveBtn = document.getElementById('saveBtn');
 const toast = document.getElementById('toast');
+const categorySelect = form.querySelector("select[name='category']");
+const categoryInput = document.getElementById('categoryInput');
 
 // init Quill
 const quill = new Quill('#editor', { theme: 'snow' });
+
+
+categorySelect.addEventListener("change", function () {
+  categoryInput.value = this.value; 
+});
 
 fotoInput.addEventListener('change', e => {
   const file = e.target.files[0];

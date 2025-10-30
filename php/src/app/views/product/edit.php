@@ -18,7 +18,7 @@ if (!$product_id || !isset($product)) {
 </head>
 <body>
 
-<div class="container">
+<div class="container-input-product">
   <h2>Edit Produk</h2>
 
   <?php if (!empty($errors)): ?>
