@@ -19,17 +19,21 @@
     </div>
     <div class="user-menu">
         <div class="user-avatar" onclick="toggleDropdown()">
-            <?php if (isset($_SESSION['avatar_path'])): ?>
+            <!-- <?php if (isset($_SESSION['avatar_path'])): ?>
                 <img src="<?php echo $_SESSION['avatar_path']; ?>"/>
-            <?php else: ?>
+            <?php else: ?> -->
                 <span><?php echo strtoupper(substr($_SESSION['username'], 0, 2)); ?></span>
-            <?php endif; ?>
+            <!-- <?php endif; ?> -->
+
         </div>
         <div class="dropdown-menu" id="Dropdown">
-            <a href="dashboard" class="dropdown-item">
+            <a href="/profile" class="dropdown-item">
+                <span>Profile</span>
+            </a>
+            <a href="/dashboard" class="dropdown-item">
                 <span>Dashboard</span>
             </a>
-            <a href="productmanagement" class="dropdown-item">
+            <a href="/productmanagement" class="dropdown-item">
                 <span>Product Management</span>
             </a>
             <a href="ordermanagement" class="dropdown-item">

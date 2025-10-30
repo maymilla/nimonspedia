@@ -221,3 +221,7 @@ function requireGuest() {
         redirect('/');
     }
 }
+
+function isStoreNameValid($storeName) {
+    return strlen($storeName) <= 100;
+}

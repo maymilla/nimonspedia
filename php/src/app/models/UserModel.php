@@ -121,6 +121,98 @@ class UserModel {
         );
     }
 
+    public function getStoreNameByUserId($userId) {
+        $stmt = $this->db->query(
+            'SELECT store_name FROM store WHERE user_id = ?',
+            [$userId]
+        );
+        $result = $stmt->fetch();
+        return $result ? $result['store_name'] : null;
+    }
+
+    public function getStoreDescriptionByUserId($userId) {
+        $stmt = $this->db->query(
+            'SELECT store_description FROM store WHERE user_id = ?',
+            [$userId]
+        );
+        $result = $stmt->fetch();
+        return $result ? $result['store_description'] : null;
+    }
+
+    public function getStoreLogoPathByUserId($userId) {
+        $stmt = $this->db->query(
+            'SELECT store_logo_path FROM store WHERE user_id = ?',
+            [$userId]
+        );
+        $result = $stmt->fetch();
+        return $result ? $result['store_logo_path'] : null;
+    }
+
+    public function getStoreIdByUserId($userId) {
+        $stmt = $this->db->query(
+            'SELECT store_id FROM store WHERE user_id = ?',
+            [$userId]
+        );
+        $result = $stmt->fetch();
+        return $result ? $result['store_id'] : null;
+    }
+
+    public function getProductCountByStoreId($storeId) {
+        $stmt = $this->db->query(
+            'SELECT COUNT(*) as count FROM product WHERE store_id = ?',
+            [$storeId]
+        );
+        $result = $stmt->fetch();
+        return $result ? $result['count'] : 0;
+    }
+
+    public function getPendingOrdersCountByStoreId($storeId) {
+        $stmt = $this->db->query(
+            'SELECT COUNT(*) as count FROM orders WHERE store_id = ? AND status = ?',
+            [$storeId, 'waiting_approval']
+        );
+        $result = $stmt->fetch();
+        return $result ? $result['count'] : 0;
+    }
+
+    public function getLowStockProductCountByStoreId($storeId) {
+        $stmt = $this->db->query(
+            'SELECT COUNT(*) as count FROM product WHERE store_id = ? AND stock < ?',
+            [$storeId, 10]
+        );
+        $result = $stmt->fetch();
+        return $result ? $result['count'] : 0;
+    }
+
+    public function getStoreBalanceByStoreId($storeId) {
+        $stmt = $this->db->query(
+            'SELECT balance FROM store WHERE store_id = ?',
+            [$storeId]
+        );
+        $result = $stmt->fetch();
+        return $result ? $result['balance'] : 0;
+    }
+
+    public function updateStoreName($userId, $newStoreName) {
+        $stmt = $this->db->query(
+            'UPDATE store SET store_name = ? WHERE user_id = ?',
+            [$newStoreName, $userId]
+        );
+    }
+
+    public function updateStoreDescription($userId, $newStoreDescription) {
+        $stmt = $this->db->query(
+            'UPDATE store SET store_description = ? WHERE user_id = ?',
+            [$newStoreDescription, $userId]
+        );
+    }
+
+    public function updateStoreLogoPath($userId, $newStoreLogoPath) {
+        $stmt = $this->db->query(
+            'UPDATE store SET store_logo_path = ? WHERE user_id = ?',
+            [$newStoreLogoPath, $userId]
+        );
+    }
 }
 ?>
 

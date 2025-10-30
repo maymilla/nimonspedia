@@ -44,7 +44,7 @@
                 <textarea class="auth-input" name="store_description" id="store_description" rows="6" cols="50" placeholder="Deskripsi Toko" required></textarea>
             </li>
             <li class="seller-only">
-                <input class="auth-input" type="file" id="avatar" name="avatar" accept=".png, .jpg, .jpeg" >
+                <input class="auth-input" type="file" id="avatar" name="avatar" accept=".png, .jpg, .jpeg, .webp" >
             </li>
 
         </ul>

@@ -1,6 +1,6 @@
 <?php
-    // halaman khusus buyer
-    requireBuyer();
+    // harus login dulu le
+    requireAuth();
 ?>
 
 <div class="profile-container">

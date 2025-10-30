@@ -72,23 +72,36 @@ class AuthController extends BaseController {
             ]);
         }
 
-        // ambil path avatar seller jika ada
+        
+        // ambil store id jika seller 
+        $storeid = $this->userModel->getStoreIdByUserId($userid);
+
+        // ambil path avatar jika ada
         $avatarPath = $this->userModel->getAvatarPathByUserId($userid) ?? "/public/assets/default-avatar.webp";
 
+        // untuk seller, ambil semua data store yang diperlukan
+        if ($role === 'SELLER') {
+            $store_name = $this->userModel->getStoreNameByUserId($userid);
+            $store_description = $this->userModel->getStoreDescriptionByUserId($userid);
+            $productCount = $this->userModel->getProductCountByStoreId($storeid);
+            $pendingOrdersCount = $this->userModel->getPendingOrdersCountByStoreId($storeid);
+            $lowStockCount = $this->userModel->getLowStockProductCountByStoreId($storeid);
+            $storeBalance = $this->userModel->getStoreBalanceByStoreId($storeid);
+        }
 
         // set session dan redirect 
         if ($role === 'BUYER') {
-            $this->setSession($userid, $username, $role, $avatarPath, $password);
+            $this->setSession($userid, $username, $role, $email, null, null, null, $avatarPath, null, null, null, null);
             $this->render('components/productDiscovery', [
                 'notification' => 'Login successful! Welcome to Nimonspedia',
                 'notification_type' => 'success'
             ]);               
         } else { // seller
-            $this->setSession($userid, $username, $role, $avatarPath);
+            $this->setSession($userid, $username, $role, $email, $storeid, $store_name, $store_description, $avatarPath, $productCount, $pendingOrdersCount, $lowStockCount, $storeBalance);
             $this->render('components/dashboard', [
                 'notification' => 'Login successful! Welcome to Nimonspedia',
                 'notification_type' => 'success',
-                'hideNavbar' => false
+                'hideNavbar' => false,
             ]);
         }
 
@@ -128,7 +141,7 @@ class AuthController extends BaseController {
                 $fileTmpPath = $avatar['tmp_name'];
                 $fileName = $avatar['name'];
                 $fileExtension = pathinfo($fileName, PATHINFO_EXTENSION);
-                $newFileName = $username . '_avatar.' . $fileExtension;
+                $newFileName = $username . '_avatar_' . uniqid() . '.' . $fileExtension;
     
                 $destPath = $targetDir . $newFileName;
     
@@ -149,33 +162,63 @@ class AuthController extends BaseController {
         }
             
         $defaultAvatarPath = "/public/assets/default-avatar.webp";
-        
+
+        // ambil store id jika seller
+        $store_id = $this->userModel->getStoreIdByUserId($user_id);
+
+        // untuk seller, ambil semua data store yang diperlukan
+        if ($role === 'SELLER') {
+            $productCount = $this->userModel->getProductCountByStoreId($store_id);
+            $pendingOrdersCount = $this->userModel->getPendingOrdersCountByStoreId($store_id);
+            $lowStockCount = $this->userModel->getLowStockProductCountByStoreId($store_id);
+            $storeBalance = $this->userModel->getStoreBalanceByStoreId($store_id);
+        }
+
         // set session dan redirect  
         if ($role === 'BUYER') {
-            $this->setSession($user_id, $username, $role, $defaultAvatarPath, $password);
+            $this->setSession($user_id, $username, $role, $email, null, null, null, $defaultAvatarPath, null, null, null, null);
             $this->render('components/productDiscovery', [
                 'notification' => 'Registration successful! Welcome to Nimonspedia',
                 'notification_type' => 'success'
             ]);
         } else { // seller
-            $this->setSession($user_id, $username, $role, $destPath);
+            $this->setSession($user_id, $username, $role, $email, $store_id, $store_name, $store_description, $destPath, $productCount, $pendingOrdersCount, $lowStockCount, $storeBalance);
             $this->render('components/dashboard', [
                 'notification' => 'Registration successful! Welcome to Nimonspedia',
-                'notification_type' => 'success'
+                'notification_type' => 'success',
+                'hideNavbar' => false,
             ]);
         }
     }
 
-    private function setSession($user_id, $username, $role, $avatarPath = null, $password = null) {
+    private function setSession(
+                $user_id, 
+                $username, 
+                $role, 
+                $email, 
+                $store_id, 
+                $store_name, 
+                $store_description, 
+                $avatarPath, 
+                $productCount, 
+                $pendingOrdersCount, 
+                $lowStockCount, 
+                $storeBalance) 
+    {
         $_SESSION['user_id'] = $user_id;
         $_SESSION['username'] = $username;
         $_SESSION['role'] = $role;
+        $_SESSION['email'] = $email;
 
-        if (isset($avatarPath)) {
-            $_SESSION['avatar_path'] = $avatarPath;
-        }
-
-        $_SESSION['password'] = $password;
+        // seller specific
+        $_SESSION['store_id'] = $store_id;
+        $_SESSION['store_name'] = $store_name;
+        $_SESSION['store_description'] = $store_description;
+        $_SESSION['avatar_path'] = $avatarPath;
+        $_SESSION['product_count'] = $productCount;
+        $_SESSION['pending_orders_count'] = $pendingOrdersCount;
+        $_SESSION['low_stock_count'] = $lowStockCount;
+        $_SESSION['store_balance'] = $storeBalance;
     }
     
     public function logout() {
@@ -202,18 +245,6 @@ class AuthController extends BaseController {
         // $isAjax = isset($_SERVER['HTTP_X_REQUESTED_WITH']) && 
         //         strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest';
 
-        // if ($isAjax) {
-        //     // redirect ke login page
-        //     $this->render('auth/login', [
-        //         'notification' => 'You have been logged out successfully',
-        //         'notification_type' => 'success',
-        //         'title' => 'Login - Nimonspedia',
-        //         'hideNavbar' => true
-        //     ]);
-        // } else {
-        //     // Jika bukan AJAX, redirect biasa
-        //     $this->redirect('/login');
-        // }
 
         // redirect ke login page
         $this->render('auth/login', [

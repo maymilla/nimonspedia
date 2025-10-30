@@ -47,6 +47,7 @@ class Router {
         
         // Seller routes
         $this->get('/dashboard', 'DashboardController@index');
+        $this->post('/dashboard/edit', 'DashboardController@edit');
         $this->get('/productmanagement', 'ProductManagementController@index');
         $this->get('/productmanagement/create', 'ProductManagementController@create');
         $this->post('/productmanagement', 'ProductManagementController@store');
