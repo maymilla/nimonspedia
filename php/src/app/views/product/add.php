@@ -62,7 +62,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <div style="color:green;">Produk berhasil ditambahkan ✅</div>
   <?php endif; ?>
 
-  <form id="productForm" method="POST" enctype="multipart/form-data">
+  <form id="productForm" method="POST" enctype="multipart/form-data" action="/seller/products/add">
     <label>Nama Produk</label>
     <input type="text" name="nama" maxlength="200">
 
@@ -91,7 +91,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     <div style="display:flex; gap:10px;">
       <button type="submit" class="save" id="saveBtn">Simpan</button>
-      <button type="button" class="cancel" onclick="window.location.href='product-management.php'">Batal</button>
+      <button type="button" class="cancel">Batal</button>
     </div>
   </form>
 </div>

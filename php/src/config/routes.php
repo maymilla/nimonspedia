@@ -15,7 +15,7 @@ class Router {
         $this->get('/', 'HomeController@index');
         $this->get('/login', 'AuthController@login');
         $this->post('/login', 'AuthController@login');
-        $this->get('/register', 'AuthController@showRegister');
+        $this->get('/register', 'AuthController@register');
         $this->post('/register', 'AuthController@register');
         $this->get('/products', 'ProductController@index');
         $this->get('/products/{id}', 'ProductController@show');
@@ -46,6 +46,7 @@ class Router {
         $this->get('/dashboard', 'DashboardController@index');
         $this->get('/seller/products', 'SellerProductController@index');
         $this->get('/seller/products/create', 'SellerProductController@create');
+        $this->post('/seller/products/add', 'SellerProductController@add');
         $this->post('/seller/products', 'SellerProductController@store');
         $this->get('/seller/products/{id}/edit', 'SellerProductController@edit');
         $this->put('/seller/products/{id}', 'SellerProductController@update');
