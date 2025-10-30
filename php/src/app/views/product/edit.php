@@ -33,32 +33,32 @@ if (!$product_id || !isset($product)) {
     <div style="color:green;">Produk berhasil diperbarui ✅</div>
   <?php endif; ?>
 
-  <form id="productForm" method="POST" enctype="multipart/form-data" action="/seller/products/edit">
+  <form id="productForm" method="POST" enctype="multipart/form-data" action="/seller/products/<?= htmlspecialchars($product_id) ?>">
     <input type="hidden" name="product_id" value="<?= htmlspecialchars($product_id) ?>">
     
     <label>Nama Produk</label>
-    <input type="text" name="nama" maxlength="200" value="<?= htmlspecialchars($product['product_name'] ?? '') ?>">
+    <input type="text" name="product_name" maxlength="200" value="<?= htmlspecialchars($product['product_name'] ?? '') ?>">
 
     <label>Deskripsi</label>
     <div id="editor" style="height:150px;"><?= $product['description'] ?? '' ?></div>
-    <textarea name="deskripsi" id="hiddenDesc" style="display:none;"></textarea>
+    <textarea name="description" id="hiddenDesc" style="display:none;"></textarea>
 
     <label>Kategori</label>
-    <select name="kategori">
+    <select name="category">
       <option value="">Pilih Kategori</option>
-      <option value="1" <?= ($product['kategori'] ?? '') == '1' ? 'selected' : '' ?>>Elektronik</option>
-      <option value="2" <?= ($product['kategori'] ?? '') == '2' ? 'selected' : '' ?>>Fashion</option>
-      <option value="3" <?= ($product['kategori'] ?? '') == '3' ? 'selected' : '' ?>>Makanan</option>
+      <option value="1" <?= ($product['category'] ?? '') == '1' ? 'selected' : '' ?>>Elektronik</option>
+      <option value="2" <?= ($product['category'] ?? '') == '2' ? 'selected' : '' ?>>Fashion</option>
+      <option value="3" <?= ($product['category'] ?? '') == '3' ? 'selected' : '' ?>>Makanan</option>
     </select>
 
     <label>Harga</label>
-    <input type="number" name="harga" min="1000" value="<?= htmlspecialchars($product['price'] ?? '') ?>">
+    <input type="number" name="price" min="1000" value="<?= htmlspecialchars($product['price'] ?? '') ?>">
 
     <label>Stok</label>
-    <input type="number" name="stok" min="0" value="<?= htmlspecialchars($product['stock'] ?? '') ?>">
+    <input type="number" name="stock" min="0" value="<?= htmlspecialchars($product['stock'] ?? '') ?>">
 
     <label>Foto Produk</label>
-    <input type="file" id="fotoInput" name="foto" accept=".jpg,.jpeg,.png,.webp">
+    <input type="file" id="fotoInput" name="main_image_path" accept=".jpg,.jpeg,.png,.webp">
     <div class="preview" id="preview">
       <?php if (!empty($product['main_image_path'])): ?>
         <img src="<?= htmlspecialchars($product['main_image_path']) ?>" alt="Current product image">
@@ -109,25 +109,22 @@ changePhoto.addEventListener('click', () => {
 
 form.addEventListener('submit', e => {
   e.preventDefault();
-  const nama = form.nama.value.trim();
-  const harga = form.harga.value;
-  const stok = form.stok.value;
-  const kategori = form.kategori.value;
+  const product_name = form.product_name.value.trim();
+  const price = form.price.value;
+  const stock = form.stock.value;
+  const category = form.category.value;
 
-  if (!nama || nama.length > 200) return alert("Nama produk wajib diisi (max 200)");
-  if (kategori === "") return alert("Kategori wajib dipilih");
-  if (harga < 1000) return alert("Harga minimal 1000");
-  if (stok < 0) return alert("Stok minimal 0");
+  if (!product_name || product_name.length > 200) return alert("Nama produk wajib diisi (max 200)");
+  if (category === "") return alert("Kategori wajib dipilih");
+  if (price < 1000) return alert("Harga minimal 1000");
+  if (stock < 0) return alert("Stok minimal 0");
 
   document.getElementById('hiddenDesc').value = quill.root.innerHTML;
   saveBtn.disabled = true;
   saveBtn.textContent = "Menyimpan perubahan...";
 
-  setTimeout(() => {
-    toast.classList.add('show');
-    setTimeout(() => toast.classList.remove('show'), 3000);
-    form.submit();
-  }, 1000);
+  form.submit()
+
 });
 </script>
 

@@ -49,7 +49,7 @@ class Router {
         $this->post('/seller/products/add', 'SellerProductController@add');
         $this->post('/seller/products', 'SellerProductController@store');
         $this->get('/seller/products/{id}/edit', 'SellerProductController@edit');
-        $this->put('/seller/products/{id}', 'SellerProductController@update');
+        $this->post('/seller/products/{id}', 'SellerProductController@update');
         $this->delete('/seller/products/{id}', 'SellerProductController@destroy');
         $this->get('/seller/orders', 'SellerOrderController@index');
         $this->put('/seller/orders/{id}/approve', 'SellerOrderController@approve');
