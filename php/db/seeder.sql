@@ -1,6 +1,6 @@
--- Seed data for Nimonspedia (PostgreSQL)
 
--- Insert Categories
+
+
 INSERT INTO Category (name) VALUES 
 ('Electronics'),
 ('Fashion'),
@@ -12,3 +12,4 @@ INSERT INTO Category (name) VALUES
 ('Food & Beverages'),
 ('Automotive'),
 ('Art & Crafts');
+
