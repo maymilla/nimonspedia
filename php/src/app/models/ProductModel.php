@@ -11,6 +11,14 @@ class ProductModel {
         return $this->db->query("SELECT * FROM product")->fetchAll();
     }
 
+    public function getAllWithStore() {
+        $sql = "SELECT p.*, s.store_name 
+                FROM product p
+                JOIN store s ON p.store_id = s.store_id";
+        return $this->db->query($sql)->fetchAll();
+    }
+
+
     public function getById($id) {
         $stmt = $this->db->query("SELECT * FROM product WHERE product_id = ?", [$id]);
         return $stmt->fetch();
