@@ -32,9 +32,7 @@
       $name = htmlspecialchars($p['product_name'] ?? '');
       $price = htmlspecialchars($p['price']?? 0);
       $stock = htmlspecialchars($p['stock']?? 0);
-      $store = htmlspecialchars($p['store_id'] ?? '');
-      $rating = '4.5'; // Placeholder rating
-      $sold = '100';  // Placeholder sold count
+      $store = htmlspecialchars($store ?? '');
 
       include(__DIR__ . '/../components/productCard.php');
     }

@@ -37,18 +37,20 @@ class ProductModel {
     }
 
     public function update($id, $data) {
-        $stmt = $this->db->query("UPDATE product 
-                                    SET store_id = ?, product_name = ?, description = ?, price = ?, stock = ?, main_image_path = ?
-                                    WHERE product_id = ?");
-        return $stmt->execute([
-            $data['store_id'],
-            $data['product_name'],
-            $data['description'],
-            $data['price'],
-            $data['stock'],
-            $data['main_image_path'],
-            $id
-        ]);
+        return $this->db->query(
+            "UPDATE product 
+            SET store_id = ?, product_name = ?, description = ?, price = ?, stock = ?, main_image_path = ?
+            WHERE product_id = ?",
+            [
+                $data['store_id'],
+                $data['product_name'],
+                $data['description'],
+                $data['price'],
+                $data['stock'],
+                $data['main_image_path'],
+                $id
+            ]
+        );
     }
 
     public function delete($id) {
