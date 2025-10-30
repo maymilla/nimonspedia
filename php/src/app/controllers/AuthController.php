@@ -87,16 +87,18 @@ class AuthController extends BaseController {
 
         // set session dan redirect 
         if ($role === 'BUYER') {
-            $this->setSession($userid, $username, $role);
+            $this->setSession($userid, $username, $role, null, $password);
             $this->render('components/productDiscovery', [
                 'notification' => 'Login successful! Welcome to Nimonspedia',
-                'notification_type' => 'success'
+                'notification_type' => 'success',
+                'hideNavbar' => false
             ]);                
         } else { // seller
             $this->setSession($userid, $username, $role, $avatarPath);
             $this->render('components/dashboard', [
                 'notification' => 'Login successful! Welcome to Nimonspedia',
-                'notification_type' => 'success'
+                'notification_type' => 'success',
+                'hideNavbar' => false
             ]);
         }
 
@@ -159,7 +161,7 @@ class AuthController extends BaseController {
         
         // set session dan redirect  
         if ($role === 'BUYER') {
-            $this->setSession($user_id, $username, $role);
+            $this->setSession($user_id, $username, $role, $password);
             $this->render('components/productDiscovery', [
                 'notification' => 'Registration successful! Welcome to Nimonspedia',
                 'notification_type' => 'success'
@@ -173,7 +175,7 @@ class AuthController extends BaseController {
         }
     }
 
-    private function setSession($user_id, $username, $role, $avatarPath = null) {
+    private function setSession($user_id, $username, $role, $avatarPath = null, $password = null) {
         $_SESSION['user_id'] = $user_id;
         $_SESSION['username'] = $username;
         $_SESSION['role'] = $role;
@@ -181,6 +183,8 @@ class AuthController extends BaseController {
         if (isset($avatarPath)) {
             $_SESSION['avatar_path'] = $avatarPath;
         }
+
+        $_SESSION['password'] = $password;
     }
     
     public function logout() {

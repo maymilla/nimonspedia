@@ -12,7 +12,7 @@ class Router {
         // Format: $this->get('/path', 'Controller@method');
 
         // Public routes (no auth required)
-        $this->get('/', 'HomeController@index');
+        $this->get('/', 'ProductController@index');
 
         $this->get('/login', 'AuthController@login');
         $this->post('/login', 'AuthController@login');
@@ -40,9 +40,9 @@ class Router {
         $this->get('/orders', 'OrderController@buyerIndex');
         $this->get('/orderhistory', 'OrderHistoryController@index');
         $this->get('/profile', 'ProfileController@index');
-        $this->get('/profile/edit-username', 'ProfileController@editUsername');
-        $this->get('/profile/edit-password', 'ProfileController@editPassword');
-        $this->get('/profile/edit-address', 'ProfileController@editAddress');
+        $this->post('/profile/edit-username', 'ProfileController@editUsername');
+        $this->post('/profile/edit-password', 'ProfileController@editPassword');
+        $this->post('/profile/edit-address', 'ProfileController@editAddress');
         $this->post('/balance/topup', 'ProfileController@topup');
         
         // Seller routes

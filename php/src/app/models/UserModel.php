@@ -63,6 +63,64 @@ class UserModel {
 
         return $this->db->lastInsertId();
     }
+
+    public function getUsernameById($userId) {
+        $stmt = $this->db->query(
+            'SELECT name FROM "User" WHERE user_id = ?',
+            [$userId]
+        );
+        $result = $stmt->fetch();
+        return $result ? $result['name'] : null;
+    }
+
+    public function getEmailById($userId) {
+        $stmt = $this->db->query(
+            'SELECT email FROM "User" WHERE user_id = ?',
+            [$userId]
+        );
+        $result = $stmt->fetch();
+        return $result ? $result['email'] : null;
+    }
+
+    public function getAddressById($userId) {
+        $stmt = $this->db->query(
+            'SELECT address FROM "User" WHERE user_id = ?',
+            [$userId]
+        );
+        $result = $stmt->fetch();
+        return $result ? $result['address'] : null;
+    }
+
+    public function getPasswordById($userId) {
+        $stmt = $this->db->query(
+            'SELECT password FROM "User" WHERE user_id = ?',
+            [$userId]
+        );
+        $result = $stmt->fetch();
+        return $result ? $result['password'] : null;
+    }
+
+    public function updateUsername($userId, $newUsername) {
+        $stmt = $this->db->query(
+            'UPDATE "User" SET name = ? WHERE user_id = ?',
+            [$newUsername, $userId]
+        );
+    }
+
+    public function updateAddress($userId, $newAddress) {
+        $stmt = $this->db->query(
+            'UPDATE "User" SET address = ? WHERE user_id = ?',
+            [$newAddress, $userId]
+        );
+    }
+
+    public function updatePassword($userId, $newPassword) {
+        $stmt = $this->db->query(
+            'UPDATE "User" SET password = ? WHERE user_id = ?',
+            [$newPassword, $userId]
+        );
+    }
+
 }
 ?>
 

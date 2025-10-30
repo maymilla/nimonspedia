@@ -16,6 +16,7 @@
     // menampilkan notifikasi toast jika ada
     if (isset($notification) && !empty($notification) && isset($notification_type) && !empty($notification_type)) {
         Toast::show($notification, $notification_type);
+        // reset notification setelah ditampilkan
         $notification = null;
         $notification_type = null;
     }

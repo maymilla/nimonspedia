@@ -11,7 +11,7 @@
         />
     </form>
 
-    <a href="\shoppingcart" class="cart-icon" title="Shopping Cart">
+    <a href="/shoppingcart" class="cart-icon" title="Shopping Cart">
         🛒
         <span class="cart-badge">3</span>
     </a>      
@@ -23,10 +23,10 @@
             <?php echo strtoupper(substr($_SESSION['username'], 0, 2)); ?>
         </div>
         <div class="dropdown-menu" id="buyerDropdown">
-            <a href="profile" class="dropdown-item">
+            <a href="/profile" class="dropdown-item">
                 <span>Profile</span>
             </a>
-            <a href="orderhistory" class="dropdown-item">
+            <a href="/orderhistory" class="dropdown-item">
                 <span>Order History</span>
             </a>
             <button class="dropdown-item logout" id="logoutBtn">
