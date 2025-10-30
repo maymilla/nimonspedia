@@ -23,17 +23,32 @@ class ProductModel {
 
 
     public function getById($id) {
+        if (empty($id)) return false;
         $stmt = $this->db->query("SELECT * FROM product WHERE product_id = ?", [$id]);
         return $stmt->fetch();
     }
 
     public function getByStoreId($storeId) {
+        if (empty($storeId)) return false;
         $stmt = $this->db->query("SELECT p.*, c.name As category_name FROM product p JOIN category_item ci ON p.product_id = ci.product_id JOIN category c ON ci.category_id = c.category_id WHERE store_id = ?", [$storeId]);
         return $stmt->fetchAll();
     }
 
+    public function getByAllData($data) {
+        $stmt = $this->db->query("SELECT * FROM product 
+                                WHERE store_id = ? 
+                                AND product_name = ? 
+                                AND description = ? 
+                                AND price = ? 
+                                AND stock = ?", 
+        [$data['store_id'], $data['product_name'], $data['description'], $data['price'], $data['stock']]);
+        return $stmt->fetch();
+    }
+
     public function add($data) {
-        return $this->db->query(
+        if (empty($data)) return null;
+
+        $stmt = $this->db->query(
             "INSERT INTO product (store_id, product_name, description, price, stock, main_image_path)
             VALUES (?, ?, ?, ?, ?, ?)",
             [
@@ -45,9 +60,18 @@ class ProductModel {
                 $data['main_image_path']
             ]
         );
+
+        try {
+            $lastId = $this->db->lastInsertId();
+            return $lastId ? (int)$lastId : null;
+        } catch (Exception $e) {
+            return null;
+        }
     }
 
+
     public function update($id, $data) {
+        if (empty($id) || empty($data)) return false;
         return $this->db->query(
             "UPDATE product 
             SET store_id = ?, product_name = ?, description = ?, price = ?, stock = ?, main_image_path = ?
@@ -65,6 +89,7 @@ class ProductModel {
     }
 
     public function delete($id) {
+        if (empty($id)) return false;
         $stmt = $this->db->query("DELETE FROM product WHERE product_id = ?");
         return $stmt->execute([$id]);
     }
