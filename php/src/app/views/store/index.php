@@ -49,11 +49,11 @@
         $pagedProducts = array_slice($products, $start, $perPage);
 
         foreach ($pagedProducts as $p) {
-          $image = htmlspecialchars($p['main_image_path']);
-          $name = htmlspecialchars($p['product_name']);
-          $price = htmlspecialchars($p['price']);
-          $stock = htmlspecialchars($p['stock']);
-          $store = htmlspecialchars($p['store_id']);
+          $image = htmlspecialchars($p['main_image_path'] ?? '');
+          $name = htmlspecialchars($p['product_name'] ?? '' );
+          $price = htmlspecialchars($p['price']?? '');
+          $stock = htmlspecialchars($p['stock']?? '');
+          $store = htmlspecialchars($p['store_id']?? '');
           $rating = '4.5'; // Placeholder rating
           $sold = '100';  // Placeholder sold count
 
