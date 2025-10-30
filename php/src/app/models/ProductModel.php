@@ -56,4 +56,3 @@ class ProductModel {
         return $stmt->execute([$id]);
     }
 }
-

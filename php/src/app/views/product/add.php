@@ -2,27 +2,27 @@
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $errors = [];
 
-    $nama = trim($_POST["nama"] ?? "");
-    $deskripsi = trim($_POST["deskripsi"] ?? "");
-    $kategori = $_POST["kategori"] ?? "";
-    $harga = $_POST["harga"] ?? "";
-    $stok = $_POST["stok"] ?? "";
-    $foto = $_FILES["foto"] ?? null;
+    $product_name = trim($_POST["product_name"] ?? "");
+    $description = trim($_POST["description"] ?? "");
+    $category = $_POST["category"] ?? "";
+    $price = $_POST["price"] ?? "";
+    $stock = $_POST["stock"] ?? "";
+    $main_image_path = $_FILES["main_image_path"] ?? null;
 
-    if ($nama === "" || $deskripsi === "" || $kategori === "" || $harga === "" || $stok === "") {
+    if ($product_name === "" || $description === "" || $category === "" || $price === "" || $stock === "") {
         $errors[] = "Semua field wajib diisi.";
     }
-    if (strlen($nama) > 200) $errors[] = "Nama produk maksimal 200 karakter.";
-    if (strlen($deskripsi) > 1000) $errors[] = "Deskripsi maksimal 1000 karakter.";
-    if (!is_numeric($harga) || $harga < 1000) $errors[] = "Harga minimal 1000.";
-    if (!is_numeric($stok) || $stok < 0) $errors[] = "Stok minimal 0.";
+    if (strlen($product_name) > 200) $errors[] = "Nama produk maksimal 200 karakter.";
+    if (strlen($description) > 1000) $errors[] = "Deskripsi maksimal 1000 karakter.";
+    if (!is_numeric($price) || $price < 1000) $errors[] = "Harga minimal 1000.";
+    if (!is_numeric($stock) || $stock < 0) $errors[] = "Stok minimal 0.";
 
-    if ($foto && $foto['error'] === 0) {
+    if ($main_image_path && $main_image_path['error'] === 0) {
         $allowed = ["image/jpeg", "image/png", "image/jpg", "image/webp"];
-        if (!in_array($foto["type"], $allowed)) {
+        if (!in_array($main_image_path["type"], $allowed)) {
             $errors[] = "Tipe file tidak valid (hanya jpg, jpeg, png, webp).";
         }
-        if ($foto["size"] > 2 * 1024 * 1024) {
+        if ($main_image_path["size"] > 2 * 1024 * 1024) {
             $errors[] = "Ukuran foto maksimal 2MB.";
         }
     } else {
@@ -59,19 +59,19 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
       </ul>
     </div>
   <?php elseif (!empty($success)): ?>
-    <div style="color:green;">Produk berhasil ditambahkan ✅</div>
+    <div style="color:green;">Produk berhasil ditambahkan</div>
   <?php endif; ?>
 
   <form id="productForm" method="POST" enctype="multipart/form-data" action="/seller/products/add">
     <label>Nama Produk</label>
-    <input type="text" name="nama" maxlength="200">
+    <input type="text" name="product_name" maxlength="200">
 
     <label>Deskripsi</label>
     <div id="editor" style="height:150px;"></div>
-    <textarea name="deskripsi" id="hiddenDesc" style="display:none;"></textarea>
+    <textarea name="description" id="hiddenDesc" style="display:none;"></textarea>
 
     <label>Kategori</label>
-    <select name="kategori">
+    <select name="category">
       <option value="">Pilih Kategori</option>
       <option value="1">Elektronik</option>
       <option value="2">Fashion</option>
@@ -79,13 +79,13 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     </select>
 
     <label>Harga</label>
-    <input type="number" name="harga" min="1000">
+    <input type="number" name="price" min="1000">
 
     <label>Stok</label>
-    <input type="number" name="stok" min="0">
+    <input type="number" name="stock" min="0">
 
     <label>Foto Produk</label>
-    <input type="file" id="fotoInput" name="foto" accept=".jpg,.jpeg,.png,.webp">
+    <input type="file" id="fotoInput" name="main_image_path" accept=".jpg,.jpeg,.png,.webp">
     <div class="preview" id="preview"></div>
     <button type="button" id="changePhoto" style="display:none;">Ganti Foto</button>
 
@@ -132,25 +132,21 @@ changePhoto.addEventListener('click', () => {
 
 form.addEventListener('submit', e => {
   e.preventDefault();
-  const nama = form.nama.value.trim();
-  const harga = form.harga.value;
-  const stok = form.stok.value;
-  const kategori = form.kategori.value;
+  const product_name = form.product_name.value.trim();
+  const price = form.price.value;
+  const stock = form.stock.value;
+  const category = form.category.value;
 
-  if (!nama || nama.length > 200) return alert("Nama produk wajib diisi (max 200)");
-  if (kategori === "") return alert("Kategori wajib dipilih");
-  if (harga < 1000) return alert("Harga minimal 1000");
-  if (stok < 0) return alert("Stok minimal 0");
+  if (!product_name || product_name.length > 200) return alert("Nama produk wajib diisi (max 200)");
+  if (category === "") return alert("Kategori wajib dipilih");
+  if (price < 1000) return alert("Harga minimal 1000");
+  if (stock < 0) return alert("Stok minimal 0");
 
   document.getElementById('hiddenDesc').value = quill.root.innerHTML;
   saveBtn.disabled = true;
   saveBtn.textContent = "Menyimpan...";
 
-  setTimeout(() => {
-    toast.classList.add('show');
-    setTimeout(() => toast.classList.remove('show'), 3000);
-    form.submit();
-  }, 1000);
+  form.submit();
 });
 </script>
 
