@@ -12,7 +12,7 @@ class ProductModel {
     }
 
     public function getAllWithStoreAndCategory() {
-        $sql = "SELECT p.*, s.store_name, c.name AS category_name
+        $sql = "SELECT p.*, s.store_name, c.name AS category_name, c.category_id
                 FROM product p
                 JOIN store s ON p.store_id = s.store_id
                 JOIN category_item ci ON p.product_id = ci.product_id

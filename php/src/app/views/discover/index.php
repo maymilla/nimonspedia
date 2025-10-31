@@ -145,7 +145,6 @@ function h($s) { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
 
     <div id="product-list" class="product-list" aria-live="polite">
       <?php
-        // Reuse same component for server-side initial render
         if (count($paged) === 0) {
             echo '<p>Tidak ada produk.</p>';
         } else {
