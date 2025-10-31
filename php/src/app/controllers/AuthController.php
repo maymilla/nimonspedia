@@ -2,10 +2,13 @@
 
 class AuthController extends BaseController {
     private $userModel;
+    private $productModel;
 
     public function __construct() {
         parent::__construct();
         $this->userModel = new UserModel();  // Inisialisasi UserModel
+        $this->productModel = new ProductModel();
+
     }
     
     public function login() {
@@ -92,11 +95,13 @@ class AuthController extends BaseController {
         // set session dan redirect 
         if ($role === 'BUYER') {
             $this->setSession($userid, $username, $role, $email, null, null, null, $avatarPath, null, null, null, null);
-            $this->render('discover', [
+            $products = $this->productModel->getAllWithStoreAndCategory();
+            $this->render('discover/index', [
                 'hideNavbar' => false,
                 'notification' => 'Login successful! Welcome to Nimonspedia',
                 'notification_type' => 'success',
-            ]);               
+                'products' => $products
+            ]);
         } else { // seller
             $this->setSession($userid, $username, $role, $email, $storeid, $store_name, $store_description, $avatarPath, $productCount, $pendingOrdersCount, $lowStockCount, $storeBalance);
             $this->render('components/dashboard', [
@@ -178,10 +183,12 @@ class AuthController extends BaseController {
         // set session dan redirect  
         if ($role === 'BUYER') {
             $this->setSession($user_id, $username, $role, $email, null, null, null, $defaultAvatarPath, null, null, null, null);
-            $this->render('discover', [
+            $products = $this->productModel->getAllWithStoreAndCategory();
+            $this->render('discover/index', [
                 'notification' => 'Registration successful! Welcome to Nimonspedia',
                 'notification_type' => 'success',
                 'hideNavbar' => false,
+                'products' => $products
             ]);
         } else { // seller
             $this->setSession($user_id, $username, $role, $email, $store_id, $store_name, $store_description, $destPath, $productCount, $pendingOrdersCount, $lowStockCount, $storeBalance);
