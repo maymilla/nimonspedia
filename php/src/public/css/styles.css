@@ -289,6 +289,18 @@ ul {
   background-color: var(--neutral-300);
 }
 
+/* skeleton */
+.skeleton {
+    background: #e2e2e2;
+    animation: pulse 1.5s infinite ease-in-out;
+}
+
+@keyframes pulse {
+    0%   { opacity: 1; }
+    50%  { opacity: 0.4; }
+    100% { opacity: 1; }
+}
+
 /* search bar */
 
 .search-bar {
