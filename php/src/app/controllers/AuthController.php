@@ -93,18 +93,19 @@ class AuthController extends BaseController {
         if ($role === 'BUYER') {
             $this->setSession($userid, $username, $role, $email, null, null, null, $avatarPath, null, null, null, null);
             $this->render('components/productDiscovery', [
+                'hideNavbar' => false,
                 'notification' => 'Login successful! Welcome to Nimonspedia',
-                'notification_type' => 'success'
+                'notification_type' => 'success',
             ]);               
         } else { // seller
             $this->setSession($userid, $username, $role, $email, $storeid, $store_name, $store_description, $avatarPath, $productCount, $pendingOrdersCount, $lowStockCount, $storeBalance);
             $this->render('components/dashboard', [
+                'hideNavbar' => false,
                 'notification' => 'Login successful! Welcome to Nimonspedia',
                 'notification_type' => 'success',
-                'hideNavbar' => false,
             ]);
         }
-
+        exit();
     }
     
     private function handleRegister() {
@@ -179,7 +180,8 @@ class AuthController extends BaseController {
             $this->setSession($user_id, $username, $role, $email, null, null, null, $defaultAvatarPath, null, null, null, null);
             $this->render('components/productDiscovery', [
                 'notification' => 'Registration successful! Welcome to Nimonspedia',
-                'notification_type' => 'success'
+                'notification_type' => 'success',
+                'hideNavbar' => false,
             ]);
         } else { // seller
             $this->setSession($user_id, $username, $role, $email, $store_id, $store_name, $store_description, $destPath, $productCount, $pendingOrdersCount, $lowStockCount, $storeBalance);
@@ -189,6 +191,8 @@ class AuthController extends BaseController {
                 'hideNavbar' => false,
             ]);
         }
+
+        exit();
     }
 
     private function setSession(

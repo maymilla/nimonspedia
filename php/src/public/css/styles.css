@@ -1035,6 +1035,96 @@ ul {
 }
 
 
+/* PRODUCT MANAGEMENT */
+
+.pm-container {
+  border: 2px solid black;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  width: 100%;
+  min-height: 100vh;
+  padding-top: 70px;
+  gap: 30px;
+}
+
+.pm-container-2 {
+  /* border: 2px solid black; */
+  margin-top: 30px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 1450px;
+  height: 550px;
+  gap: 0px;
+  flex-direction: column;
+  border-radius: 9px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  background-color: white;
+}
+
+.pm-content-header {
+  /* border: 2px solid black; */
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  width: 1400px;
+  border-radius: 9px;
+  height: 40px;
+}
+
+.pm-content-table {
+  /* border: 2px solid black; */
+  margin-top: 30px;
+  /* display: flex; */
+  /* justify-content: flex-start; */
+  /* align-items: flex-start; */
+  width: 1400px;
+  height: 400px;
+  gap: 30px;
+  flex-direction: column;
+  border-radius: 9px;
+}
+
+.pm-content-table thead tr {
+    background-color: var(--neutral-200);
+    color: black;
+    text-align: left;
+  
+}
+
+.pm-content-table th, 
+.pm-content-table td {
+    padding: 12px 15px;
+    border: 1px solid #dddddd;
+    width: 100px ; /* kolom menyesuaikan ruang yang tersedia */
+}
+
+.pm-content-table th:nth-child(7),
+.pm-content-table th:nth-child(6),
+.pm-content-table th:nth-child(3),
+.pm-content-table th:nth-child(4),
+.pm-content-table td:nth-child(7),
+.pm-content-table td:nth-child(6),
+.pm-content-table td:nth-child(3),
+.pm-content-table td:nth-child(4) {
+  min-width: 200px;
+}
+
+
+.pm-content-table td:nth-child(5),
+.pm-content-table th:nth-child(5) {
+  min-width: 150px;
+}
+.pm-content-table td:nth-child(2),
+.pm-content-table th:nth-child(2) {
+  min-width: 320px;
+}
+
+.pm-button
+
+
+
 
 
 

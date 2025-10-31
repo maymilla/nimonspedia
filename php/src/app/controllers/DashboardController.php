@@ -12,6 +12,7 @@ class DashboardController extends BaseController {
 
         // ambil data session
         $userid = $_SESSION['user_id'] ?? null;
+        
 
         // ambil data dari database
         $storename = $this->userModel->getStoreNameByUserId($userid);
