@@ -7,7 +7,7 @@ class HomeController extends BaseController {
         if ($role === 'SELLER') {
             $this->redirect('/dashboard');
         } else {
-            $this->redirect('/products');
+            $this->redirect('/discover');
         }
     }
 }

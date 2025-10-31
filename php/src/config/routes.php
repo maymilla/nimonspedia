@@ -60,10 +60,10 @@ class Router {
         $this->put('/ordermanagement/{id}/approve', 'OrderManagementController@approve');
         $this->put('/ordermanagement/{id}/reject', 'OrderManagementController@reject');
         $this->put('/ordermanagement/{id}/ship', 'OrderManagementController@ship');
-        $this->get('/seller/products', 'SellerProductController@index');
+        // $this->get('/seller/products', 'SellerProductController@index');
         $this->get('/seller/products/create', 'SellerProductController@create');
         $this->post('/seller/products/add', 'SellerProductController@add');
-        $this->post('/seller/products', 'SellerProductController@store');
+        // $this->post('/seller/products', 'SellerProductController@store');
         $this->get('/seller/products/{id}/edit', 'SellerProductController@edit');
         $this->post('/seller/products/{id}', 'SellerProductController@update');
         $this->delete('/seller/products/{id}', 'SellerProductController@destroy');

@@ -92,7 +92,7 @@ class AuthController extends BaseController {
         // set session dan redirect 
         if ($role === 'BUYER') {
             $this->setSession($userid, $username, $role, $email, null, null, null, $avatarPath, null, null, null, null);
-            $this->render('components/productDiscovery', [
+            $this->render('discover', [
                 'hideNavbar' => false,
                 'notification' => 'Login successful! Welcome to Nimonspedia',
                 'notification_type' => 'success',
@@ -178,7 +178,7 @@ class AuthController extends BaseController {
         // set session dan redirect  
         if ($role === 'BUYER') {
             $this->setSession($user_id, $username, $role, $email, null, null, null, $defaultAvatarPath, null, null, null, null);
-            $this->render('components/productDiscovery', [
+            $this->render('discover', [
                 'notification' => 'Registration successful! Welcome to Nimonspedia',
                 'notification_type' => 'success',
                 'hideNavbar' => false,

@@ -1,12 +1,12 @@
 <?php
 // Taruh di paling atas index.php atau di BaseController
-ini_set('display_errors', 1);
-ini_set('display_startup_errors', 1);
-error_reporting(E_ALL);
+// ini_set('display_errors', 1);
+// ini_set('display_startup_errors', 1);
+// error_reporting(E_ALL);
 
-// Atau log ke file custom
-ini_set('log_errors', 1);
-ini_set('error_log', __DIR__ . '/debug.log');
+// // Atau log ke file custom
+// ini_set('log_errors', 1);
+// ini_set('error_log', __DIR__ . '/debug.log');
 class SellerProductController extends BaseController {
     private $productModel;
     private $userModel;
@@ -54,15 +54,15 @@ class SellerProductController extends BaseController {
 
     public function index() {
     // debug friendly
-        ini_set('display_errors', 1);
-        error_reporting(E_ALL);
+        // ini_set('display_errors', 1);
+        // error_reporting(E_ALL);
 
-        // pastikan seller login
-        if (!isset($_SESSION['user_id']) || ($_SESSION['role'] ?? '') !== 'SELLER') {
-            $_SESSION['error'] = 'Silakan login sebagai seller terlebih dahulu';
-            $this->redirect('/login');
-            return;
-        }
+        // // pastikan seller login
+        // if (!isset($_SESSION['user_id']) || ($_SESSION['role'] ?? '') !== 'SELLER') {
+        //     $_SESSION['error'] = 'Silakan login sebagai seller terlebih dahulu';
+        //     $this->redirect('/login');
+        //     return;
+        // }
 
         $user_id = $_SESSION['user_id'];
         // ambil store_id dari user
@@ -78,7 +78,7 @@ class SellerProductController extends BaseController {
         $products = $this->productModel->getByStoreId($store_id);
 
         // Debug log (bisa dihapus nanti)
-        error_log("DEBUG SellerProductController::index store_id={$store_id} products_count=" . count($products));
+        // error_log("DEBUG SellerProductController::index store_id={$store_id} products_count=" . count($products));
 
         // ssementara aj
         $this->render('discover/index', [
@@ -86,6 +86,7 @@ class SellerProductController extends BaseController {
             'products' => $products,
             'store_id' => $store_id
         ]);
+        exit();
     }
 
 
