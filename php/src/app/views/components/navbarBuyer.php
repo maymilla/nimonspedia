@@ -13,7 +13,7 @@
 
     <a href="/shoppingcart" class="cart-icon" title="Shopping Cart">
         🛒
-        <span class="cart-badge">3</span>
+        <span class="cart-badge" id="cart-badge" style="display: none;">0</span>
     </a>      
     <div class="balance-display" onclick="openTopupModal()">
         <span>Balance: Rp 1.250.000</span>
