@@ -100,7 +100,6 @@
     modal.style.display = 'none';
   }
 
-  // Contoh aksi submit form
   document.getElementById('registerForm').addEventListener('submit', function(e) {
     e.preventDefault(); // mencegah reload page
     alert('Form submitted: ' + this.name.value + ', ' + this.email.value);

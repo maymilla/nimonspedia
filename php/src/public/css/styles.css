@@ -1049,7 +1049,7 @@ ul {
 }
 
 .pm-container-2 {
-  /* border: 2px solid black; */
+  border: 2px solid black;
   margin-top: 30px;
   display: flex;
   justify-content: center;
@@ -1064,14 +1064,99 @@ ul {
 }
 
 .pm-content-header {
-  /* border: 2px solid black; */
+  border: 2px solid black;
   display: flex;
-  justify-content: center;
-  align-items: flex-start;
+  justify-content: flex-start;
+  align-items: center;
   width: 1400px;
   border-radius: 9px;
   height: 40px;
 }
+
+.pm-search-form {
+  margin-left: 20px;
+  border: 2px solid black;
+  display: flex;
+  flex-direction: row;
+  gap: 20px;
+
+}
+
+.pm-button-add-product {
+  width: 200px;
+  height: 35px;
+  border-radius: 9px;
+  background-color: var(--info);
+  color: white;
+  border: none;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.pm-search-bar {
+  max-width: 400px;
+  padding: 10px 16px 10px 16px;
+  border: 2px solid #e0e0e0;
+  border-radius: 6px;
+  font-size: 14px;
+  background-color: white;
+  transition: all 0.3s ease;
+  outline: none;
+  width: 100%;
+}
+
+.pm-search-bar:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.pm-search-bar::placeholder {
+  color: #999;
+}
+
+.pm-button-filter {
+  border: 4px solid black;
+  width: 200px;
+  height: 35px;
+  border-radius: 9px;
+  background-color: var(--neutral-300);
+  color: black;
+  border: none;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  /* box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1); */
+}
+
+.pm-button-search-product {
+  border: 4px solid black;
+  width: 200px;
+  height: 35px;
+  border-radius: 9px;
+  background-color: var(--info);
+  color: black;
+  border: none;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  /* box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1); */
+}
+
+.pm-button-add-product {
+  border: 4px solid black;
+  width: 200px;
+  height: 35px;
+  border-radius: 9px;
+  background-color: var(--primary-dark);
+  color: black;
+  border: none;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  /* box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1); */
+}
+
 
 .pm-content-table {
   /* border: 2px solid black; */
@@ -1122,6 +1207,7 @@ ul {
 }
 
 .pm-button
+
 
 
 
