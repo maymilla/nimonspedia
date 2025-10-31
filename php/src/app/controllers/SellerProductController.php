@@ -1,0 +1,333 @@
+<?php
+// Taruh di paling atas index.php atau di BaseController
+ini_set('display_errors', 1);
+ini_set('display_startup_errors', 1);
+error_reporting(E_ALL);
+
+// Atau log ke file custom
+ini_set('log_errors', 1);
+ini_set('error_log', __DIR__ . '/debug.log');
+class SellerProductController extends BaseController {
+    private $productModel;
+    private $userModel;
+
+    public function __construct() {
+        parent::__construct(); 
+        $this->productModel = new ProductModel();
+        $this->userModel = new UserModel();
+    }
+
+    public function create(){
+        ini_set('display_errors', 1);
+        error_reporting(E_ALL);
+        $this->render('product/add', [
+            'title' => 'Tambah Produk',
+        ]);
+    }
+  
+
+    public function edit($id){
+        ini_set('display_errors', 1);
+        error_reporting(E_ALL);
+        
+        error_log("=== EDIT DEBUG ===");
+        error_log("ID received: " . var_export($id, true));
+        error_log("ID type: " . gettype($id));
+        
+        $product = $this->productModel->getById($id);
+        
+        // DEBUG: Cek hasil query
+        error_log("Product found: " . var_export($product, true));
+        
+        if (!$product) {
+            echo "Produk tidak ditemukan.";
+            // $this->redirect('/seller/products/');
+            return;
+        }
+        
+        $this->render('product/edit', [
+            'title' => 'Edit Produk',
+            'product_id' => $id,
+            'product' => $product  
+        ]);
+    }
+
+    public function index() {
+    // debug friendly
+        ini_set('display_errors', 1);
+        error_reporting(E_ALL);
+
+        // pastikan seller login
+        if (!isset($_SESSION['user_id']) || ($_SESSION['role'] ?? '') !== 'SELLER') {
+            $_SESSION['error'] = 'Silakan login sebagai seller terlebih dahulu';
+            $this->redirect('/login');
+            return;
+        }
+
+        $user_id = $_SESSION['user_id'];
+        // ambil store_id dari user
+        $store_id = $this->userModel->getStoreIdByUserId($user_id);
+
+        if (!$store_id) {
+            $_SESSION['error'] = 'Toko tidak ditemukan';
+            $this->redirect('/'); // atau /seller/products/create
+            return;
+        }
+
+        // ambil produk milik store (pastikan method ini ada di ProductModel)
+        $products = $this->productModel->getByStoreId($store_id);
+
+        // Debug log (bisa dihapus nanti)
+        error_log("DEBUG SellerProductController::index store_id={$store_id} products_count=" . count($products));
+
+        // ssementara aj
+        $this->render('discover/index', [
+            'title' => 'Daftar Produk Saya',
+            'products' => $products,
+            'store_id' => $store_id
+        ]);
+    }
+
+
+    // POST
+    public function add() {
+        //  HARDCODE SESSION UNTUK TESTING (ganti kalau udah integrate sm login)
+        $_SESSION['user_id'] = 3; 
+        $_SESSION['role'] = 'SELLER';
+
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            $this->redirect('/seller/products/create');
+            return;
+        }
+
+        $errors = [];
+
+        try {
+            if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'SELLER') {
+                $_SESSION['error'] = 'Silakan login sebagai seller terlebih dahulu';
+                $this->redirect('/login');
+                return;
+            }
+            
+            $user_id = $_SESSION['user_id'] ?? null; 
+            $store_id = $this->userModel->getStoreIdByUserId($user_id);
+
+            if (!$store_id) {
+                $errors[] = "Toko tidak ditemukan. Silakan daftar sebagai seller terlebih dahulu.";
+                $this->render('product/add', [
+                    'title' => 'Tambah Produk',
+                    'errors' => $errors
+                ]);
+                return;
+            }
+
+            $data['store_id'] = $store_id;
+            $data['product_name'] = $_POST['product_name'];
+            $data['description'] = $_POST['description'];
+            $data['price'] = $_POST['price'];
+            $data['stock'] = $_POST['stock'];
+
+            if (empty($data['product_name'])) $errors[] = "Nama produk wajib diisi";
+            if (strlen($data['product_name']) > 200) $errors[] = "Nama produk maksimal 200 karakter";
+            if (empty($data['description'])) $errors[] = "Deskripsi wajib diisi";
+            if (strlen($data['description']) > 1000) $errors[] = "Deskripsi maksimal 1000 karakter";
+            // if (empty($data['category'])) $errors[] = "Kategori wajib dipilih";
+            if (!is_numeric($data['price']) || $data['price'] < 1000) $errors[] = "Harga minimal Rp 1.000";
+            if (!is_numeric($data['stock']) || $data['stock'] < 0) $errors[] = "Stok minimal 0";
+
+            $imagePath = null;
+            if (isset($_FILES['main_image_path']) && $_FILES['main_image_path']['error'] === UPLOAD_ERR_OK) {
+                $file = $_FILES['main_image_path'];
+
+                $allowed = ['image/jpeg', 'image/png', 'image/jpg', 'image/webp'];
+                if (!in_array($file['type'], $allowed)) {
+                    $errors[] = "Tipe file tidak valid (hanya jpg, jpeg, png, webp)";
+                }
+                if ($file['size'] > 2 * 1024 * 1024) {
+                    $errors[] = "Ukuran foto maksimal 2MB";
+                }
+
+                if (empty($errors)) {
+                    $extension = pathinfo($file['name'], PATHINFO_EXTENSION);
+                    $filename = uniqid('product_') . '.' . $extension;
+                    $targetDir = __DIR__ . '/../../public/upload/';
+                    
+                    if (!is_dir($targetDir)) {
+                        mkdir($targetDir, 0755, true);
+                    }
+                    
+                    $targetPath = $targetDir . $filename;
+                    
+                    if (move_uploaded_file($file['tmp_name'], $targetPath)) {
+                        $imagePath = 'public/upload/' . $filename;
+                        $data['main_image_path'] = $imagePath;
+                    } else {
+                        $errors[] = "Gagal upload foto";
+                    }
+                }
+            } else {
+                $errors[] = "Foto produk wajib diunggah";
+            }
+
+            if (!empty($errors)) {
+                $this->render('product/add', [
+                    'title' => 'Tambah Produk',
+                    'errors' => $errors,
+                    'old' => $_POST 
+                ]);
+            
+                return;
+            }
+
+            $result = $this->productModel->add($data);
+
+            if ($result) {
+                $_SESSION['success'] = 'Produk berhasil ditambahkan!';
+            } else {
+                $errors[] = "Gagal menyimpan produk ke database";
+                $this->render('product/add', [
+                    'title' => 'Tambah Produk',
+                    'errors' => $errors
+                ]);
+            }
+
+        } catch (Exception $e) {
+            error_log("Error adding product: " . $e->getMessage());
+            $this->render('product/add', [
+                'title' => 'Tambah Produk',
+                'errors' => ['Terjadi kesalahan sistem. Silakan coba lagi.']
+            ]);
+        }
+
+    }
+
+    public function update($id) {
+        //  HARDCODE SESSION UNTUK TESTING (ganti kalau udah integrate sm login)
+        $_SESSION['user_id'] = 1; 
+        $_SESSION['role'] = 'SELLER';
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            error_log("DEBUG: masuk 1" );
+
+            $this->redirect('/seller/products');
+            return;
+        }
+
+        $errors = [];
+        
+        try {
+            if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'SELLER') {
+                $_SESSION['error'] = 'Silakan login sebagai seller terlebih dahulu';
+                error_log("DEBUG: masuk 2" );
+
+                $this->redirect('/login');
+
+                return;
+            }
+;
+            $product = $this->productModel->getById($id);
+            
+            if (!$product) {
+                $_SESSION['error'] = 'Produk tidak ditemukan';
+                error_log("DEBUG: masuk 3" );
+
+                $this->redirect('/seller/products');
+
+                return;
+            }
+
+            $user_id = $_SESSION['user_id'];
+            $store_id = $this->userModel->getStoreIdByUserId($user_id);
+            if ($product['store_id'] != $store_id) {
+                $_SESSION['error'] = 'Anda tidak memiliki akses ke produk ini';
+                error_log("DEBUG: masuk 4" );
+
+                $this->redirect('/seller/products');
+                return;
+            }
+
+            $data = [
+                'product_name' => $_POST['product_name'],
+                'description' => $_POST['description'],
+                'price' => $_POST['price'],
+                'stock' => $_POST['stock'],
+                'store_id' => $store_id,
+                'main_image_path' => $product['main_image_path']
+            ];
+
+            if (empty($data['product_name'])) $errors[] = "Nama produk wajib diisi";
+            if (strlen($data['product_name']) > 200) $errors[] = "Nama produk maksimal 200 karakter";
+            if (empty($data['description'])) $errors[] = "Deskripsi wajib diisi";
+            if (strlen($data['description']) > 1000) $errors[] = "Deskripsi maksimal 1000 karakter";
+            if (!is_numeric($data['price']) || $data['price'] < 1000) $errors[] = "Harga minimal Rp 1.000";
+            if (!is_numeric($data['stock']) || $data['stock'] < 0) $errors[] = "Stok minimal 0";
+
+            if (isset($_FILES['main_image_path']) && $_FILES['main_image_path']['error'] === UPLOAD_ERR_OK) {
+                $file = $_FILES['main_image_path'];
+
+                $allowed = ['image/jpeg', 'image/png', 'image/jpg', 'image/webp'];
+                if (!in_array($file['type'], $allowed)) {
+                    $errors[] = "Tipe file tidak valid (hanya jpg, jpeg, png, webp)";
+                }
+                if ($file['size'] > 2 * 1024 * 1024) {
+                    $errors[] = "Ukuran foto maksimal 2MB";
+                }
+
+                if (empty($errors)) {
+                    $extension = pathinfo($file['name'], PATHINFO_EXTENSION);
+                    $filename = uniqid('product_') . '.' . $extension;
+                    $targetDir = __DIR__ . '/../../public/upload/';
+                    
+                    if (!is_dir($targetDir)) {
+                        mkdir($targetDir, 0755, true);
+                    }
+                    
+                    $targetPath = $targetDir . $filename;
+                    
+                    if (move_uploaded_file($file['tmp_name'], $targetPath)) {
+                        $data['main_image_path'] = 'public/upload/' . $filename;
+                    } else {
+                        $errors[] = "Gagal upload foto";
+                    }
+                }
+            }
+
+            if (!empty($errors)) {
+                $this->render('product/edit', [
+                    'title' => 'Edit Produk',
+                    'errors' => $errors,
+                    'product' => array_merge($product, $_POST),
+                    'product_id' => $id
+                ]);
+                return;
+            }
+
+            $result = $this->productModel->update($id, $data);
+
+            if ($result) {
+                $_SESSION['success'] = 'Produk berhasil diperbarui!';
+                $this->redirect('/seller/products');
+            } else {
+                $errors[] = "Gagal memperbarui produk";
+                $this->render('product/edit', [
+                    'title' => 'Edit Produk',
+                    'errors' => $errors,
+                    'product' => array_merge($product, $_POST),
+                    'product_id' => $id
+                ]);
+            }
+
+        } catch (Exception $e) {
+            error_log("Error updating product: " . $e->getMessage());
+            $this->render('product/edit', [
+                'title' => 'Edit Produk',
+                'errors' => ['Terjadi kesalahan sistem. Silakan coba lagi.'],
+                'product' => $product,
+                'product_id' => $id
+            ]);
+        }
+    }
+
+    public function delete($id) {
+        $this->productModel->delete($id);
+    }
+}

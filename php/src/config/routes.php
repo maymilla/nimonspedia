@@ -44,6 +44,8 @@ class Router {
         $this->post('/profile/edit-password', 'ProfileController@editPassword');
         $this->post('/profile/edit-address', 'ProfileController@editAddress');
         $this->post('/balance/topup', 'ProfileController@topup');
+        $this->get('/discover', handler: 'ProductController@discover');
+        $this->get('/store/{id}', handler: 'StoreController@show');
         
         // Seller routes
         $this->get('/dashboard', 'DashboardController@index');
@@ -58,6 +60,17 @@ class Router {
         $this->put('/ordermanagement/{id}/approve', 'OrderManagementController@approve');
         $this->put('/ordermanagement/{id}/reject', 'OrderManagementController@reject');
         $this->put('/ordermanagement/{id}/ship', 'OrderManagementController@ship');
+        $this->get('/seller/products', 'SellerProductController@index');
+        $this->get('/seller/products/create', 'SellerProductController@create');
+        $this->post('/seller/products/add', 'SellerProductController@add');
+        $this->post('/seller/products', 'SellerProductController@store');
+        $this->get('/seller/products/{id}/edit', 'SellerProductController@edit');
+        $this->post('/seller/products/{id}', 'SellerProductController@update');
+        $this->delete('/seller/products/{id}', 'SellerProductController@destroy');
+        $this->get('/seller/orders', 'SellerOrderController@index');
+        $this->put('/seller/orders/{id}/approve', 'SellerOrderController@approve');
+        $this->put('/seller/orders/{id}/reject', 'SellerOrderController@reject');
+        $this->put('/seller/orders/{id}/ship', 'SellerOrderController@ship');
     }
     
     public function get($path, $handler) {
