@@ -18,14 +18,15 @@ class Router {
         $this->post('/login', 'AuthController@login');
         $this->get('/register', 'AuthController@register');
         $this->post('/register', 'AuthController@register');
-        $this->get('/products', 'ProductController@index');
-        $this->get('/products/{id}', 'ProductController@index');
+        $this->get('/products', 'ProductController@discover');
+        $this->get('/products/{id}', 'ProductDetailController@detail');
         $this->get('/stores/{id}', 'StoreController@index');
         
         // API routes (AJAX endpoints)
         $this->post('/api/products/search', 'ProductController@search');
         $this->post('/api/shoppingcart/add', 'ShoppingCartController@add');
         $this->get('/api/shoppingcart', 'ShoppingCartController@index');
+        $this->get('/api/shoppingcart/count', 'ShoppingCartController@count');
         $this->put('/api/shoppingcart/{id}', 'ShoppingCartController@update');
         $this->delete('/api/shoppingcart/{id}', 'ShoppingCartController@remove');
         
