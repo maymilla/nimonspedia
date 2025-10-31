@@ -49,6 +49,29 @@ class SellerProductController extends BaseController {
         ]);
     }
 
+    public function index() {
+
+        $user_id = $_SESSION['user_id'];
+        $store_id = $this->userModel->getStoreIdByUserId($user_id);
+
+        if (!$store_id) {
+            $_SESSION['error'] = 'Toko tidak ditemukan';
+            $this->redirect('/'); // atau /seller/products/create
+            return;
+        }
+
+        $products = $this->productModel->getByStoreId($store_id);
+
+
+        // ssementara aj
+        $this->render('discover/index', [
+            'title' => 'Daftar Produk Saya',
+            'products' => $products,
+            'store_id' => $store_id
+        ]);
+        exit();
+    }
+
 
     // POST
     public function add() {

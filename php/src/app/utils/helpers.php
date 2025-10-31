@@ -12,6 +12,27 @@ function escape($value) {
 }
 
 /**
+ * Clean rich text input, allowing only safe HTML tags
+ */
+function clean_richtext($html) {
+    if (empty($html)) return '';
+    
+    $allowed_tags = [
+        'p', 'div', 'span', 'strong', 'b', 'i', 'u', 'em',
+        'ul', 'ol', 'li', 'br', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6'
+    ];
+
+    // Remove dangerous attributes and JavaScript
+    $html = preg_replace('/on\w+="[^"]*"/i', '', $html);
+    $html = preg_replace('/on\w+=\'[^\']*\'/i', '', $html);
+    $html = preg_replace("/javascript:/i", "", $html);
+    $html = preg_replace("/<script\b[^>]*>(.*?)<\/script>/is", "", $html);
+
+    // Remove non-whitelisted tags
+    return strip_tags($html, "<" . implode("><", $allowed_tags) . ">");
+}
+
+/**
  * Check if user is logged in
  */
 function isLoggedIn() {
@@ -29,7 +50,7 @@ function getCurrentUserId() {
  * Get current user role
  */
 function getCurrentUserRole() {
-    return $_SESSION['user_role'] ?? null;
+    return $_SESSION['role'] ?? null;
 }
 
 /**
@@ -214,4 +235,14 @@ function requireSeller() {
         http_response_code(403);
         die('Access denied');
     }
+}
+
+function requireGuest() {
+    if (isLoggedIn()) {
+        redirect('/');
+    }
+}
+
+function isStoreNameValid($storeName) {
+    return strlen($storeName) <= 100;
 }

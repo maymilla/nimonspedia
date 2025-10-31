@@ -28,6 +28,23 @@ class ProductModel {
         return $stmt->fetch();
     }
 
+    public function getProductDetailById($id) {
+        $sql = "SELECT 
+                    p.*,
+                    s.store_name,
+                    s.store_description,
+                    s.store_logo_path,
+                    c.name AS category_name
+                FROM product p
+                JOIN store s ON p.store_id = s.store_id
+                LEFT JOIN category_item ci ON p.product_id = ci.product_id
+                LEFT JOIN category c ON ci.category_id = c.category_id
+                WHERE p.product_id = ? AND p.deleted_at IS NULL
+                LIMIT 1";
+        $stmt = $this->db->query($sql, [$id]);
+        return $stmt->fetch();
+    }
+
     public function getByStoreId($storeId) {
         if (empty($storeId)) return false;
         $stmt = $this->db->query("SELECT p.*, c.name As category_name FROM product p JOIN category_item ci ON p.product_id = ci.product_id JOIN category c ON ci.category_id = c.category_id WHERE store_id = ?", [$storeId]);

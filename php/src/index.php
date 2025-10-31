@@ -44,3 +44,4 @@ try {
     echo "<p><strong>Request Method:</strong> " . $requestMethod . "</p>";
     echo "<pre>" . $e->getTraceAsString() . "</pre>";
 }
+
