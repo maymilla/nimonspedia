@@ -31,6 +31,7 @@ class Router {
         $this->delete('/api/shoppingcart/{id}', 'ShoppingCartController@remove');
         $this->patch('/api/shoppingcart/{id}/selection', 'ShoppingCartController@updateSelection');
         $this->patch('/api/shoppingcart/selection/all', 'ShoppingCartController@updateAllSelection');
+        $this->post('/api/topup', 'TopupController@topup');
         
         // Authenticated routes (auth required)
         $this->get('/logout', 'AuthController@logout');
