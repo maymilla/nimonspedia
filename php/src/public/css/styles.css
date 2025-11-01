@@ -1319,14 +1319,21 @@ ul {
 }
 
 .stock-overlay {
-  position: absolute;
-  background: var(--danger);
-  color: white;
-  font-weight: 700;
+  position: absolute !important;
+  top: 30% !important;
+  left: 50% !important;
+  transform: translate(-50%, -50%) !important;
+  background: var(--neutral-600) !important;
+  opacity: 70%;
+  color: white !important;
+  padding: 8px 24px !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  border-radius: 8px !important;
+  z-index: 100 !important;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
-  z-index: 10;
+  letter-spacing: 1px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3) !important;
 }
 
 .stock-overlay.badge {
