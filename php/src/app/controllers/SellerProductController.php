@@ -1,41 +1,36 @@
 <?php
-// Taruh di paling atas index.php atau di BaseController
-// ini_set('display_errors', 1);
-// ini_set('display_startup_errors', 1);
-// error_reporting(E_ALL);
 
-// // Atau log ke file custom
-// ini_set('log_errors', 1);
-// ini_set('error_log', __DIR__ . '/debug.log');
 class SellerProductController extends BaseController {
     private $productModel;
     private $userModel;
+    private $categoryModel;
 
     public function __construct() {
         parent::__construct(); 
         $this->productModel = new ProductModel();
         $this->userModel = new UserModel();
+        $this->categoryModel = new CategoryModel();
     }
 
     public function create(){
-        ini_set('display_errors', 1);
-        error_reporting(E_ALL);
+        $categories = $this->categoryModel->getAll();
         $this->render('product/add', [
             'title' => 'Tambah Produk',
+            'categories' => $categories
         ]);
     }
   
 
     public function edit($id){
-        ini_set('display_errors', 1);
-        error_reporting(E_ALL);
-        
-        error_log("=== EDIT DEBUG ===");
-        error_log("ID received: " . var_export($id, true));
-        error_log("ID type: " . gettype($id));
         
         $product = $this->productModel->getById($id);
-        
+        $categories = $this->categoryModel->getAll();
+        $selected_category_id = $this->categoryModel->getCategoryIdByProductId($id);
+        if (is_array($selected_category_id) && isset($selected_category_id[0]['category_id'])) {
+            $selected_category_id = $selected_category_id[0]['category_id'];
+        }
+        error_log("Selected category: " . var_export($selected_category_id, true));
+
         // DEBUG: Cek hasil query
         error_log("Product found: " . var_export($product, true));
         
@@ -48,24 +43,15 @@ class SellerProductController extends BaseController {
         $this->render('product/edit', [
             'title' => 'Edit Produk',
             'product_id' => $id,
-            'product' => $product  
+            'product' => $product,
+            'categories' => $categories,
+            'currentCategory' => $selected_category_id
         ]);
     }
 
     public function index() {
-    // debug friendly
-        // ini_set('display_errors', 1);
-        // error_reporting(E_ALL);
-
-        // // pastikan seller login
-        // if (!isset($_SESSION['user_id']) || ($_SESSION['role'] ?? '') !== 'SELLER') {
-        //     $_SESSION['error'] = 'Silakan login sebagai seller terlebih dahulu';
-        //     $this->redirect('/login');
-        //     return;
-        // }
 
         $user_id = $_SESSION['user_id'];
-        // ambil store_id dari user
         $store_id = $this->userModel->getStoreIdByUserId($user_id);
 
         if (!$store_id) {
@@ -74,11 +60,8 @@ class SellerProductController extends BaseController {
             return;
         }
 
-        // ambil produk milik store (pastikan method ini ada di ProductModel)
         $products = $this->productModel->getByStoreId($store_id);
 
-        // Debug log (bisa dihapus nanti)
-        // error_log("DEBUG SellerProductController::index store_id={$store_id} products_count=" . count($products));
 
         // ssementara aj
         $this->render('discover/index', [
@@ -92,6 +75,10 @@ class SellerProductController extends BaseController {
 
     // POST
     public function add() {
+        error_log("=== ADD PRODUCT DEBUG START ===");
+        error_log("POST data: " . var_export($_POST, true));
+        error_log("FILES data: " . var_export($_FILES, true));
+
         //  HARDCODE SESSION UNTUK TESTING (ganti kalau udah integrate sm login)
         $_SESSION['user_id'] = 3; 
         $_SESSION['role'] = 'SELLER';
@@ -127,12 +114,13 @@ class SellerProductController extends BaseController {
             $data['description'] = $_POST['description'];
             $data['price'] = $_POST['price'];
             $data['stock'] = $_POST['stock'];
+            $data['category_id'] = $_POST['category_id'] ?? $_POST['category'] ?? '';
 
             if (empty($data['product_name'])) $errors[] = "Nama produk wajib diisi";
             if (strlen($data['product_name']) > 200) $errors[] = "Nama produk maksimal 200 karakter";
             if (empty($data['description'])) $errors[] = "Deskripsi wajib diisi";
             if (strlen($data['description']) > 1000) $errors[] = "Deskripsi maksimal 1000 karakter";
-            // if (empty($data['category'])) $errors[] = "Kategori wajib dipilih";
+            if (empty($data['category_id'])) $errors[] = "Kategori wajib dipilih";
             if (!is_numeric($data['price']) || $data['price'] < 1000) $errors[] = "Harga minimal Rp 1.000";
             if (!is_numeric($data['stock']) || $data['stock'] < 0) $errors[] = "Stok minimal 0";
 
@@ -180,10 +168,16 @@ class SellerProductController extends BaseController {
                 return;
             }
 
-            $result = $this->productModel->add($data);
+            $product_id = $this->productModel->add($data);
+            error_log("DEBUG: add() returned product_id = " . var_export($product_id, true));
+            error_log("DEBUG: POST category_id = " . var_export($_POST['category_id'] ?? null, true));
 
-            if ($result) {
+
+            if ($product_id) {
                 $_SESSION['success'] = 'Produk berhasil ditambahkan!';
+                $ok = $this->categoryModel->addProductCategory((int)($_POST['category_id'] ?? 0), $product_id);
+                error_log("DEBUG: addProductCategory returned = " . var_export($ok, true));
+
             } else {
                 $errors[] = "Gagal menyimpan produk ke database";
                 $this->render('product/add', [
@@ -306,7 +300,9 @@ class SellerProductController extends BaseController {
 
             if ($result) {
                 $_SESSION['success'] = 'Produk berhasil diperbarui!';
-                $this->redirect('/seller/products');
+                error_log("".(int)($_POST['category_id'] ?? 0) . $id );
+                $ok = $this->categoryModel->updateCategoryByProductId((int)($_POST['category_id'] ?? 0), $id);
+                // $this->redirect('/seller/products');
             } else {
                 $errors[] = "Gagal memperbarui produk";
                 $this->render('product/edit', [

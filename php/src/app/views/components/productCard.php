@@ -1,5 +1,13 @@
+<?php
+  $imagePath = '../../../' . ($image ?? 'public/assets/images/tes.jpg');
+  $absolutePath = $_SERVER['DOCUMENT_ROOT'] . '/' . ltrim($image ?? '', '/');
+
+  if (empty($image) || !file_exists($absolutePath)) {
+      $imagePath = '../../../public/assets/images/tes.jpg';
+  }
+?>
 <div class="product-card">
-  <img src="<?php echo $image ?? '../../../public/assets/images/tes.jpg'; ?>" class="product-image">
+  <img src="<?php echo $imagePath; ?>" class="product-image">
   <h3 class="product-name"><?php echo $name; ?></h3>
   <span class="product-category">
     <?php echo htmlspecialchars($category ?? 'Tidak ada kategori'); ?>
