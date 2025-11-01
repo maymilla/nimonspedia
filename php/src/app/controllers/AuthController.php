@@ -73,6 +73,7 @@ class AuthController extends BaseController {
                 'title' => 'Login - Nimonspedia',
                 'hideNavbar' => true
             ]);
+            exit();
         }
 
         
@@ -142,7 +143,7 @@ class AuthController extends BaseController {
         // handle data khusus seller 
         if ($role === 'SELLER') {
 
-            $targetDir = "public/upload/";
+            $targetDir = "/public/upload/";
             if (isset($avatar) && $avatar['error'] === UPLOAD_ERR_OK) {
                 $fileTmpPath = $avatar['tmp_name'];
                 $fileName = $avatar['name'];
@@ -237,25 +238,6 @@ class AuthController extends BaseController {
         // Hapus semua data session
         $_SESSION = [];
         session_destroy();
-
-
-        // Hapus cookie session di browser
-        // if (ini_get("session.use_cookies")) {
-        //     $params = session_get_cookie_params();
-        //     setcookie(
-        //         session_name(), 
-        //         '', 
-        //         time() - 42000,
-        //         $params["path"], 
-        //         $params["domain"],
-        //         $params["secure"], 
-        //         $params["httponly"]
-        //     );
-        // }
-
-        // $isAjax = isset($_SERVER['HTTP_X_REQUESTED_WITH']) && 
-        //         strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest';
-
 
         // redirect ke login page
         $this->render('auth/login', [

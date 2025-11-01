@@ -110,4 +110,25 @@ class ProductModel {
         $stmt = $this->db->query("DELETE FROM product WHERE product_id = ?");
         return $stmt->execute([$id]);
     }
+
+    public function updateStock($productId, $newStock) {
+        $stmt = $this->db->query(
+            "UPDATE product SET stock = ? WHERE product_id = ?",
+            [$newStock, $productId]
+        );
+        return $stmt;
+    }
+
+    // untuk page Product Management 
+    public function getProductsByStoreIdWithSort($storeId, $offset, $sortby) {
+        if (empty($storeId)) return false;
+
+        $validSortColumns = ['product_id', 'name', 'price', 'stock'];
+        if (!in_array($sortby, $validSortColumns)) {
+            $sortby = 'id';
+        }
+
+        $stmt = $this->db->query("SELECT p.product_id, p.main_image_path, p.product_name, p.price, p.stock, c.name As category_name FROM product p JOIN category_item ci ON p.product_id = ci.product_id JOIN category c ON ci.category_id = c.category_id WHERE store_id = ? ORDER BY $sortby LIMIT 5 OFFSET ?", [$storeId, $offset]);
+        return $stmt->fetchAll();
+    }
 }
