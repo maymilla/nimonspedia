@@ -41,9 +41,9 @@ class ProductManagementController extends BaseController {
 
         // $count = 53;
 
-        echo "<pre>";
-        print_r($products);
-        echo "</pre>";
+        // echo "<pre>";
+        // print_r($products);
+        // echo "</pre>";
 
         $this->render('components/productManagement', [
             'title' => 'Product Management - Nimonspedia',

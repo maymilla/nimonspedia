@@ -42,6 +42,26 @@ VALUES
 -- 6️⃣ Product (50 products tambahan untuk store_id = 2)
 INSERT INTO Product (store_id, product_name, description, price, stock, main_image_path)
 VALUES
+(1, 'Sayur Organik', 'Sayur segar langsung dari petani', 20000, 50, '/public/assets/prab.png'),
+(2, 'Headphone Wireless', 'Suara jernih dan bass mantap', 250000, 20, '/public/assets/prab.png'),
+(3, 'Lipstick Matte', 'Warna tahan lama', 120000, 30, '/public/assets/prab.png'),
+(4, 'Tenda Camping', 'Tenda 4 orang anti air', 400000, 10, '/public/assets/prab.png'),
+(5, 'Meja Kayu Minimalis', 'Cocok untuk ruang tamu', 600000, 15, '/public/assets/prab.png'),
+(1, 'Kemeja Denim', 'Desain kasual elegan', 150000, 25, '/public/assets/prab.png'),
+(2, 'Novel Fantasi', 'Buku petualangan dunia magis', 90000, 40, '/public/assets/prab.png'),
+(3, 'Camilan Kacang', 'Rasa gurih dan renyah', 30000, 100, '/public/assets/prab.png'),
+(4, 'Lampu Hias LED', 'Dekorasi kamar tidur', 80000, 35, '/public/assets/prab.png'),
+(5, 'Botol Air Reusable', 'Anti bocor dan eco-friendly', 50000, 60, '/public/assets/prab.png'),
+(2, 'Tas Ransel Kulit', 'Ransel elegan untuk kerja dan kuliah', 320000, 18, '/public/assets/prab.png'),
+(2, 'Powerbank 10000mAh', 'Kapasitas besar dan fast charging', 175000, 40, '/public/assets/prab.png'),
+(2, 'Kacamata Hitam', 'Perlindungan UV400, cocok untuk gaya kasual', 85000, 25, '/public/assets/prab.png'),
+(2, 'Mouse Wireless', 'Desain ergonomis dan responsif', 110000, 50, '/public/assets/prab.png'),
+(2, 'Keyboard Mekanikal', 'Switch tactile dan backlight RGB', 450000, 15, '/public/assets/prab.png'),
+(2, 'Jam Tangan Sport', 'Anti air dan dilengkapi stopwatch', 220000, 30, '/public/assets/prab.png'),
+(2, 'Charger Type-C Cepat', 'Output 25W untuk semua perangkat modern', 95000, 60, '/public/assets/prab.png'),
+(2, 'Speaker Bluetooth', 'Suara stereo dengan bass dalam', 280000, 20, '/public/assets/prab.png'),
+(2, 'Tripod Mini Kamera', 'Ringan dan mudah dibawa', 65000, 35, '/public/assets/prab.png'),
+(2, 'Casing HP Transparan', 'Anti-selip dan tahan benturan', 55000, 80, '/public/assets/prab.png'),
 (2, 'Smartwatch Fitness', 'Pantau detak jantung dan langkah harian', 350000, 40, '/public/assets/prab.png'),
 (2, 'Earbuds Bluetooth', 'Suara jernih dan nyaman di telinga', 180000, 50, '/public/assets/prab.png'),
 (2, 'Tas Pinggang Sport', 'Ringan dan cocok untuk lari', 120000, 30, '/public/assets/prab.png'),
@@ -96,17 +116,19 @@ VALUES
 
 -- 7️⃣ Category_Item (50 kategori random untuk produk baru, category_id 1-10)
 INSERT INTO Category_Item (category_id, product_id)
-VALUES
-(1, 21),(2, 22),(3, 23),(4, 24),(5, 25),
-(6, 26),(7, 27),(8, 28),(9, 29),(10, 30),
-(1, 31),(2, 32),(3, 33),(4, 34),(5, 35),
-(6, 36),(7, 37),(8, 38),(9, 39),(10, 40),
+VALUES (6, 36),(7, 37),(8, 38),(9, 39),(10, 40),
 (1, 41),(2, 42),(3, 43),(4, 44),(5, 45),
 (6, 46),(7, 47),(8, 48),(9, 49),(10, 50),
 (1, 51),(2, 52),(3, 53),(4, 54),(5, 55),
 (6, 56),(7, 57),(8, 58),(9, 59),(10, 60),
 (1, 61),(2, 62),(3, 63),(4, 64),(5, 65),
-(6, 66),(7, 67),(8, 68),(9, 69),(10, 70);
+(6, 66),(7, 67),(8, 68),(9, 69),(10, 70),
+(1, 71),(2, 72),(3, 73),(4, 74),(5, 75),
+(6, 76),(7, 77),(8, 78),(9, 79),(10, 80),
+(1, 81),(2, 82),(3, 83),(4, 84),(5, 85),
+(6, 86),(7, 87),(8, 88),(9, 89),(10, 90),
+(1, 91),(2, 92),(3, 93),(4, 94),(5, 95),
+(6, 96),(7, 97),(8, 98),(9, 99),(10, 100);
 
 -- 6️⃣ Cart_Item (10 kombinasi random buyer & product)
 INSERT INTO Cart_Item (buyer_id, product_id, quantity)
