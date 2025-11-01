@@ -44,16 +44,26 @@ INSERT INTO Category (name) VALUES
 -- 4️⃣ Product (10 products)
 INSERT INTO Product (store_id, product_name, description, price, stock, main_image_path)
 VALUES
-(1, 'Sayur Organik', 'Sayur segar langsung dari petani', 20000, 50, '/img/p1.png'),
-(2, 'Headphone Wireless', 'Suara jernih dan bass mantap', 250000, 20, '/img/p2.png'),
-(3, 'Lipstick Matte', 'Warna tahan lama', 120000, 30, '/img/p3.png'),
-(4, 'Tenda Camping', 'Tenda 4 orang anti air', 400000, 10, '/img/p4.png'),
-(5, 'Meja Kayu Minimalis', 'Cocok untuk ruang tamu', 600000, 15, '/img/p5.png'),
-(1, 'Kemeja Denim', 'Desain kasual elegan', 150000, 25, '/img/p6.png'),
-(2, 'Novel Fantasi', 'Buku petualangan dunia magis', 90000, 40, '/img/p7.png'),
-(3, 'Camilan Kacang', 'Rasa gurih dan renyah', 30000, 100, '/img/p8.png'),
-(4, 'Lampu Hias LED', 'Dekorasi kamar tidur', 80000, 35, '/img/p9.png'),
-(5, 'Botol Air Reusable', 'Anti bocor dan eco-friendly', 50000, 60, '/img/p10.png');
+(1, 'Sayur Organik', 'Sayur segar langsung dari petani', 20000, 50, '/public/assets/prab.png'),
+(2, 'Headphone Wireless', 'Suara jernih dan bass mantap', 250000, 20, '/public/assets/prab.png'),
+(3, 'Lipstick Matte', 'Warna tahan lama', 120000, 30, '/public/assets/prab.png'),
+(4, 'Tenda Camping', 'Tenda 4 orang anti air', 400000, 10, '/public/assets/prab.png'),
+(5, 'Meja Kayu Minimalis', 'Cocok untuk ruang tamu', 600000, 15, '/public/assets/prab.png'),
+(1, 'Kemeja Denim', 'Desain kasual elegan', 150000, 25, '/public/assets/prab.png'),
+(2, 'Novel Fantasi', 'Buku petualangan dunia magis', 90000, 40, '/public/assets/prab.png'),
+(3, 'Camilan Kacang', 'Rasa gurih dan renyah', 30000, 100, '/public/assets/prab.png'),
+(4, 'Lampu Hias LED', 'Dekorasi kamar tidur', 80000, 35, '/public/assets/prab.png'),
+(5, 'Botol Air Reusable', 'Anti bocor dan eco-friendly', 50000, 60, '/public/assets/prab.png');
+(2, 'Tas Ransel Kulit', 'Ransel elegan untuk kerja dan kuliah', 320000, 18, '/public/assets/prab.png'),
+(2, 'Powerbank 10000mAh', 'Kapasitas besar dan fast charging', 175000, 40, '/public/assets/prab.png'),
+(2, 'Kacamata Hitam', 'Perlindungan UV400, cocok untuk gaya kasual', 85000, 25, '/public/assets/prab.png'),
+(2, 'Mouse Wireless', 'Desain ergonomis dan responsif', 110000, 50, '/public/assets/prab.png'),
+(2, 'Keyboard Mekanikal', 'Switch tactile dan backlight RGB', 450000, 15, '/public/assets/prab.png'),
+(2, 'Jam Tangan Sport', 'Anti air dan dilengkapi stopwatch', 220000, 30, '/public/assets/prab.png'),
+(2, 'Charger Type-C Cepat', 'Output 25W untuk semua perangkat modern', 95000, 60, '/public/assets/prab.png'),
+(2, 'Speaker Bluetooth', 'Suara stereo dengan bass dalam', 280000, 20, '/public/assets/prab.png'),
+(2, 'Tripod Mini Kamera', 'Ringan dan mudah dibawa', 65000, 35, '/public/assets/prab.png'),
+(2, 'Casing HP Transparan', 'Anti-selip dan tahan benturan', 55000, 80, '/public/assets/prab.png');
 
 -- 5️⃣ Category_Item (setiap produk punya 1 kategori)
 INSERT INTO Category_Item (category_id, product_id)

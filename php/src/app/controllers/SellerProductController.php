@@ -70,6 +70,7 @@ class SellerProductController extends BaseController {
             'store_id' => $store_id
         ]);
         exit();
+
     }
 
 
@@ -172,12 +173,11 @@ class SellerProductController extends BaseController {
             error_log("DEBUG: add() returned product_id = " . var_export($product_id, true));
             error_log("DEBUG: POST category_id = " . var_export($_POST['category_id'] ?? null, true));
 
-
             if ($product_id) {
                 $_SESSION['success'] = 'Produk berhasil ditambahkan!';
                 $ok = $this->categoryModel->addProductCategory((int)($_POST['category_id'] ?? 0), $product_id);
                 error_log("DEBUG: addProductCategory returned = " . var_export($ok, true));
-
+                
             } else {
                 $errors[] = "Gagal menyimpan produk ke database";
                 $this->render('product/add', [
@@ -185,6 +185,9 @@ class SellerProductController extends BaseController {
                     'errors' => $errors
                 ]);
             }
+
+            // redirect ke halaman product management 
+            $this->redirect('/productmanagement');
 
         } catch (Exception $e) {
             error_log("Error adding product: " . $e->getMessage());
