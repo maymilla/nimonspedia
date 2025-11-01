@@ -1086,7 +1086,7 @@ ul {
   justify-content: flex-start;
   align-items: center;
   width: 1450px;
-  min-height: 900px;
+  min-height: 700px;
   gap: 0px;
   flex-direction: column;
   border-radius: 9px;
@@ -1201,6 +1201,7 @@ ul {
   transform: translateY(-10px);
   transition: all 0.3s ease;
   z-index: 1001;
+  /* border: 4px solid black; */
 }
 
 .pm-dropdown-sort.active {
@@ -1230,7 +1231,7 @@ ul {
 }
 
 .pm-button-add-product {
-  border: 4px solid black;
+  /* border: 4px solid black; */
   width: 200px;
   height: 35px;
   border-radius: 9px;
@@ -1264,18 +1265,18 @@ ul {
     background-color: var(--neutral-200);
     color: black;
     text-align: left;
+    height: 50px
 }
 
-.pm-content-table tr {
-  height: auto;
+.pm-content-table tbody td {
+  height: 90px;
 }
 
 .pm-content-table th, 
 .pm-content-table td {
     padding: 12px 15px;
-    border: 1px solid #dddddd;
+    border: 1px solid var(--border-color);
     width: 100px ; 
-    min-height: 100px;
 }
 
 .pm-content-table th:nth-child(6),
@@ -1311,6 +1312,51 @@ ul {
  margin-right: 10px;
  /* border: 2px solid black; */
 }
+
+.pm-pagination {
+  margin-top: 30px;
+}
+
+.pm-pagination-button {
+  border: 2px solid var(--border-color);
+  background-color: white;
+  color: var(--text-secondary);
+  border-radius: 9px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  margin-right: 10px;
+  text-decoration: none;
+  padding: 10px 15px;
+}
+
+.pm-pagination-button-nav {
+  background-color: white;
+  color: var(--text-secondary);
+
+  cursor: pointer;
+  transition: all 0.3s ease;
+  margin-right: 10px;
+  text-decoration: none;
+  padding: 10px 15px;
+}
+
+.pm-pagination-button.active, .pm-pagination-button:hover {
+  background-color: var(--primary);
+  color: white;
+}
+
+.pm-pagination-dots {
+  margin-right: 10px;
+  /* border: 2px solid black; */
+  padding: 10px 15px;
+  color: var(--text-secondary);
+  /* display: flex;
+  justify-content: center;
+  align-items: center; */
+}
+
+
+/* END PAGE : productManagement */
 
 
 /* productCard, productCardDetail */

@@ -1,3 +1,6 @@
+<?php
+    requireSeller();
+?>
 <div class="pm-container">
     <div class="pm-container-title">
         Product Management
@@ -55,29 +58,141 @@
                     echo "</tr>";
                 }
                 ?>
-        </tbody>
+            </tbody>
         </table>
+        <div class="pm-pagination">
+            <!-- kosongan, diisi pake JS -->
+        </div>
     </div>
 </div>
 
 <script>
+
+    const dropdown = document.getElementById('pm-dropdown-sort'); 
+    const buttonSort = document.getElementById('pm-button-sort');
+    const productCount = <?php echo ($productCount); ?>;
+    const currentPage = <?php echo ($page); ?>;
+    const sortBy = "Default";
+    const filterBy = "Default";
+    const limit = 5;
+    const totalPages = Math.ceil(productCount / limit);
+
+    // pagination 
+    const paginationContainer = document.querySelector('.pm-pagination');
+    const prevPage = currentPage - 1;
+    const nextPage = currentPage + 1;
+    const prevPrevPage = currentPage - 2;
+    const nextNextPage = currentPage + 2;
+
+    // console.log("Total Pages:", totalPages);
+
+    // to the prev
+    const previousButton = document.createElement('a');
+    previousButton.classList.add('pm-pagination-button-nav');
+    previousButton.textContent = '<<<';
+    previousButton.href = `?page=${prevPage}&sortby=${sortBy}&filterby=${filterBy}`;
+    paginationContainer.appendChild(previousButton);
+
+    // first
+    if (currentPage !== 1) {
+        const firstPageButton = document.createElement('a');
+        firstPageButton.classList.add('pm-pagination-button');
+        firstPageButton.textContent = '1';
+        firstPageButton.href = `?page=1&sortby=${sortBy}&filterby=${filterBy}`;
+        paginationContainer.appendChild(firstPageButton);
+    }    
+
+    // prev prev
+    if (prevPrevPage === 2) {
+        const prevPrevPageButton = document.createElement('a');
+        prevPrevPageButton.classList.add('pm-pagination-button');
+        prevPrevPageButton.textContent = prevPrevPage;
+        prevPrevPageButton.href = `?page=${prevPrevPage}&sortby=${sortBy}&filterby=${filterBy}`;
+        paginationContainer.appendChild(prevPrevPageButton);
+    } else if (prevPrevPage > 2) {
+        const dotsBefore = document.createElement('span');
+        dotsBefore.classList.add('pm-pagination-dots');
+        dotsBefore.textContent = '...';
+        paginationContainer.appendChild(dotsBefore);
+    }
+
+    // prev
+    if (prevPage - 1 >= 1) {
+        const prevPageButton = document.createElement('a');
+        prevPageButton.classList.add('pm-pagination-button');
+        prevPageButton.textContent = prevPage;
+        prevPageButton.href = `?page=${prevPage }&sortby=${sortBy}&filterby=${filterBy}`;
+        paginationContainer.appendChild(prevPageButton);
+    }
+
+    // current
+    const currentPageButton = document.createElement('a');
+    currentPageButton.classList.add('pm-pagination-button', 'active');
+    currentPageButton.textContent = currentPage;
+    paginationContainer.appendChild(currentPageButton);
+
+
+
+    // next
+    if (nextPage + 1 <= totalPages) {
+        const nextPageButton = document.createElement('a');
+        nextPageButton.classList.add('pm-pagination-button');
+        nextPageButton.textContent = nextPage;
+        nextPageButton.href = `?page=${nextPage}&sortby=${sortBy}&filterby=${filterBy}`;
+        paginationContainer.appendChild(nextPageButton);
+    }
+
+
+    // next next
+    if (nextNextPage === totalPages - 1) {
+        const nextNextPageButton = document.createElement('a');
+        nextNextPageButton.classList.add('pm-pagination-button');
+        nextNextPageButton.textContent = nextNextPage;
+        nextNextPageButton.href = `?page=${nextNextPage}&sortby=${sortBy}&filterby=${filterBy}`;
+        paginationContainer.appendChild(nextNextPageButton);
+    } else if (nextNextPage < totalPages - 1) {
+        const dotsAfter = document.createElement('span');
+        dotsAfter.classList.add('pm-pagination-dots');
+        dotsAfter.textContent = '...';
+        paginationContainer.appendChild(dotsAfter);
+    }
+    
+    // to the next
+    if (currentPage !== totalPages) {
+        const lastPageButton = document.createElement('a');
+        lastPageButton.classList.add('pm-pagination-button');
+        lastPageButton.textContent = totalPages;
+        lastPageButton.href = `?page=${totalPages}&sortby=${sortBy}&filterby=${filterBy}`;
+        paginationContainer.appendChild(lastPageButton);
+    }    
+
+    // last
+    const nextButton = document.createElement('a');
+    nextButton.classList.add('pm-pagination-button-nav');
+    nextButton.textContent = '>>>';
+    nextButton.href = `?page=${nextPage}&sortby=${sortBy}&filterby=${filterBy}`;
+    paginationContainer.appendChild(nextButton);
+
     
     function toggleDropdownSort() {
-        const dropdown = document.getElementById('pm-dropdown-sort');
         dropdown.classList.toggle('active');
-        console.log("Toggled");
+        // console.log("Toggled");
     }
 
     function closeDropdownSort() {
-        const dropdown = document.getElementById('pm-dropdown-sort');
         dropdown.classList.remove('active');
     }
 
     document.addEventListener('click', function(event) {
-        const dropdown = document.getElementById('pm-dropdown-sort');
-        const buttonSort = document.getElementById('pm-button-sort');
 
-        if (dropdown && !dropdown.contains(event.target) && event.target !== buttonSort) {
+        if (event.target !== buttonSort) {
+            closeDropdownSort();
+        }
+
+        if (event.target.classList.contains('pm-dropdown-sort-item')) {
+            buttonSort.textContent = event.target.textContent;
+            sortBy = event.target.textContent;
+            // console.log("Sort By:", sortBy);
             closeDropdownSort();
         }
     })
