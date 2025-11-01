@@ -1233,6 +1233,7 @@ ul {
 }
 
 .product-card {
+  position: relative;
   background: #fff;
   border-radius: 16px;
   padding: 16px;
@@ -1242,9 +1243,15 @@ ul {
   width: 160px;
   margin: 12px;
   display: inline-block;
+  overflow: hidden; 
 }
 
-.product-card:hover {
+.product-card.out-of-stock {
+  opacity: 0.7;
+  background: #f5f5f5;
+}
+
+.product-card:not(.out-of-stock):hover {
   transform: translateY(-4px);
   box-shadow: 0 6px 16px rgba(0,0,0,0.12);
 }
@@ -1255,6 +1262,13 @@ ul {
   object-fit: cover;
   border-radius: 12px;
   margin-bottom: 4px;
+  position: relative;
+  z-index: 1;
+}
+
+.product-image.out-of-stock {
+  filter: grayscale(100%);
+  opacity: 0.5;
 }
 
 .product-name {
@@ -1266,6 +1280,10 @@ ul {
   font-weight: 600;
   color: #333;
   margin: 2px 0;
+}
+
+.out-of-stock .product-name {
+  color: #9ca3af;
 }
 
 .product-category {
@@ -1285,14 +1303,38 @@ ul {
   font-size: 0.85rem;
 }
 
-.product-detail{
+.out-of-stock .product-price {
+  color: #9ca3af;
+}
+
+.product-stock {
   color: var(--neutral-600);
   font-size: 0.7rem;
   margin: 2px 0;
 }
-.product-store{
+
+.product-store {
   color: black;
   font-size: 0.7rem;
+}
+
+.stock-overlay {
+  position: absolute;
+  background: var(--danger);
+  color: white;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  z-index: 10;
+}
+
+.stock-overlay.badge {
+  top: 12px;
+  left: 12px;
+  padding: 6px 16px;
+  font-size: 11px;
+  border-radius: 20px;
 }
 
 /* discovery, detail store  */
@@ -1322,6 +1364,7 @@ ul {
   background: var(--primary);
   color: white;
 }
+
 
 /* Header toko */
 .detail-store-header {

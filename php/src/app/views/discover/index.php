@@ -152,7 +152,7 @@ function h($s) { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
                 $name = htmlspecialchars($p['product_name'] ?? '');
                 $price = htmlspecialchars($p['price'] ?? 0);
                 $stock = htmlspecialchars($p['stock'] ?? 0);
-                $store = htmlspecialchars($p['store_name'] ?? '');
+                $store = (int)($p['store_name'] ?? '');
                 $category = $p['category_name'] ?? '';
 
                 include(__DIR__ . '/../components/productCard.php');
