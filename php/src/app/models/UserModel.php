@@ -213,4 +213,19 @@ class UserModel {
             [$newStoreLogoPath, $userId]
         );
     }
+
+    public function getUserById($userId) {
+        $stmt = $this->db->query(
+            'SELECT * FROM "User" WHERE user_id = ?',
+            [$userId]
+        );
+        return $stmt->fetch();
+    }
+
+    public function updateBalance($userId, $newBalance) {
+        $stmt = $this->db->query(
+            'UPDATE "User" SET balance = ? WHERE user_id = ?',
+            [$newBalance, $userId]
+        );
+    }
 }
