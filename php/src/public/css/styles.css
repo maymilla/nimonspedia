@@ -295,9 +295,21 @@ ul {
 }
 
 /* skeleton */
+/* #skeleton-loader {
+  width: 100%;
+  max-width: 1200px;
+  margin: 20px auto;
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 16px;
+  margin-top: 20px;
+} */
+
 .skeleton {
-    background: #e2e2e2;
-    animation: pulse 1.5s infinite ease-in-out;
+  height: 200px;
+  border-radius: 12px;
+  background: #e2e2e2;
+  animation: pulse 1.5s infinite ease-in-out;
 }
 
 @keyframes pulse {
