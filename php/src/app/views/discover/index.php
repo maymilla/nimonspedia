@@ -1,5 +1,5 @@
 <?php
-
+include_once __DIR__ . '/../components/skeleton.php';
 
 if (!isset($products)) {
     $products = [];
@@ -97,9 +97,11 @@ if ($ajax) {
     exit;
 }
 
-// halaman biasa
 function h($s) { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
 ?>
+
+<!-- halaman biasa -->
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -152,13 +154,30 @@ function h($s) { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
                 $name = htmlspecialchars($p['product_name'] ?? '');
                 $price = htmlspecialchars($p['price'] ?? 0);
                 $stock = htmlspecialchars($p['stock'] ?? 0);
-                $store = (int)($p['store_name'] ?? '');
+                $store = htmlspecialchars($p['store_name'] ?? '');
                 $category = $p['category_name'] ?? '';
 
                 include(__DIR__ . '/../components/productCard.php');
             }
         }
       ?>
+
+      <div id="skeleton-loader" class="product-list" style="display:none;">
+        <?php for ($i = 0; $i < 15; $i++): ?>
+          <div class="product-card">
+            <?php skeleton("100%", "180px", "12px"); ?>
+            <div style="margin:8px;">
+              <?php skeleton("80%", "1rem"); ?>
+            </div>
+            <div style="margin:8px;">
+              <?php skeleton("60%", "0.8rem"); ?>
+            </div>
+            <div style="margin:8px;">
+              <?php skeleton("40%", "1rem"); ?>
+            </div>
+          </div>
+        <?php endfor; ?>
+      </div>
     </div>
 
     <div id="pagination" class="pagination" aria-label="Pagination">
@@ -180,21 +199,38 @@ function xhrGet(url, onSuccess, onError) {
     if (xhr.readyState !== 4) return;
     if (xhr.status >= 200 && xhr.status < 300) {
       try {
-        const json = (xhr.responseType === 'json') ? xhr.response : JSON.parse(xhr.responseText);
-        onSuccess(json);
-      } catch (e) { onError(e); }
-    } else onError(new Error('HTTP ' + xhr.status));
+        let data = xhr.response;
+        if (!data || typeof data !== 'object') {
+          data = JSON.parse(xhr.responseText);
+        }
+        onSuccess(data);
+      } catch (e) {
+        console.error('JSON parse error:', e, xhr.responseText);
+        onError(e);
+      }
+    } else {
+      console.error('HTTP Error:', xhr.status, xhr.responseText);
+      onError(new Error('HTTP ' + xhr.status));
+    }
   };
-  try { xhr.responseType = 'json'; } catch (e) {}
   xhr.send();
 }
+
 
 function loadProducts(params = {}) {
   params.per_page = perPage;
   params.ajax = 1;
   const url = API_URL + '?' + qs(params);
 
-  document.getElementById('product-list').innerHTML = '<p>Memuat...</p>';
+  const list = document.getElementById('product-list');
+  const skeleton = document.getElementById('skeleton-loader');
+  list.innerHTML = '';
+  if (skeleton) {
+    const clone = skeleton.cloneNode(true);
+    clone.style.display = 'grid';
+    clone.id = ''; 
+    list.appendChild(clone);
+  }
   document.getElementById('pagination').innerHTML = '';
 
   xhrGet(url, function(data) {
