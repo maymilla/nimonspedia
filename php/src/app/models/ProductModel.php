@@ -12,7 +12,7 @@ class ProductModel {
     }
 
     public function getAllWithStoreAndCategory() {
-        $sql = "SELECT p.*, s.store_name, c.name AS category_name
+        $sql = "SELECT p.*, s.store_name, c.name AS category_name, c.category_id
                 FROM product p
                 JOIN store s ON p.store_id = s.store_id
                 JOIN category_item ci ON p.product_id = ci.product_id
@@ -47,7 +47,7 @@ class ProductModel {
 
     public function getByStoreId($storeId) {
         if (empty($storeId)) return false;
-        $stmt = $this->db->query("SELECT p.*, c.name As category_name FROM product p JOIN category_item ci ON p.product_id = ci.product_id JOIN category c ON ci.category_id = c.category_id WHERE store_id = ?", [$storeId]);
+        $stmt = $this->db->query("SELECT p.*, c.name As category_name, c.category_id FROM product p JOIN category_item ci ON p.product_id = ci.product_id JOIN category c ON ci.category_id = c.category_id WHERE store_id = ?", [$storeId]);
         return $stmt->fetchAll();
     }
 

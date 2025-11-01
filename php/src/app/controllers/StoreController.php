@@ -3,11 +3,13 @@
 class StoreController extends BaseController {
     private $productModel;
     private $storeModel;
+    private $categoryModel;
 
     public function __construct() {
         parent::__construct(); 
         $this->productModel = new ProductModel();
         $this->storeModel = new StoreModel();
+        $this->categoryModel = new CategoryModel();
     }
 
     public function show($id) {
@@ -19,10 +21,12 @@ class StoreController extends BaseController {
             $store = $this->storeModel->getById($id);
         }
         $products = $this->productModel->getByStoreId($id);
+        $categories = $this->categoryModel->getAll();
         $this->render('store/index', [
             'title' => 'Store Produk',
             'products' => $products,
-            'store' => $store
+            'store' => $store,
+            'categories'=> $categories
         ]);
     }
 
