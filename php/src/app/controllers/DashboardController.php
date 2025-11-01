@@ -39,8 +39,8 @@ class DashboardController extends BaseController {
         $newStoreAvatar = !empty($_FILES['new_avatar']['name']) ? $_FILES['new_avatar'] : null;
 
 
-        echo 'New Store Name: ' . $newStoreName;
-        echo 'New Store Description: ' . $newStoreDesc;
+        // echo 'New Store Name: ' . $newStoreName;
+        // echo 'New Store Description: ' . $newStoreDesc;
         print_r($newStoreAvatar);
 
 
@@ -86,18 +86,19 @@ class DashboardController extends BaseController {
 
             $this->userModel->updateStoreLogoPath($userid, $destPath);
             $_SESSION['avatar_path'] = $destPath;
-            echo "Avatar updated to: " . $destPath;
+            // echo "Avatar updated to: " . $destPath;
         }
 
 
 
         // redirect ke dashboard
-        $this->render('components/dashboard', [
-            'title' => 'Dashboard - Nimonspedia',
-            'hideNavbar' => false,
-            'notification' => 'Store profile updated successfully',
-            'notification_type' => 'success'
-        ]);
+        // $this->render('components/dashboard', [
+        //     'title' => 'Dashboard - Nimonspedia',
+        //     'hideNavbar' => false,
+        //     'notification' => 'Store profile updated successfully',
+        //     'notification_type' => 'success'
+        // ]);
+        header("Location: /dashboard");
         exit();
     }
 }

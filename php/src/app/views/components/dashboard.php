@@ -6,8 +6,8 @@
 <div class="dashboard">
     <div class="store-info">
         <div class="avatar">
-            <?php if (!empty($_SESSION['avatar_path'])): ?>
-                <img src="<?php echo $_SESSION['avatar_path']; ?>"/>
+            <?php if (!empty($storeavatar)): ?>
+                <img src="<?php echo $storeavatar; ?>"/>
             <?php else: ?>
                 <img src="public/assets/default-avatar.webp"/>
             <?php endif; ?>
@@ -18,9 +18,9 @@
     <div class="stats-info">
         <p class="stats-info-title">Another Pages</p>
         <div class="anchors" >
-            <a href="/productmanagement" class="anchor-item" >Product Management</a> 
-            <a href="/ordermanagement" class="anchor-item" >Order Management</a> 
-            <a href="#" class="anchor-item" >Add Product</a> 
+            <a href="/productmanagement" class="anchor-item" >Product Management  ></a> 
+            <a href="/ordermanagement" class="anchor-item" >Order Management  ></a> 
+            <a href="#" class="anchor-item" >Add Product  ></a> 
         </div>
         <p class="stats-info-title">Quick Stats</p>
         <div class="quick-stats" >
