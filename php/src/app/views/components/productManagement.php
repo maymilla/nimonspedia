@@ -45,12 +45,12 @@
                     echo "<td>{$item['stock']}</td>";
                     echo "<td>Tersedia</td>";
                     echo "<td>
-                        <a href='#' class='pm-button-edit' style='margin-right: 10px; text-decoration: none;'>
-                            <img src='/public/assets/edit-icon.png' alt='Edit' width='20' height='20'/>
-                        </a>
-                        <a href='#' class='pm-button-delete'>
-                            <img src='/public/assets/delete-icon.png' alt='Delete' width='20' height='20'/>
-                        </a>
+                        <form action='/seller/products/{$item['product_id']}/edit' method='GET' class='pm-button-edit'>
+                            <input type='image' src='/public/assets/edit-icon.png' alt='Edit' width='20' height='20'/>
+                        </form>
+                        <form action='/seller/products/delete/{$item['product_id']}' method='POST' class='pm-button-delete' style=''>
+                            <input type='image' src='/public/assets/delete-icon.png' alt='Delete' width='20' height='20'/>
+                        </form>
                         </td>";
                     echo "</tr>";
                 }

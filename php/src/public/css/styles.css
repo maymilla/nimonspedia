@@ -1275,7 +1275,7 @@ ul {
     padding: 12px 15px;
     border: 1px solid #dddddd;
     width: 100px ; 
-    min-height: 500px;
+    min-height: 100px;
 }
 
 .pm-content-table th:nth-child(6),
@@ -1292,6 +1292,12 @@ ul {
   min-width: 100px;
 }
 
+.pm-content-table td:nth-child(7) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .pm-content-table td:nth-child(5),
 .pm-content-table th:nth-child(5) {
   min-width: 150px;
@@ -1300,6 +1306,12 @@ ul {
 .pm-content-table th:nth-child(2) {
   min-width: 420px;
 }
+
+.pm-button-edit, .pm-button-delete {
+ margin-right: 10px;
+ /* border: 2px solid black; */
+}
+
 
 /* productCard, productCardDetail */
 

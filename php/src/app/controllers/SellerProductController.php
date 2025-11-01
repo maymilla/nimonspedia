@@ -81,8 +81,8 @@ class SellerProductController extends BaseController {
         error_log("FILES data: " . var_export($_FILES, true));
 
         //  HARDCODE SESSION UNTUK TESTING (ganti kalau udah integrate sm login)
-        $_SESSION['user_id'] = 3; 
-        $_SESSION['role'] = 'SELLER';
+        // $_SESSION['user_id'] = 3; 
+        // $_SESSION['role'] = 'SELLER';
 
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             $this->redirect('/seller/products/create');
@@ -99,6 +99,7 @@ class SellerProductController extends BaseController {
             }
             
             $user_id = $_SESSION['user_id'] ?? null; 
+
             $store_id = $this->userModel->getStoreIdByUserId($user_id);
 
             if (!$store_id) {
@@ -149,7 +150,7 @@ class SellerProductController extends BaseController {
                     $targetPath = $targetDir . $filename;
                     
                     if (move_uploaded_file($file['tmp_name'], $targetPath)) {
-                        $imagePath = 'public/upload/' . $filename;
+                        $imagePath = '/public/upload/' . $filename;
                         $data['main_image_path'] = $imagePath;
                     } else {
                         $errors[] = "Gagal upload foto";
@@ -201,12 +202,13 @@ class SellerProductController extends BaseController {
 
     public function update($id) {
         //  HARDCODE SESSION UNTUK TESTING (ganti kalau udah integrate sm login)
-        $_SESSION['user_id'] = 1; 
-        $_SESSION['role'] = 'SELLER';
+        // $_SESSION['user_id'] = 1; 
+        // $_SESSION['role'] = 'SELLER';
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            error_log("DEBUG: masuk 1" );
+            // error_log("DEBUG: masuk 1" );
 
-            $this->redirect('/seller/products');
+            // $this->redirect('/seller/products');
+            $this->redirect('/productmanagement');
             return;
         }
 
@@ -306,6 +308,9 @@ class SellerProductController extends BaseController {
                 error_log("".(int)($_POST['category_id'] ?? 0) . $id );
                 $ok = $this->categoryModel->updateCategoryByProductId((int)($_POST['category_id'] ?? 0), $id);
                 // $this->redirect('/seller/products');
+
+                // redirect ke halaman product management
+                $this->redirect('/productmanagement');
             } else {
                 $errors[] = "Gagal memperbarui produk";
                 $this->render('product/edit', [

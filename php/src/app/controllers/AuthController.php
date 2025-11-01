@@ -73,6 +73,7 @@ class AuthController extends BaseController {
                 'title' => 'Login - Nimonspedia',
                 'hideNavbar' => true
             ]);
+            exit();
         }
 
         
@@ -142,7 +143,7 @@ class AuthController extends BaseController {
         // handle data khusus seller 
         if ($role === 'SELLER') {
 
-            $targetDir = "public/upload/";
+            $targetDir = "/public/upload/";
             if (isset($avatar) && $avatar['error'] === UPLOAD_ERR_OK) {
                 $fileTmpPath = $avatar['tmp_name'];
                 $fileName = $avatar['name'];
