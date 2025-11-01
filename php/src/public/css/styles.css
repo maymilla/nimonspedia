@@ -814,17 +814,15 @@ ul {
 .store-info {
   /* border: 2px solid black; */
   width: 400px;
-  min-height: 600px;
   display: flex;
-  justify-content: center;
-  align-items: center;
+  justify-content: left;
+  align-items: left;
   border-radius: 9px;
   flex-direction: column;
   gap: 10px;
-  background-color: white;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
   margin-top: 20px;
   margin-bottom: 20px;
+  margin-left: 40px;
 }
 .avatar {
   /* border: 2px solid black; */
@@ -1325,31 +1323,21 @@ ul {
   color: white;
 }
 
-.store-header {
-  background: white;
-  padding: 20px 40px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 20px;
+/* Header toko */
+.detail-store-header {
+  max-width: 960px;
 }
 
-.store-info {
-  flex: 1;
-}
-
-.store-info h1 {
-  margin: 0;
-  font-size: 26px;
-}
-
-.store-info p {
-  margin: 4px 0;
-  color: var(--neutral-600);
+.detail-store-logo {
+  width: 100px;
+  height: 100px;
+  border-radius: 12px;
+  object-fit: cover;
+  background: #f0f0f0;
+  border: 1px solid #e0e0e0;
 }
 
 .filterBar {
-  background: white;
   padding: 10px 40px;
   display: flex;
   gap: 12px;
@@ -1369,8 +1357,7 @@ ul {
   border-radius: 6px;
 }
 
-/* === Filter Section === */
-.filters {
+.discover-filters {
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -1379,8 +1366,7 @@ ul {
   margin-bottom: 24px;
 }
 
-/* === Search bar (baris atas) === */
-.filters #q {
+.discover-filters #q {
   width: 90%;
   padding: 12px 14px;
   font-size: 14px;
@@ -1391,21 +1377,21 @@ ul {
   transition: all 0.2s ease;
 }
 
-.filters #q:focus {
+.discover-filters #q:focus {
   border-color: var(--primary);
   background-color: #fff;
   box-shadow: 0 0 0 3px rgba(74,144,226,0.2);
 }
 
-.filter-row {
+.discover-filter-row {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
   align-items: center;
 }
 
-.filter-row select,
-.filter-row input[type="number"] {
+.discover-filter-row select,
+.discover-filter-row input[type="number"] {
   flex: 1;
   min-width: 50px;
   padding: 10px 12px;
@@ -1417,21 +1403,20 @@ ul {
   transition: all 0.2s ease;
 }
 
-.filter-row select:focus,
-.filter-row input[type="number"]:focus {
+.discover-filter-row select:focus,
+.discover-filter-row input[type="number"]:focus {
   border-color: var(--primary);;
   background-color: #fff;
   box-shadow: 0 0 0 3px rgba(74,144,226,0.2);
 }
 
-/* === Tombol Filter === */
-.filter-buttons {
+.discover-filter-buttons {
   display: flex;
   gap: 8px;
-  margin-left: auto; /* dorong ke kanan */
+  margin-left: auto; 
 }
 
-.filter-buttons button {
+.discover-filter-buttons button {
   padding: 10px 16px;
   border: none;
   border-radius: 8px;
@@ -1441,46 +1426,42 @@ ul {
   transition: all 0.2s ease;
 }
 
-.filter-buttons button#applyFilter {
+.discover-filter-buttons button#applyFilter {
   background-color: var(--primary);;
   color: #fff;
 }
 
-.filter-buttons button#applyFilter:hover {
+.discover-filter-buttons button#applyFilter:hover {
   background-color: var(--primary);;
 }
 
-.filter-buttons button#resetFilter {
+.discover-filter-buttons button#resetFilter {
   background-color: #f2f2f2;
   color: #333;
 }
 
-.filter-buttons button#resetFilter:hover {
+.discover-filter-buttons button#resetFilter:hover {
   background-color: #e0e0e0;
 }
 
-/* === Placeholder warna lembut === */
-.filters input::placeholder {
-  color: #999;
+.discover-filters input::placeholder {
+  color: var(--neutral-300);
 }
 
 @media (max-width: 600px) {
-    .container {
-      padding: 12px;
-    }
 
-    #q {
+    #discover-q {
       padding: 8px 10px;
       font-size: 0.9rem;
     }
 
-    .filter-row {
+    .discover-filter-row {
       gap: 6px;
     }
 
-    .filter-row select,
-    .filter-row input[type="number"],
-    .filter-row button {
+    .discover-filter-row select,
+    .discover-filter-row input[type="number"],
+    .discover-filter-row button {
       font-size: 0.85rem;
       padding: 6px 8px;
       min-width: 80px;

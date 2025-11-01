@@ -1,5 +1,6 @@
 <?php
 
+
 if (!isset($products)) {
     $products = [];
     for ($i = 1; $i <= 123; $i++) {
@@ -107,12 +108,10 @@ function h($s) { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
   <meta name="viewport" content="width=device-width,initial-scale=1" />
 </head>
 <body>
-  <div class="container">
-    <h1>Produk</h1>
-
-    <div class="filters" role="region" aria-label="Filter produk">
+  <div class="discover-container">
+    <div class="discover-filters" role="region" aria-label="Filter produk">
       <input type="text" id="q" placeholder="Cari produk..." value="<?= h($q) ?>" />
-      <div class="filter-row">
+      <div class="discover-filter-row">
         <select id="category">
           <option value="">Semua Kategori</option>
           <?php if (!empty($categories)): ?>
@@ -133,8 +132,8 @@ function h($s) { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
         <input type="number" id="max_price" placeholder="Max harga" min="0" value="<?= h($max_price ?? '') ?>" />
         <select id="sort">
           <option value="" <?= $sort==='' ? 'selected' : '' ?>>Urutkan</option>
-          <option value="price_asc" <?= $sort==='price_asc' ? 'selected' : '' ?>>Harga: Terendah</option>
-          <option value="price_desc" <?= $sort==='price_desc' ? 'selected' : '' ?>>Harga: Tertinggi</option>
+          <option value="price_asc" <?= $sort==='price_asc' ? 'selected' : '' ?>>Harga: Rendah ke Tinggi</option>
+          <option value="price_desc" <?= $sort==='price_desc' ? 'selected' : '' ?>>Harga: Tinggi ke Rendah</option>
         </select>
 
         <button id="clear" class="btn">Reset</button>
