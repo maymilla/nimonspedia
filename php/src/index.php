@@ -20,6 +20,10 @@ $router = new Router();
 $requestUri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 $requestMethod = $_SERVER['REQUEST_METHOD'];
 
+// Support method override for PATCH, PUT, DELETE
+if ($requestMethod === 'POST' && isset($_POST['_method'])) {
+    $requestMethod = strtoupper($_POST['_method']);
+}
 
 // Remove the base path if running in a subdirectory
 $basePath = '';

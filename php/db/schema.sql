@@ -75,6 +75,7 @@ CREATE TABLE Cart_Item (
     quantity INTEGER NOT NULL CHECK (quantity > 0),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    is_selected BOOLEAN DEFAULT TRUE NOT NULL,
     UNIQUE (buyer_id, product_id),
     FOREIGN KEY (buyer_id) REFERENCES "User"(user_id) ON DELETE CASCADE,
     FOREIGN KEY (product_id) REFERENCES Product(product_id) ON DELETE CASCADE
