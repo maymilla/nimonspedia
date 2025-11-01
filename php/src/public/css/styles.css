@@ -1082,18 +1082,6 @@ ul {
 
 }
 
-.pm-button-add-product {
-  width: 200px;
-  height: 35px;
-  border-radius: 9px;
-  background-color: var(--info);
-  color: white;
-  border: none;
-  font-weight: bold;
-  cursor: pointer;
-  transition: all 0.3s ease;
-}
-
 .pm-search-bar {
   max-width: 400px;
   padding: 10px 16px 10px 16px;
@@ -1148,7 +1136,8 @@ ul {
   width: 200px;
   height: 35px;
   border-radius: 9px;
-  background-color: var(--primary-dark);
+  background-color: lightgreen;
+  border: 10px solid #2E7D32;
   color: black;
   border: none;
   font-weight: bold;

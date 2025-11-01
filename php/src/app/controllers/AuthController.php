@@ -238,25 +238,6 @@ class AuthController extends BaseController {
         $_SESSION = [];
         session_destroy();
 
-
-        // Hapus cookie session di browser
-        // if (ini_get("session.use_cookies")) {
-        //     $params = session_get_cookie_params();
-        //     setcookie(
-        //         session_name(), 
-        //         '', 
-        //         time() - 42000,
-        //         $params["path"], 
-        //         $params["domain"],
-        //         $params["secure"], 
-        //         $params["httponly"]
-        //     );
-        // }
-
-        // $isAjax = isset($_SERVER['HTTP_X_REQUESTED_WITH']) && 
-        //         strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest';
-
-
         // redirect ke login page
         $this->render('auth/login', [
             'notification' => 'You have been logged out successfully',
