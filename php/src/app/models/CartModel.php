@@ -1,7 +1,7 @@
 <?php
 
 class CartModel {
-    private $db;
+    public $db; // Changed to public for transaction access
 
     public function __construct() {
         $this->db = Database::getInstance();

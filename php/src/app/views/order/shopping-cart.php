@@ -677,8 +677,9 @@ $isEmpty = empty($cartGroups);
   const checkoutBtn = document.getElementById('checkout-btn');
   if (checkoutBtn) {
     checkoutBtn.addEventListener('click', function() {
-      // TODO: Implement checkout functionality
-      alert('Fitur checkout akan segera hadir!');
+      if (!checkoutBtn.disabled) {
+        window.location.href = '/checkout';
+      }
     });
   }
 

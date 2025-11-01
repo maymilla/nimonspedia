@@ -110,4 +110,12 @@ class ProductModel {
         $stmt = $this->db->query("DELETE FROM product WHERE product_id = ?");
         return $stmt->execute([$id]);
     }
+
+    public function updateStock($productId, $newStock) {
+        $stmt = $this->db->query(
+            "UPDATE product SET stock = ? WHERE product_id = ?",
+            [$newStock, $productId]
+        );
+        return $stmt;
+    }
 }
