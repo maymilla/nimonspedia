@@ -154,6 +154,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   </div>
 </div>
 
+<div id="loadingOverlay" class="edit-loading-overlay">
+  <div class="edit-spinner"></div>
+  <p>Menyimpan perubahan...</p>
+</div>
+
 <div id="toast" class="toast">Produk berhasil diperbarui</div>
 
 <script src="https://cdn.quilljs.com/1.3.6/quill.js"></script>
@@ -266,9 +271,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     yesBtn.onclick = () => {
       modal.classList.remove('show');
       hiddenDesc.value = quill.root.innerHTML || '';
+      const loadingOverlay = document.getElementById('loadingOverlay');
+      loadingOverlay.classList.add('show');
+
       saveBtn.disabled = true;
-      saveBtn.textContent = "Menyimpan perubahan...";
-      form.submit();
+      saveBtn.textContent = "Menyimpan...";
+
+      setTimeout(() => {
+        form.submit();
+      }, 500);
     };
 
     noBtn.onclick = () => {
