@@ -1,21 +1,38 @@
 <?php
-if ($_SERVER["REQUEST_METHOD"] === "POST") {
-    $errors = $errors ?? [];
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+  $product_name = trim($_POST['product_name'] ?? '');
+  $description  = trim($_POST['description'] ?? '');
+  $category_id  = trim($_POST['category_id'] ?? '');
+  $price        = $_POST['price'] ?? '';
+  $stock        = $_POST['stock'] ?? '';
+  $main_image_path = $_FILES['main_image_path'] ?? null;
 
-    $product_name = trim($_POST["product_name"] ?? "");
-    $description = trim($_POST["description"] ?? "");
-    $category_id = $_POST["category_id"] ?? "";
-    $price = $_POST["price"] ?? "";
-    $stock = $_POST["stock"] ?? "";
-    $main_image_path = $_FILES["main_image_path"] ?? null;
+  if ($product_name === '') {
+    $errors[] = "Nama produk wajib diisi.";
+  } elseif (strlen($product_name) > 200) {
+    $errors[] = "Nama produk maksimal 200 karakter.";
+  }
 
-    if (strlen($description) > 1000) {
-      $errors[] = "Deskripsi maksimal 1000 karakter.";
-    }
+  if (strlen(strip_tags($description)) > 1000) {
+    $errors[] = "Deskripsi maksimal 1000 karakter.";
+  }
 
-    if (isset($main_image_path) && $main_image_path['error'] === UPLOAD_ERR_OK) {
+  if ($category_id === '') {
+    $errors[] = "Kategori wajib dipilih.";
+  }
+
+  if (!is_numeric($price) || $price < 1000) {
+    $errors[] = "Harga minimal 1000 dan harus berupa angka.";
+  }
+
+  if (!is_numeric($stock) || $stock < 0) {
+    $errors[] = "Stok tidak boleh negatif dan harus berupa angka.";
+  }
+
+  if ($main_image_path && $main_image_path['error'] !== UPLOAD_ERR_NO_FILE) {
+    if ($main_image_path['error'] === UPLOAD_ERR_OK) {
       if ($main_image_path['size'] > 2 * 1024 * 1024) {
-          $errors[] = "Ukuran foto maksimal 2MB.";
+        $errors[] = "Ukuran foto maksimal 2MB.";
       }
 
       $allowed_types = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
@@ -26,9 +43,14 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
       if (!in_array($mime_type, $allowed_types)) {
         $errors[] = "Format foto harus JPG, JPEG, PNG, atau WEBP.";
       }
-    } elseif (isset($main_image_path) && $main_image_path['error'] !== UPLOAD_ERR_NO_FILE) {
+    } else {
       $errors[] = "Terjadi kesalahan saat upload foto.";
     }
+  }
+
+  if (empty($errors)) {
+      $success = true;
+  }
 }
 ?>
 
