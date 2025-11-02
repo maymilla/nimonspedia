@@ -66,6 +66,12 @@
 (function() {
   'use strict';
 
+  // Prevent multiple initialization
+  if (window.topupModalInitialized) {
+    return;
+  }
+  window.topupModalInitialized = true;
+
   const topupModal = document.getElementById('topup-modal');
   const closeModalBtn = document.getElementById('close-topup-modal');
   const cancelBtn = document.getElementById('cancel-topup');
@@ -74,6 +80,7 @@
   const quickAmountBtns = document.querySelectorAll('.quick-amount-btn');
   const preview = document.getElementById('topup-preview');
   let currentBalance = <?php echo $currentBalance ?? 0; ?>;
+  let isProcessing = false; // Flag to prevent double submission
 
   // Fetch current balance from API
   function fetchCurrentBalance(callback) {
@@ -109,6 +116,8 @@
     amountInput.value = '';
     preview.style.display = 'none';
     confirmBtn.disabled = true;
+    isProcessing = false; // Reset processing flag when opening modal
+    confirmBtn.innerHTML = 'Top-up Sekarang'; // Reset button text
     
     // Fetch fresh balance when modal opens
     fetchCurrentBalance();
@@ -125,6 +134,8 @@
     amountInput.value = '';
     preview.style.display = 'none';
     confirmBtn.disabled = true;
+    isProcessing = false; // Reset processing flag when closing modal
+    confirmBtn.innerHTML = 'Top-up Sekarang'; // Reset button text
   }
 
   closeModalBtn.addEventListener('click', closeModal);
@@ -174,7 +185,12 @@
   });
 
   // Handle confirm top-up
-  confirmBtn.addEventListener('click', function() {
+  confirmBtn.addEventListener('click', function handleTopup() {
+    // Prevent double submission
+    if (isProcessing) {
+      return;
+    }
+    
     const amount = parseInt(amountInput.value) || 0;
     
     if (amount < 10000) {
@@ -182,6 +198,7 @@
       return;
     }
 
+    isProcessing = true;
     confirmBtn.disabled = true;
     confirmBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
 
@@ -200,11 +217,13 @@
           window.location.reload();
         } else {
           alert('Error: ' + response.message);
+          isProcessing = false;
           confirmBtn.disabled = false;
           confirmBtn.innerHTML = 'Top-up Sekarang';
         }
       } else {
         alert('Terjadi kesalahan. Silakan coba lagi.');
+        isProcessing = false;
         confirmBtn.disabled = false;
         confirmBtn.innerHTML = 'Top-up Sekarang';
       }
@@ -212,6 +231,7 @@
 
     xhr.onerror = function() {
       alert('Terjadi kesalahan jaringan. Silakan coba lagi.');
+      isProcessing = false;
       confirmBtn.disabled = false;
       confirmBtn.innerHTML = 'Top-up Sekarang';
     };
