@@ -35,8 +35,10 @@ $isEmpty = empty($cartGroups);
                 <input type="checkbox" class="shopping-cart-store-checkbox" data-store-id="<?= $group['store_id'] ?>">
                 <?php if (!empty($group['store_logo_path'])): ?>
                   <img src="/public/assets/images/stores/<?= escape($group['store_logo_path']) ?>" alt="<?= escape($group['store_name']) ?>" class="shopping-cart-store-logo">
-                <?php endif; ?>
-                <h3 class="shopping-cart-store-name"><?= escape($group['store_name']) ?></h3>
+                  <?php endif; ?>
+                  <a href="/store/<?= htmlspecialchars($group['store_id']) ?>">
+                  <h3 class="shopping-cart-store-name"><?= escape($group['store_name']) ?></h3>
+                </a>
               </div>
               <div class="shopping-cart-store-total" data-store-id="<?= $group['store_id'] ?>">
                 <span class="store-total-value">Rp0</span>

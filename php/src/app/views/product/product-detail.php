@@ -47,7 +47,7 @@ $storeLogo = $product['store_logo_url'] ?? '/public/assets/images/owlcat.webp';
       </div>
 
       <!-- Store Info Box -->
-      <div class="product-detail-store-info-box">
+      <a href="/store/<?= htmlspecialchars($product['store_id'] ?? '') ?>" class="product-detail-store-info-box">
         <div class="product-detail-store-header">
           <div class="product-detail-store-logo">
             <img src="<?= escape($storeLogo) ?>" alt="<?= escape($product['store_name']) ?>" />
@@ -59,7 +59,7 @@ $storeLogo = $product['store_logo_url'] ?? '/public/assets/images/owlcat.webp';
             <?php endif; ?>
           </div>
         </div>
-      </div>
+      </a>
     </div>
 
     <!-- Action Panel -->
