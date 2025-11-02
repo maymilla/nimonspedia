@@ -93,37 +93,21 @@ docker-compose -f docker-compose.yml up --build -d
 ### Preview Halaman Nimonspedia
 
 | Halaman                      | Tangkapan Layar |
-|------------------------------|--------------------|
-| Login (Buyer & Seller)       | <img width="1890" height="992" alt="Screenshot 2025-11-02 211947" src="https://github.com/user-attachments/assets/0701ef42-c4cc-469b-b123-271c93d164d4" />
- |
-| Register (Buyer & Seller)    | <img width="1888" height="985" alt="Screenshot 2025-11-02 212244" src="https://github.com/user-attachments/assets/3cf2999f-ce23-489c-bca6-4cb0230fd3b4" />
- |
-| Product Discovery / Home     | <img width="1890" height="988" alt="Screenshot 2025-11-02 212457" src="https://github.com/user-attachments/assets/394faebf-b696-45fd-910e-a2a13614f4ec" />
- |
-| Detail Produk (Buyer)        | <img width="1919" height="985" alt="Screenshot 2025-11-02 213801" src="https://github.com/user-attachments/assets/00eb25cd-5899-483a-b011-8e4798286ecf" />
- |
-| Detail Store (Buyer)         | <img width="1886" height="992" alt="Screenshot 2025-11-02 220340" src="https://github.com/user-attachments/assets/2dee282c-a835-4b5f-89c6-57d8cfe83a9e" />
- |
-| Shopping Cart (Buyer)        |<img width="1888" height="993" alt="Screenshot 2025-11-02 214211" src="https://github.com/user-attachments/assets/7b570516-ba26-46e6-9015-9c9021c6d882" />
-
- |
-| Checkout (Buyer)             | <img width="1877" height="972" alt="Screenshot 2025-11-02 214310" src="https://github.com/user-attachments/assets/f0f57c9d-dfab-480c-b8a6-00daab2a7c1a" />
- <img width="1919" height="983" alt="Screenshot 2025-11-02 214518" src="https://github.com/user-attachments/assets/235e7cd7-3b30-46ad-b367-70d3fadc1fda" />
- |
-| Order History (Buyer)        | <img width="1892" height="986" alt="Screenshot 2025-11-02 214413" src="https://github.com/user-attachments/assets/fedd28ae-d0ab-4b98-9673-639bc550fa0d" />
- |
-| Profile (Buyer)              | <img width="1886" height="985" alt="Screenshot 2025-11-02 220044" src="https://github.com/user-attachments/assets/56cf2783-6bd3-4c22-ac1b-c220e084e6d1" />
-<img width="1884" height="985" alt="Screenshot 2025-11-02 220054" src="https://github.com/user-attachments/assets/0fc62684-2053-4927-8e49-dfd6c852a736" />
- |
-| Dashboard (Seller)           | <img width="1893" height="986" alt="Screenshot 2025-11-02 220534" src="https://github.com/user-attachments/assets/cc165b98-0d0b-423b-96bb-128fa1738488" />
-|
-| Product Management (Seller)  | ![Product Management](./assets/product_management.png) |
-| Add Product (Seller)         |<img width="1893" height="986" alt="Screenshot 2025-11-02 220534" src="https://github.com/user-attachments/assets/57422d35-343c-4b18-bc81-2cf834976a19" />
- |
-| Edit Product (Seller)        |<img width="1890" height="976" alt="Screenshot 2025-11-02 220659" src="https://github.com/user-attachments/assets/5121f4f0-3913-4091-9733-a2e118aca4fa" />
- |
-| Order Management (Seller)    |<img width="1886" height="981" alt="Screenshot 2025-11-02 220730" src="https://github.com/user-attachments/assets/eeb96499-0357-4592-a66a-0702edd64b76" />
- |
+|------------------------------|----------------|
+| Login (Buyer & Seller)       | <img width="1890" height="992" alt="Login" src="https://github.com/user-attachments/assets/0701ef42-c4cc-469b-b123-271c93d164d4" /> |
+| Register (Buyer & Seller)    | <img width="1888" height="985" alt="Register" src="https://github.com/user-attachments/assets/3cf2999f-ce23-489c-bca6-4cb0230fd3b4" /> |
+| Product Discovery / Home     | <img width="1890" height="988" alt="Home" src="https://github.com/user-attachments/assets/394faebf-b696-45fd-910e-a2a13614f4ec" /> |
+| Detail Produk (Buyer)        | <img width="1919" height="985" alt="Detail Produk" src="https://github.com/user-attachments/assets/00eb25cd-5899-483a-b011-8e4798286ecf" /> |
+| Detail Store (Buyer)         | <img width="1886" height="992" alt="Detail Store" src="https://github.com/user-attachments/assets/2dee282c-a835-4b5f-89c6-57d8cfe83a9e" /> |
+| Shopping Cart (Buyer)        | <img width="1888" height="993" alt="Shopping Cart" src="https://github.com/user-attachments/assets/7b570516-ba26-46e6-9015-9c9021c6d882" /> |
+| Checkout (Buyer)             | <img width="1877" height="972" alt="Checkout 1" src="https://github.com/user-attachments/assets/f0f57c9d-dfab-480c-b8a6-00daab2a7c1a" /><img width="1919" height="983" alt="Checkout 2" src="https://github.com/user-attachments/assets/235e7cd7-3b30-46ad-b367-70d3fadc1fda" /> |
+| Order History (Buyer)        | <img width="1892" height="986" alt="Order History" src="https://github.com/user-attachments/assets/fedd28ae-d0ab-4b98-9673-639bc550fa0d" /> |
+| Profile (Buyer)              | <img width="1886" height="985" alt="Profile 1" src="https://github.com/user-attachments/assets/56cf2783-6bd3-4c22-ac1b-c220e084e6d1" /><img width="1884" height="985" alt="Profile 2" src="https://github.com/user-attachments/assets/0fc62684-2053-4927-8e49-dfd6c852a736" /> |
+| Dashboard (Seller)           | <img width="1893" height="986" alt="Dashboard" src="https://github.com/user-attachments/assets/cc165b98-0d0b-423b-96bb-128fa1738488" /> |
+| Product Management (Seller)  | <img width="1312" height="587" alt="image" src="https://github.com/user-attachments/assets/431e0e9b-2ef1-416d-9b94-171fbbc24e9b" /> |
+| Add Product (Seller)         | <img width="1893" height="986" alt="Add Product" src="https://github.com/user-attachments/assets/57422d35-343c-4b18-bc81-2cf834976a19" /> |
+| Edit Product (Seller)        | <img width="1890" height="976" alt="Edit Product" src="https://github.com/user-attachments/assets/5121f4f0-3913-4091-9733-a2e118aca4fa" /> |
+| Order Management (Seller)    | <img width="1886" height="981" alt="Order Management" src="https://github.com/user-attachments/assets/eeb96499-0357-4592-a66a-0702edd64b76" /> |
 
 
 ## Pembagian Tugas
