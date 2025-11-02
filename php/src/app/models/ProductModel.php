@@ -398,8 +398,6 @@ class ProductModel {
         return (int)($result['total'] ?? 0);
     }
 
-}
-
     public function softDeleteProductById($productId) {
         if (empty($productId)) return false;
 
