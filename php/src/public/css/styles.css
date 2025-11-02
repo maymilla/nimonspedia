@@ -1600,6 +1600,24 @@ ul {
   font-size: 0.7rem;
 }
 
+/* Remove underline from product and store links */
+.product-card a,
+.product-store a,
+.shopping-cart-store-name a,
+.order-history-store-name,
+.checkout-item a,
+.order-detail-item a {
+  text-decoration: none;
+  color: inherit;
+}
+
+.product-card a:hover,
+.product-store a:hover,
+.shopping-cart-store-name a:hover,
+.order-history-store-name:hover {
+  text-decoration: none;
+}
+
 .stock-overlay {
   position: absolute !important;
   top: 30% !important;
@@ -2250,6 +2268,11 @@ form textarea,
   border-radius: 8px;
   padding: 1.25rem;
   margin: 1rem 0;
+  text-decoration: none !important;
+}
+
+.product-detail-store-info-box:hover {
+  text-decoration: none !important;
 }
 
 .product-detail-store-header {
@@ -2628,6 +2651,20 @@ form textarea,
   font-size: 1rem;
   font-weight: 600;
   color: var(--text-primary);
+}
+
+/* Remove underline from store name links */
+.shopping-cart-store-info a {
+  text-decoration: none !important;
+  color: inherit;
+}
+
+.shopping-cart-store-info a:hover {
+  text-decoration: none !important;
+}
+
+.shopping-cart-store-info a h3 {
+  text-decoration: none !important;
 }
 
 .shopping-cart-store-total {
