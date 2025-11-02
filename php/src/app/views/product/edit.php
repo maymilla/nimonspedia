@@ -100,15 +100,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <div class="char-counter" id="charCounter">0 / 1000 karakter</div>
     <textarea name="description" id="hiddenDesc" style="display:none;"><?= htmlspecialchars($product['description'] ?? '') ?></textarea>
 
-    <?php // debug sementara
-      error_log("Current category: " . var_export($currentCategory, true));
-    ?>
     <label>Kategori</label>
     <select name="category_id" id="categorySelect">
       <option value="">Pilih Kategori</option>
       <?php if (!empty($categories)): ?>
         <?php foreach ($categories as $c): 
-          $cid = (string)($c['category_id'] ?? $c['id'] ?? '');
+          $cid = (int)($c['category_id'] ?? $c['id'] ?? '');
           $cname = $c['name'] ?? ($c['title'] ?? '');
           $sel = ($cid !== '' && $cid === $currentCategory) ? 'selected' : '';
         ?>

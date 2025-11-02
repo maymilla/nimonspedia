@@ -34,15 +34,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       if ($main_image_path['size'] > 2 * 1024 * 1024) {
         $errors[] = "Ukuran foto maksimal 2MB.";
       }
-
-      $allowed_types = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
-      $finfo = finfo_open(FILEINFO_MIME_TYPE);
-      $mime_type = finfo_file($finfo, $main_image_path['tmp_name']);
-      finfo_close($finfo);
-
-      if (!in_array($mime_type, $allowed_types)) {
-        $errors[] = "Format foto harus JPG, JPEG, PNG, atau WEBP.";
-      }
     } else {
       $errors[] = "Terjadi kesalahan saat upload foto.";
     }
@@ -80,7 +71,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <div style="color:green;">Produk berhasil ditambahkan</div>
   <?php endif; ?>
 
-  <form id="productForm" method="POST" enctype="multipart/form-data" action="/seller/products/add">
+  <form id="productForm" method="POST" enctype="multipart/form-data" action="/seller/products/create">
     <label>Nama Produk</label>
     <input type="text" name="product_name" maxlength="200" value="<?= htmlspecialchars($_POST['product_name'] ?? '') ?>">
 
@@ -227,6 +218,11 @@ form.addEventListener('submit', e => {
 
   form.submit();
 });
+
+document.querySelector(".cancel").addEventListener("click", () => {
+  window.location.href = "/productmanagement";
+});
+
 </script>
 </body>
 </html>

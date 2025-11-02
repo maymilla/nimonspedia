@@ -72,7 +72,7 @@ class Router {
         $this->put('/ordermanagement/{id}/ship', 'OrderManagementController@ship');
         $this->get('/seller/products', 'SellerProductController@index');
         $this->get('/seller/products/create', 'SellerProductController@create');
-        $this->post('/seller/products/add', 'SellerProductController@add');
+        $this->post('/seller/products/create', 'SellerProductController@add');
         // $this->post('/seller/products', 'SellerProductController@store');
         $this->get('/seller/products/{id}/edit', 'SellerProductController@edit');
         $this->post('/seller/products/{id}', 'SellerProductController@update');
