@@ -61,21 +61,23 @@ class OrderHistoryController extends BaseController {
     }
 
     public function detail() {
+        header('Content-Type: application/json');
+        
         try {
             if (!isset($_SESSION['user_id'])) {
-                $this->json(['success' => false, 'message' => 'Unauthorized'], 401);
+                echo json_encode(['success' => false, 'message' => 'Unauthorized']);
                 return;
             }
 
             $orderId = $_GET['id'] ?? null;
             if (!$orderId) {
-                $this->json(['success' => false, 'message' => 'Order ID required'], 400);
+                echo json_encode(['success' => false, 'message' => 'Order ID required']);
                 return;
             }
 
             $order = $this->orderModel->getOrderById($orderId);
             if (!$order || $order['buyer_id'] != $_SESSION['user_id']) {
-                $this->json(['success' => false, 'message' => 'Order not found'], 404);
+                echo json_encode(['success' => false, 'message' => 'Order not found']);
                 return;
             }
 
@@ -86,17 +88,19 @@ class OrderHistoryController extends BaseController {
                 $order['needs_confirmation'] = $this->orderModel->needsDeliveryConfirmation($orderId);
             }
 
-            $this->json(['success' => true, 'order' => $order]);
+            echo json_encode(['success' => true, 'order' => $order]);
         } catch (Exception $e) {
             error_log("OrderHistory detail error: " . $e->getMessage());
-            $this->json(['success' => false, 'message' => 'Internal server error: ' . $e->getMessage()], 500);
+            echo json_encode(['success' => false, 'message' => 'Internal server error: ' . $e->getMessage()]);
         }
     }
 
     public function confirmDelivery() {
+        header('Content-Type: application/json');
+        
         try {
             if (!isset($_SESSION['user_id'])) {
-                $this->json(['success' => false, 'message' => 'Unauthorized'], 401);
+                echo json_encode(['success' => false, 'message' => 'Unauthorized']);
                 return;
             }
 
@@ -105,28 +109,33 @@ class OrderHistoryController extends BaseController {
             $orderId = $data['order_id'] ?? null;
 
             if (!$orderId) {
-                $this->json(['success' => false, 'message' => 'Order ID required'], 400);
+                echo json_encode(['success' => false, 'message' => 'Order ID required']);
                 return;
             }
 
             // Verify order belongs to user
             $order = $this->orderModel->getOrderById($orderId);
             if (!$order || $order['buyer_id'] != $_SESSION['user_id']) {
-                $this->json(['success' => false, 'message' => 'Order not found'], 404);
+                echo json_encode(['success' => false, 'message' => 'Order not found']);
                 return;
             }
 
             // Verify order is on_delivery
             if ($order['status'] !== 'on_delivery') {
-                $this->json(['success' => false, 'message' => 'Order is not on delivery'], 400);
+                echo json_encode(['success' => false, 'message' => 'Order is not on delivery']);
                 return;
             }
 
+            // Confirm delivery
             $this->orderModel->confirmDelivery($orderId);
-            $this->json(['success' => true, 'message' => 'Order confirmed as received']);
+            
+            // Add balance to store
+            $this->orderModel->addStoreBalance($order['store_id'], $order['total_price']);
+            
+            echo json_encode(['success' => true, 'message' => 'Order confirmed as received']);
         } catch (Exception $e) {
             error_log("OrderHistory confirmDelivery error: " . $e->getMessage());
-            $this->json(['success' => false, 'message' => 'Internal server error: ' . $e->getMessage()], 500);
+            echo json_encode(['success' => false, 'message' => 'Internal server error: ' . $e->getMessage()]);
         }
     }
 }
