@@ -12,7 +12,7 @@ class ProductController extends BaseController {
 
     public function discover() {
         $filters = [
-            'q' => isset($_GET['q']) ? trim($_GET['q']) : '', // TAMBAHKAN INI!
+            'q' => isset($_GET['q']) ? trim($_GET['q']) : '', 
             'category' => isset($_GET['category']) ? trim($_GET['category']) : '',
             'min_price' => isset($_GET['min_price']) && $_GET['min_price'] !== '' ? $_GET['min_price'] : null,
             'max_price' => isset($_GET['max_price']) && $_GET['max_price'] !== '' ? $_GET['max_price'] : null,
@@ -22,7 +22,7 @@ class ProductController extends BaseController {
         error_log("FILTERS: " . print_r($filters, true));
         
         $page = isset($_GET['page']) ? max(1, (int)$_GET['page']) : 1;
-        $perPage = isset($_GET['per_page']) ? max(1, (int)$_GET['per_page']) : 15;
+        $perPage = isset($_GET['per_page']) ? max(1, (int)$_GET['per_page']) : 18;
         
         $products = $this->productModel->getFilteredProductsWithPagination($filters, $page, $perPage);
         $totalProducts = $this->productModel->getFilteredProductsCount($filters);

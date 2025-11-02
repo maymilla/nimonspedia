@@ -20,56 +20,45 @@ class StoreController extends BaseController {
         } else {
             $store = $this->storeModel->getById($id);
         }
-        $products = $this->productModel->getByStoreId($id);
+
+        $filters = [
+            'q' => isset($_GET['q']) ? trim($_GET['q']) : '', 
+            'category' => isset($_GET['category']) ? trim($_GET['category']) : '',
+            'min_price' => isset($_GET['min_price']) && $_GET['min_price'] !== '' ? $_GET['min_price'] : null,
+            'max_price' => isset($_GET['max_price']) && $_GET['max_price'] !== '' ? $_GET['max_price'] : null,
+            'sort' => isset($_GET['sort']) ? trim($_GET['sort']) : '',
+        ];
+
+        error_log("FILTERS: " . print_r($filters, true));
+
+        $page = isset($_GET['page']) ? max(1, (int)$_GET['page']) : 1;
+        $perPage = isset($_GET['per_page']) ? max(1, (int)$_GET['per_page']) : 18;
+        
+        $products = $this->productModel->getFilteredStoreProductsWithPagination($filters, $id, $page, $perPage);
+        $totalProducts = $this->productModel->getFilteredStoreProductsCount($filters, $id);
+        error_log("PRODUCTS RETURNED: " . count($products));
+        $totalPages = (int) max(1, ceil($totalProducts / $perPage));
+        $page = min($page, $totalPages);
+
         $categories = $this->categoryModel->getAll();
+
+        error_log("STORE: " . $store['store_id'] . " - " . $store['store_name']);
+        
         $this->render('store/index', [
             'title' => 'Store Produk',
             'products' => $products,
             'store' => $store,
-            'categories'=> $categories
+            'categories'=> $categories,
+            'filters' => $filters,
+            'pagination' => [
+                'page' => $page,
+                'perPage' => $perPage,
+                'totalPages' => $totalPages,
+                'totalProducts' => $totalProducts,
+            ]
         ]);
     }
 
-    // POST 
-    public function addStore() {
-
-        $data = [
-            'user_id' => $_SESSION['user_id'],
-            'store_name' => $_POST['store_name'],
-            'store_description' => $_POST['store_description'] ?? null,
-            'store_logo_path' => null,
-            'balance' => 0 // default 
-        ];
-
-        if (isset($_FILES['store_logo']) && $_FILES['store_logo']['error'] === UPLOAD_ERR_OK) {
-            $fileTmp = $_FILES['store_logo']['tmp_name'];
-            $fileName = time() . '_' . basename($_FILES['store_logo']['name']);
-            $targetDir = "public/upload/store_logos/";
-            
-            if (!file_exists($targetDir)) {
-                mkdir($targetDir, 0777, true);
-            }
-            
-            $imgPath = $targetDir . $fileName;
-            
-            if (move_uploaded_file($fileTmp, $imgPath)) {
-                $data['store_logo_path'] = $imgPath;
-            }
-        }
-
-        try {
-            $success = $this->storeModel->add($data);
-            if ($success) {
-                $this->redirect('/dashboard?success=store_created');
-            } else {
-                $this->redirect('/dashboard?error=store_creation_failed');
-            }
-        } catch (Exception $e) {
-            // Log error and redirect with error message
-            error_log($e->getMessage());
-            $this->redirect('/dashboard?error=store_creation_failed');
-        }
-    }
 }
 
 
