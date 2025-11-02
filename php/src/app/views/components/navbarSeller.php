@@ -1,5 +1,6 @@
 <?php
 // components/seller-navbar.php
+include __DIR__ . '/../modal/topup-balance.php';
 ?>
 <nav class="navbar">
     <a href="/dashboard" class="logo">
@@ -15,7 +16,7 @@
     </form>
 
     <div class="balance-display" onclick="openTopupModal()">
-        <span>Balance: Rp 1.250.000</span>
+        <span id="balance-display">Balance: Rp 0</span>
     </div>
     <div class="user-menu">
         <div class="user-avatar" onclick="toggleDropdown()">
@@ -66,7 +67,6 @@ document.addEventListener('click', function(event) {
         closeDropdown();
     }
 });
-
 
 </script>
 

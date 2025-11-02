@@ -40,12 +40,9 @@ class ShoppingCartController extends BaseController {
 
     public function add() {
         if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'BUYER') {
-            $this->render('auth/login', [
-                'notification' => 'Anda harus login sebagai buyer untuk menambahkan produk ke keranjang',
-                'notification_type' => 'error',
-                'title' => 'Login - Nimonspedia',
-                'hideNavbar' => true
-            ]);
+            $_SESSION['notification'] = 'Anda harus login sebagai buyer untuk menambahkan produk ke keranjang';
+            $_SESSION['notification_type'] = 'error';
+            header('Location: /login');
             exit;
         }
 
@@ -56,34 +53,24 @@ class ShoppingCartController extends BaseController {
         $product = $this->productModel->getProductDetailById($productId);
         
         if (!$product) {
-            $this->render('errors/404', [
-                'title' => '404 - Product Not Found',
-                'notification' => 'Produk tidak ditemukan',
-                'notification_type' => 'error'
-            ]);
+            $_SESSION['notification'] = 'Produk tidak ditemukan';
+            $_SESSION['notification_type'] = 'error';
+            header('Location: /products');
             exit;
         }
 
         // Validate quantity
         if ($quantity <= 0) {
-            $this->render('product/product-detail', [
-                'title' => escape($product['product_name']) . ' - Nimonspedia',
-                'product' => $product,
-                'hideNavbar' => false,
-                'notification' => 'Jumlah produk harus lebih dari 0',
-                'notification_type' => 'error'
-            ]);
+            $_SESSION['notification'] = 'Jumlah produk harus lebih dari 0';
+            $_SESSION['notification_type'] = 'error';
+            header('Location: /products/' . $productId);
             exit;
         }
 
         if ($product['stock'] < $quantity) {
-            $this->render('product/product-detail', [
-                'title' => escape($product['product_name']) . ' - Nimonspedia',
-                'product' => $product,
-                'hideNavbar' => false,
-                'notification' => 'Stok tidak mencukupi. Stok tersedia: ' . $product['stock'],
-                'notification_type' => 'error'
-            ]);
+            $_SESSION['notification'] = 'Stok tidak mencukupi. Stok tersedia: ' . $product['stock'];
+            $_SESSION['notification_type'] = 'error';
+            header('Location: /products/' . $productId);
             exit;
         }
 
@@ -96,13 +83,9 @@ class ShoppingCartController extends BaseController {
                 $newQuantity = $existingCartItem['quantity'] + $quantity;
                 
                 if ($newQuantity > $product['stock']) {
-                    $this->render('product/product-detail', [
-                        'title' => escape($product['product_name']) . ' - Nimonspedia',
-                        'product' => $product,
-                        'hideNavbar' => false,
-                        'notification' => 'Total quantity melebihi stok. Stok tersedia: ' . $product['stock'],
-                        'notification_type' => 'error'
-                    ]);
+                    $_SESSION['notification'] = 'Total quantity melebihi stok. Stok tersedia: ' . $product['stock'];
+                    $_SESSION['notification_type'] = 'error';
+                    header('Location: /products/' . $productId);
                     exit;
                 }
                 
@@ -116,23 +99,15 @@ class ShoppingCartController extends BaseController {
                 ]);
             }
 
-            // Success - re-render product detail with success notification
-            $this->render('product/product-detail', [
-                'title' => escape($product['product_name']) . ' - Nimonspedia',
-                'product' => $product,
-                'hideNavbar' => false,
-                'notification' => 'Produk berhasil ditambahkan ke keranjang',
-                'notification_type' => 'success'
-            ]);
+            // Success - redirect back to product detail
+            $_SESSION['notification'] = 'Produk berhasil ditambahkan ke keranjang';
+            $_SESSION['notification_type'] = 'success';
+            header('Location: /products/' . $productId);
             exit;
         } catch (Exception $e) {
-            $this->render('product/product-detail', [
-                'title' => escape($product['product_name']) . ' - Nimonspedia',
-                'product' => $product,
-                'hideNavbar' => false,
-                'notification' => 'Terjadi kesalahan saat menambahkan produk ke keranjang',
-                'notification_type' => 'error'
-            ]);
+            $_SESSION['notification'] = 'Terjadi kesalahan saat menambahkan produk ke keranjang';
+            $_SESSION['notification_type'] = 'error';
+            header('Location: /products/' . $productId);
             exit;
         }
     }

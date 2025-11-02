@@ -3,8 +3,8 @@ $isLoggedIn = isset($_SESSION['user_id']);
 $isBuyer = $isLoggedIn && $_SESSION['role'] === 'BUYER';
 
 $cleanDescription = clean_richtext($product['description'] ?? '');
-$imagePath = !empty($product['main_image_path']) ? '/public/upload/' . $product['main_image_path'] : '/public/assets/no-image.png';
-$storeLogo = !empty($product['store_logo_path']) ? '/public/upload/' . $product['store_logo_path'] : '/public/assets/store-default.png';
+$imagePath = $product['main_image_url'] ?? '/public/assets/images/tes.jpg';
+$storeLogo = $product['store_logo_url'] ?? '/public/assets/images/owlcat.webp';
 ?>
 
 <div class="product-detail-page">
@@ -216,34 +216,9 @@ $storeLogo = !empty($product['store_logo_path']) ? '/public/upload/' . $product[
   updateButtons();
   updateSubtotal();
 
-  // Update cart badge on page load
-  updateCartBadge();
-
-  // Update cart badge count
-  function updateCartBadge() {
-    const cartBadge = document.getElementById('cart-badge');
-    if (cartBadge) {
-      const xhr = new XMLHttpRequest();
-      xhr.open('GET', '/api/shoppingcart/count', true);
-      
-      xhr.onload = function() {
-        if (xhr.status === 200) {
-          const count = xhr.responseText;
-          cartBadge.textContent = count;
-          if (parseInt(count) > 0) {
-            cartBadge.style.display = 'flex';
-          } else {
-            cartBadge.style.display = 'none';
-          }
-        }
-      };
-      
-      xhr.onerror = function() {
-        console.error('Failed to update cart badge');
-      };
-      
-      xhr.send();
-    }
+  // Update cart badge on page load (uses namespaced function from navbar)
+  if (window.NimonspediaApp && NimonspediaApp.updateCartBadge) {
+    NimonspediaApp.updateCartBadge();
   }
 })();
 </script>

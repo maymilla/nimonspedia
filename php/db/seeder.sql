@@ -37,25 +37,25 @@ VALUES
 -- 2️⃣ Store (10 stores, 1 per seller)
 INSERT INTO Store (user_id, store_name, store_description, store_logo_path, balance)
 VALUES
-(8, 'Sally Fresh', 'Toko bahan segar organik', '/upload/example_avatar.webp', 50000),
-(9, 'Tom Tech', 'Toko gadget dan aksesoris', '/upload/example_avatar.webp', 75000),
-(10, 'Nina Beauty', 'Kosmetik dan perawatan kulit', '/upload/example_avatar.webp', 40000),
-(11, 'Rudi Gear', 'Peralatan outdoor dan camping', '/upload/example_avatar.webp', 90000),
-(12, 'Vina Home', 'Perabot rumah tangga estetik', '/upload/example_avatar.webp', 120000);
+(8, 'Sally Fresh', 'Toko bahan segar organik', 'Tom Seller__avatar.png', 50000),
+(9, 'Tom Tech', 'Toko gadget dan aksesoris', 'Tom Seller__avatar.png', 75000),
+(10, 'Nina Beauty', 'Kosmetik dan perawatan kulit', 'Tom Seller__avatar.png', 40000),
+(11, 'Rudi Gear', 'Peralatan outdoor dan camping', 'Tom Seller__avatar.png', 90000),
+(12, 'Vina Home', 'Perabot rumah tangga estetik', 'Tom Seller__avatar.png', 120000);
 
 -- 4️⃣ Product (10 products)
 INSERT INTO Product (store_id, product_name, description, price, stock, main_image_path)
 VALUES
-(1, 'Sayur Organik', 'Sayur segar langsung dari petani', 20000, 50, '/img/p1.jpeg'),
-(2, 'Headphone Wireless', 'Suara jernih dan bass mantap', 250000, 20, '/img/p2.png'),
-(3, 'Lipstick Matte', 'Warna tahan lama', 120000, 30, '/img/p3.png'),
-(4, 'Tenda Camping', 'Tenda 4 orang anti air', 400000, 10, '/img/p4.png'),
-(5, 'Meja Kayu Minimalis', 'Cocok untuk ruang tamu', 600000, 15, '/img/p5.png'),
-(1, 'Kemeja Denim', 'Desain kasual elegan', 150000, 25, '/img/p6.png'),
-(2, 'Novel Fantasi', 'Buku petualangan dunia magis', 90000, 40, '/img/p7.png'),
-(3, 'Camilan Kacang', 'Rasa gurih dan renyah', 30000, 100, '/img/p8.png'),
-(4, 'Lampu Hias LED', 'Dekorasi kamar tidur', 80000, 35, '/img/p9.png'),
-(5, 'Botol Air Reusable', 'Anti bocor dan eco-friendly', 50000, 60, '/img/p10.png');
+(1, 'Sayur Organik', 'Sayur segar langsung dari petani', 20000, 50, 'tes.jpg'),
+(2, 'Headphone Wireless', 'Suara jernih dan bass mantap', 250000, 20, 'tes.jpg'),
+(3, 'Lipstick Matte', 'Warna tahan lama', 120000, 30, 'tes.jpg'),
+(4, 'Tenda Camping', 'Tenda 4 orang anti air', 400000, 10, 'tes.jpg'),
+(5, 'Meja Kayu Minimalis', 'Cocok untuk ruang tamu', 600000, 15, 'tes.jpg'),
+(1, 'Kemeja Denim', 'Desain kasual elegan', 150000, 25, 'tes.jpg'),
+(2, 'Novel Fantasi', 'Buku petualangan dunia magis', 90000, 40, 'tes.jpg'),
+(3, 'Camilan Kacang', 'Rasa gurih dan renyah', 30000, 100, 'tes.jpg'),
+(4, 'Lampu Hias LED', 'Dekorasi kamar tidur', 80000, 35, 'tes.jpg'),
+(5, 'Botol Air Reusable', 'Anti bocor dan eco-friendly', 50000, 60, 'tes.jpg');
 
 -- 5️⃣ Category_Item (setiap produk punya 1 kategori)
 INSERT INTO Category_Item (category_id, product_id)

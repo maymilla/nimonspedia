@@ -104,6 +104,7 @@ $paginationData = $pagination ?? ['page' => 1, 'perPage' => 18, 'totalPages' => 
       <?php else: ?>
         <?php foreach ($products as $p): ?>
           <?php 
+            $id = htmlspecialchars($p['product_id'] ?? '');
             $image = htmlspecialchars($p['main_image_path'] ?? '');
             $name = htmlspecialchars($p['product_name'] ?? '');
             $price = htmlspecialchars($p['price'] ?? 0);

@@ -16,6 +16,11 @@ class StoreModel {
         return $stmt->fetch();
     }
 
+    public function getStoreByUserId($userId) {
+        $stmt = $this->db->query("SELECT * FROM store WHERE user_id = ?", [$userId]);
+        return $stmt->fetch();
+    }
+
     public function add($data) {
         $stmt = $this->db->query(
             "INSERT INTO store (user_id, store_name, store_description, store_logo_path, balance, created_at, updated_at)

@@ -16,6 +16,14 @@
 
     <?php 
     // menampilkan notifikasi toast jika ada
+    if ($_SESSION['notification'] ?? false) {
+        $notification = $_SESSION['notification'];
+        $notification_type = $_SESSION['notification_type'] ?? 'info';
+        Toast::show($notification, $notification_type);
+        // hapus notifikasi dari session setelah diambil
+        unset($_SESSION['notification']);
+        unset($_SESSION['notification_type']);
+    }
     if (isset($notification) && !empty($notification) && isset($notification_type) && !empty($notification_type)) {
         Toast::show($notification, $notification_type);
         // reset notification setelah ditampilkan

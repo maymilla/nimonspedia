@@ -29,6 +29,16 @@ class Router {
         $this->get('/api/shoppingcart/count', 'ShoppingCartController@count');
         $this->put('/api/shoppingcart/{id}', 'ShoppingCartController@update');
         $this->delete('/api/shoppingcart/{id}', 'ShoppingCartController@remove');
+        $this->patch('/api/shoppingcart/{id}/selection', 'ShoppingCartController@updateSelection');
+        $this->patch('/api/shoppingcart/selection/all', 'ShoppingCartController@updateAllSelection');
+        $this->post('/api/topup', 'TopupController@topup');
+        $this->get('/api/balance', 'ProfileController@getBalance');
+        $this->get('/api/orderhistory/detail', 'OrderHistoryController@detail');
+        $this->post('/api/orderhistory/confirm', 'OrderHistoryController@confirmDelivery');
+        $this->get('/api/ordermanagement/detail', 'OrderManagementController@detail');
+        $this->post('/api/ordermanagement/approve', 'OrderManagementController@approve');
+        $this->post('/api/ordermanagement/reject', 'OrderManagementController@reject');
+        $this->post('/api/ordermanagement/setdelivery', 'OrderManagementController@setDelivery');
         
         // Authenticated routes (auth required)
         $this->get('/logout', 'AuthController@logout');
@@ -88,6 +98,10 @@ class Router {
     
     public function delete($path, $handler) {
         $this->addRoute('DELETE', $path, $handler);
+    }
+    
+    public function patch($path, $handler) {
+        $this->addRoute('PATCH', $path, $handler);
     }
     
     private function addRoute($method, $path, $handler) {

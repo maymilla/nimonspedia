@@ -37,6 +37,7 @@ class ProductController extends BaseController {
             
             ob_start();
             foreach ($products as $p) {
+                $id = htmlspecialchars($p['product_id'] ?? '');
                 $image = htmlspecialchars($p['main_image_path'] ?? '');
                 $name = htmlspecialchars($p['product_name'] ?? '');
                 $price = htmlspecialchars($p['price'] ?? 0);
