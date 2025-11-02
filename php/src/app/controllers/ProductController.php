@@ -38,11 +38,12 @@ class ProductController extends BaseController {
             ob_start();
             foreach ($products as $p) {
                 $id = htmlspecialchars($p['product_id'] ?? '');
-                $image = htmlspecialchars($p['main_image_path'] ?? '');
+                $image = htmlspecialchars('/public/assets/images/products/' . $p['main_image_path'] ?? '');
                 $name = htmlspecialchars($p['product_name'] ?? '');
                 $price = htmlspecialchars($p['price'] ?? 0);
                 $stock = htmlspecialchars($p['stock'] ?? 0);
-                $store = htmlspecialchars($p['store_name'] ?? '');
+                $storeName = htmlspecialchars($p['store_name'] ?? '');
+                $storeId = htmlspecialchars($p['store_id'] ?? '');
                 $category = $p['category_name'] ?? '';
                 
                 include(__DIR__ . '/../views/components/productCard.php');

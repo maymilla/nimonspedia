@@ -150,6 +150,7 @@ if (!isset($products)) {
             $stock = htmlspecialchars($p['stock'] ?? 0);
             $storeName = htmlspecialchars($p['store_name'] ?? '');
             $category = $p['category_name'] ?? '';
+            $storeId = htmlspecialchars($p['store_id'] ?? '');
             
             include(__DIR__ . '/../components/productCard.php'); 
           ?>
