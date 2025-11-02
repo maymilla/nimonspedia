@@ -215,6 +215,7 @@ class ProfileController extends BaseController {
         $email = $this->userModel->getEmailById($userid);
         $address = $this->userModel->getAddressById($userid);
         $avatar = $this->userModel->getAvatarPathByUserId($userid);
+        $_SESSION['avatar_path'] = $avatarPath;
         $this->render('components/profile', [
             'title' => 'Edit Avatar - Nimonspedia',
             'hideNavbar' => false,
