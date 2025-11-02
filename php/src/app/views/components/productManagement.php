@@ -14,12 +14,30 @@
                 <input type="text" class="pm-search-input" placeholder="Search products..."/>
             </form>
             <span class="pm-label-sort"> Sort By </span>
-            <button class="pm-button-sort" id="pm-button-sort" onclick="toggleDropdownSort()">Default</button>
+            <button class="pm-button-sort" id="pm-button-sort" onclick="toggleDropdownSort()"><?= $sortby ?></button>
             <div class="pm-dropdown-sort" id="pm-dropdown-sort">
                 <div class="pm-dropdown-sort-item">Default</div>
-                <div class="pm-dropdown-sort-item">Nama</div>
-                <div class="pm-dropdown-sort-item">Harga</div>
-                <div class="pm-dropdown-sort-item">Stok</div>
+                <div class="pm-dropdown-sort-item">Nama A-Z</div>
+                <div class="pm-dropdown-sort-item">Nama Z-A</div>
+                <div class="pm-dropdown-sort-item">Harga Termurah</div>
+                <div class="pm-dropdown-sort-item">Harga Termahal</div>
+                <div class="pm-dropdown-sort-item">Stok Terendah</div>
+                <div class="pm-dropdown-sort-item">Stok Tertinggi</div>
+            </div>
+            <span class="pm-label-filter"> Filter By </span>
+            <button class="pm-button-filter" id="pm-button-filter" onclick="toggleDropdownFilter()"><?= $filterby ?></button>
+            <div class="pm-dropdown-filter" id="pm-dropdown-filter">
+                <div class="pm-dropdown-filter-item">Default</div>
+                <div class="pm-dropdown-filter-item">Electronics</div>
+                <div class="pm-dropdown-filter-item">Fashion</div>
+                <div class="pm-dropdown-filter-item">Home & Garden</div>
+                <div class="pm-dropdown-filter-item">Sports & Outdoors</div>
+                <div class="pm-dropdown-filter-item">Books</div>
+                <div class="pm-dropdown-filter-item">Toys & Games</div>
+                <div class="pm-dropdown-filter-item">Health & Beauty</div>
+                <div class="pm-dropdown-filter-item">Food & Beverages</div>
+                <div class="pm-dropdown-filter-item">Automotive</div>
+                <div class="pm-dropdown-filter-item">Art & Crafts</div>
             </div>
             <a href="/seller/products/create" class="pm-button-add-product">Add Product</a>
         </div>
@@ -35,18 +53,30 @@
                     <th>Aksi</th>
                 </tr>
             </thead>
-            <tbody>
+            <tbody id="pm-table-body">
                 <?php
                 // Loop data ke tabel
                 foreach ($products as $item) {
+                    $priceFormatted = "Rp" . number_format($item['price'], 0, ',', '.');
+                    switch ($item['stock']) {
+                        case ($item['stock'] > 10):
+                            $status = "<span class='pm-status-in-stock'>Tersedia</span>";
+                            break;
+                        case ($item['stock'] > 0):
+                            $status = "<span class='pm-status-low-stock'>Stok Menipis</span>";
+                            break;
+                        default:
+                            $status = "<span class='pm-status-out-of-stock'>Stok Habis</span>";
+                            break;
+                    }
                     echo "<tr>";
                     // echo "<td><img src='{$item[0]}' alt='thumb' width='60' height='60'></td>";
                     echo "<td><img src={$item['main_image_path']} alt='thumb' width='60' height='60'></td>";
                     echo "<td>{$item['product_name']}</td>";
                     echo "<td>{$item['category_name']}</td>";
-                    echo "<td>{$item['price']}</td>";
+                    echo "<td>{$priceFormatted}</td>";
                     echo "<td>{$item['stock']}</td>";
-                    echo "<td>Tersedia</td>";
+                    echo "<td>{$status}</td>";
                     echo "<td>
                         <form action='/seller/products/{$item['product_id']}/edit' method='GET' class='pm-button-edit'>
                             <input type='image' src='/public/assets/edit-icon.png' alt='Edit' width='20' height='20'/>
@@ -68,12 +98,10 @@
 
 <script>
 
-    const dropdown = document.getElementById('pm-dropdown-sort'); 
-    const buttonSort = document.getElementById('pm-button-sort');
     const productCount = <?php echo ($productCount); ?>;
     const currentPage = <?php echo ($page); ?>;
-    const sortBy = "Default";
-    const filterBy = "Default";
+    let sortBy = "<?php echo ($sortby); ?>";
+    let filterBy = "<?php echo ($filterby); ?>";
     const limit = 5;
     const totalPages = Math.ceil(productCount / limit);
 
@@ -84,13 +112,13 @@
     const prevPrevPage = currentPage - 2;
     const nextNextPage = currentPage + 2;
 
-    // console.log("Total Pages:", totalPages);
+    console.log("Total Pages:", totalPages);
 
     // to the prev
     const previousButton = document.createElement('a');
     previousButton.classList.add('pm-pagination-button-nav');
     previousButton.textContent = '<<<';
-    previousButton.href = `?page=${prevPage}&sortby=${sortBy}&filterby=${filterBy}`;
+    previousButton.href = `?page=${Math.max(prevPage, 1)}&sortby=${encodeURIComponent(sortBy)}&filterby=${encodeURIComponent(filterBy)}`;
     paginationContainer.appendChild(previousButton);
 
     // first
@@ -98,7 +126,7 @@
         const firstPageButton = document.createElement('a');
         firstPageButton.classList.add('pm-pagination-button');
         firstPageButton.textContent = '1';
-        firstPageButton.href = `?page=1&sortby=${sortBy}&filterby=${filterBy}`;
+        firstPageButton.href = `?page=1&sortby=${encodeURIComponent(sortBy)}&filterby=${encodeURIComponent(filterBy)}`;
         paginationContainer.appendChild(firstPageButton);
     }    
 
@@ -107,7 +135,7 @@
         const prevPrevPageButton = document.createElement('a');
         prevPrevPageButton.classList.add('pm-pagination-button');
         prevPrevPageButton.textContent = prevPrevPage;
-        prevPrevPageButton.href = `?page=${prevPrevPage}&sortby=${sortBy}&filterby=${filterBy}`;
+        prevPrevPageButton.href = `?page=${prevPrevPage}&sortby=${encodeURIComponent(sortBy)}&filterby=${encodeURIComponent(filterBy)}`;
         paginationContainer.appendChild(prevPrevPageButton);
     } else if (prevPrevPage > 2) {
         const dotsBefore = document.createElement('span');
@@ -121,7 +149,7 @@
         const prevPageButton = document.createElement('a');
         prevPageButton.classList.add('pm-pagination-button');
         prevPageButton.textContent = prevPage;
-        prevPageButton.href = `?page=${prevPage }&sortby=${sortBy}&filterby=${filterBy}`;
+        prevPageButton.href = `?page=${prevPage}&sortby=${encodeURIComponent(sortBy)}&filterby=${encodeURIComponent(filterBy)}`;
         paginationContainer.appendChild(prevPageButton);
     }
 
@@ -138,7 +166,7 @@
         const nextPageButton = document.createElement('a');
         nextPageButton.classList.add('pm-pagination-button');
         nextPageButton.textContent = nextPage;
-        nextPageButton.href = `?page=${nextPage}&sortby=${sortBy}&filterby=${filterBy}`;
+        nextPageButton.href = `?page=${nextPage}&sortby=${encodeURIComponent(sortBy)}&filterby=${encodeURIComponent(filterBy)}`;
         paginationContainer.appendChild(nextPageButton);
     }
 
@@ -148,7 +176,7 @@
         const nextNextPageButton = document.createElement('a');
         nextNextPageButton.classList.add('pm-pagination-button');
         nextNextPageButton.textContent = nextNextPage;
-        nextNextPageButton.href = `?page=${nextNextPage}&sortby=${sortBy}&filterby=${filterBy}`;
+        nextNextPageButton.href = `?page=${nextNextPage}&sortby=${encodeURIComponent(sortBy)}&filterby=${encodeURIComponent(filterBy)}`;
         paginationContainer.appendChild(nextNextPageButton);
     } else if (nextNextPage < totalPages - 1) {
         const dotsAfter = document.createElement('span');
@@ -157,36 +185,55 @@
         paginationContainer.appendChild(dotsAfter);
     }
     
-    // to the next
+    // last 
     if (currentPage !== totalPages) {
         const lastPageButton = document.createElement('a');
         lastPageButton.classList.add('pm-pagination-button');
         lastPageButton.textContent = totalPages;
-        lastPageButton.href = `?page=${totalPages}&sortby=${sortBy}&filterby=${filterBy}`;
+        lastPageButton.href = `?page=${totalPages}&sortby=${encodeURIComponent(sortBy)}&filterby=${encodeURIComponent(filterBy)}`;
         paginationContainer.appendChild(lastPageButton);
     }    
 
-    // last
+    // to the next 
     const nextButton = document.createElement('a');
     nextButton.classList.add('pm-pagination-button-nav');
     nextButton.textContent = '>>>';
-    nextButton.href = `?page=${nextPage}&sortby=${sortBy}&filterby=${filterBy}`;
+    nextButton.href = `?page=${Math.min(nextPage, totalPages)}&sortby=${encodeURIComponent(sortBy)}&filterby=${encodeURIComponent(filterBy)}`;
     paginationContainer.appendChild(nextButton);
 
-    
+    // dropdown sort dan filter
+    const dropdownSort = document.getElementById('pm-dropdown-sort'); 
+    const buttonSort = document.getElementById('pm-button-sort');
+    const dropdownFilter = document.getElementById('pm-dropdown-filter'); 
+    const buttonFilter = document.getElementById('pm-button-filter');
+
     function toggleDropdownSort() {
-        dropdown.classList.toggle('active');
+        dropdownSort.classList.toggle('active');
         // console.log("Toggled");
     }
 
     function closeDropdownSort() {
-        dropdown.classList.remove('active');
+        dropdownSort.classList.remove('active');
+    }
+    
+    function toggleDropdownFilter() {
+        dropdownFilter.classList.toggle('active');
+        // console.log("Toggled");
+    }
+
+    function closeDropdownFilter() {
+        dropdownFilter.classList.remove('active');
     }
 
     document.addEventListener('click', function(event) {
 
+        
         if (event.target !== buttonSort) {
             closeDropdownSort();
+        }
+
+        if (event.target !== buttonFilter) {
+            closeDropdownFilter();
         }
 
         if (event.target.classList.contains('pm-dropdown-sort-item')) {
@@ -194,7 +241,47 @@
             sortBy = event.target.textContent;
             // console.log("Sort By:", sortBy);
             closeDropdownSort();
+
+            window.location.href = `?page=1&sortby=${encodeURIComponent(sortBy)}&filterby=${encodeURIComponent(filterBy)}`;
         }
+
+        if (event.target.classList.contains('pm-dropdown-filter-item')) {
+            buttonFilter.textContent = event.target.textContent;
+            filterBy = event.target.textContent;
+            console.log("Filter By:", filterBy);
+            closeDropdownFilter();
+
+            window.location.href = `?page=1&sortby=${encodeURIComponent(sortBy)}&filterby=${encodeURIComponent(filterBy)}`;
+        }
+
+        console.log("Sort By:", sortBy);
+        console.log("Filter By:", filterBy);
+    })
+
+    // live search ajax 
+    const searchInput = document.querySelector('.pm-search-input');
+    const tableBody = document.getElementById('pm-table-body');
+
+    searchInput.addEventListener('keyup', function() {
+
+        var xhr = new XMLHttpRequest();
+        
+        // cek kesiapan ajax
+        xhr.onreadystatechange = function() {
+            if (xhr.readyState == 4 && xhr.status == 200) {
+                // ubah table 
+                tableBody.innerHTML = xhr.responseText;
+            }
+        }
+
+        // eksekusi ajax
+        xhr.open('GET', '/productmanagement/search?keyword=' +
+        encodeURIComponent(searchInput.value) +
+        '&sortby=' + encodeURIComponent(sortBy) +
+        '&filterby=' + encodeURIComponent(filterBy),
+        true);
+        xhr.send();
+
     })
 
 
