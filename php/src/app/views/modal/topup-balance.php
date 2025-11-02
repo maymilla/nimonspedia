@@ -73,7 +73,35 @@
   const amountInput = document.getElementById('topup-amount');
   const quickAmountBtns = document.querySelectorAll('.quick-amount-btn');
   const preview = document.getElementById('topup-preview');
-  const currentBalance = <?php echo $currentBalance ?? 0; ?>;
+  let currentBalance = <?php echo $currentBalance ?? 0; ?>;
+
+  // Fetch current balance from API
+  function fetchCurrentBalance(callback) {
+    const xhr = new XMLHttpRequest();
+    xhr.open('GET', '/api/balance', true);
+    
+    xhr.onload = function() {
+      if (xhr.status === 200) {
+        const response = JSON.parse(xhr.responseText);
+        currentBalance = response.balance;
+        
+        // Update display in modal
+        const balanceValueElement = document.querySelector('.topup-current-balance .balance-value');
+        if (balanceValueElement) {
+          balanceValueElement.textContent = formatCurrency(currentBalance);
+        }
+        
+        if (callback) callback();
+      }
+    };
+    
+    xhr.onerror = function() {
+      console.error('Failed to fetch balance');
+      if (callback) callback();
+    };
+    
+    xhr.send();
+  }
 
   // Open modal
   window.openTopupModal = function() {
@@ -81,7 +109,15 @@
     amountInput.value = '';
     preview.style.display = 'none';
     confirmBtn.disabled = true;
+    
+    // Fetch fresh balance when modal opens
+    fetchCurrentBalance();
   };
+
+  // Format currency
+  function formatCurrency(amount) {
+    return 'Rp' + amount.toLocaleString('id-ID');
+  }
 
   // Close modal
   function closeModal() {
@@ -100,11 +136,6 @@
       closeModal();
     }
   });
-
-  // Format currency
-  function formatCurrency(amount) {
-    return 'Rp' + amount.toLocaleString('id-ID');
-  }
 
   // Update preview
   function updatePreview(amount) {
@@ -166,8 +197,12 @@
           alert('Top-up berhasil! Balance Anda sekarang: ' + formatCurrency(response.newBalance));
           closeModal();
           
-          // Reload page to update balance
-          window.location.reload();
+          // Update balance without page reload
+          if (window.NimonspediaApp && NimonspediaApp.updateBalance) {
+            NimonspediaApp.updateBalance();
+          } else {
+            window.location.reload();
+          }
         } else {
           alert('Error: ' + response.message);
           confirmBtn.disabled = false;

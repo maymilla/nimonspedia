@@ -21,7 +21,7 @@
         <span class="cart-badge" id="cart-badge" style="display: none;">0</span>
     </a>      
     <div class="balance-display" onclick="openTopupModal()">
-        <span>Balance: Rp 1.250.000</span>
+        <span id="balance-display">Balance: Rp 0</span>
     </div>
     <div class="user-menu">
         <div class="user-avatar" onclick="toggleDropdown()">
@@ -64,36 +64,6 @@ document.addEventListener('click', function(event) {
         closeDropdown();
     }
 });
-
-// Update cart badge on page load
-function updateCartBadge() {
-    const cartBadge = document.getElementById('cart-badge');
-    if (cartBadge) {
-        const xhr = new XMLHttpRequest();
-        xhr.open('GET', '/api/shoppingcart/count', true);
-        
-        xhr.onload = function() {
-            if (xhr.status === 200) {
-                const count = xhr.responseText;
-                cartBadge.textContent = count;
-                if (parseInt(count) > 0) {
-                    cartBadge.style.display = 'flex';
-                } else {
-                    cartBadge.style.display = 'none';
-                }
-            }
-        };
-        
-        xhr.onerror = function() {
-            console.error('Failed to update cart badge');
-        };
-        
-        xhr.send();
-    }
-}
-
-// Update cart badge when page loads
-document.addEventListener('DOMContentLoaded', updateCartBadge);
 
 </script>
 

@@ -222,6 +222,15 @@ class UserModel {
         return $stmt->fetch();
     }
 
+    public function getBalanceByUserId($userId) {
+        $stmt = $this->db->query(
+            'SELECT balance FROM "User" WHERE user_id = ?',
+            [$userId]
+        );
+        $result = $stmt->fetch();
+        return $result ? $result['balance'] : 0;
+    }
+
     public function updateBalance($userId, $newBalance) {
         $stmt = $this->db->query(
             'UPDATE "User" SET balance = ? WHERE user_id = ?',
