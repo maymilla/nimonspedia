@@ -42,6 +42,11 @@ class OrderHistoryController extends BaseController {
                     : '/public/assets/images/tes.jpg';
             }
             
+            // Add store logo URL
+            $orders[$key]['store_logo_url'] = !empty($order['store_logo_path'])
+                ? '/public/assets/images/stores/' . $order['store_logo_path']
+                : '/public/assets/images/tes.jpg';
+            
             // Check if needs delivery confirmation
             if ($order['status'] === 'on_delivery') {
                 $orders[$key]['needs_confirmation'] = $this->orderModel->needsDeliveryConfirmation($order['order_id']);
@@ -98,6 +103,19 @@ class OrderHistoryController extends BaseController {
             }
 
             $order['items'] = $this->orderModel->getOrderItems($orderId);
+            
+            // Add image URLs for each item
+            foreach ($order['items'] as $key => $item) {
+                $order['items'][$key]['image_url'] = !empty($item['main_image_path'])
+                    ? '/public/assets/images/products/' . $item['main_image_path']
+                    : '/public/assets/images/tes.jpg';
+            }
+            
+            // Add store logo URL
+            $order['store_logo_url'] = !empty($order['store_logo_path'])
+                ? '/public/assets/images/stores/' . $order['store_logo_path']
+                : '/public/assets/images/tes.jpg';
+            
             $order['needs_confirmation'] = false;
             
             if ($order['status'] === 'on_delivery') {
