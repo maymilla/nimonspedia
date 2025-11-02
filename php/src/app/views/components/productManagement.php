@@ -9,7 +9,7 @@
         <div class="pm-content-header">
             <form action="" method="GET" class="pm-search-bar">
                 <button type="submit" class="pm-button-search-product">
-                    <img class="pm-img-search-product" src="/public/assets/search-icon.png" alt="Search"/>
+                    <img class="pm-img-search-product" src="/public/assets/images/icons/search-icon.png" alt="Search"/>
                 </button>
                 <input type="text" class="pm-search-input" placeholder="Search products..."/>
             </form>
@@ -58,6 +58,7 @@
                 // Loop data ke tabel
                 foreach ($products as $item) {
                     $priceFormatted = "Rp" . number_format($item['price'], 0, ',', '.');
+                    $productId = $item['product_id'];
                     switch ($item['stock']) {
                         case ($item['stock'] > 10):
                             $status = "<span class='pm-status-in-stock'>Tersedia</span>";
@@ -78,11 +79,12 @@
                     echo "<td>{$item['stock']}</td>";
                     echo "<td>{$status}</td>";
                     echo "<td>
-                        <form action='/seller/products/{$item['product_id']}/edit' method='GET' class='pm-button-edit'>
-                            <input type='image' src='/public/assets/edit-icon.png' alt='Edit' width='20' height='20'/>
+                        <form action='/seller/products/{$productId}/edit' method='GET' class='pm-button-edit'>
+                            <input type='image' src='/public/assets/images/icons/edit-icon.png' alt='Edit' width='20' height='20'/>
                         </form>
-                        <form action='/seller/products/delete/{$item['product_id']}' method='POST' class='pm-button-delete' style=''>
-                            <input type='image' src='/public/assets/delete-icon.png' alt='Delete' width='20' height='20'/>
+                        <form action='/productmanagement/delete' method='POST' class='pm-button-delete' style=''>
+                            <input type='hidden' name='product_id' value='{$productId}'/>
+                            <input type='image' src='/public/assets/images/icons/delete-icon.png' alt='Delete' width='20' height='20'/>
                         </form>
                         </td>";
                     echo "</tr>";
@@ -280,7 +282,7 @@
         '&sortby=' + encodeURIComponent(sortBy) +
         '&filterby=' + encodeURIComponent(filterBy),
         true);
-        xhr.send();
+        xhr.send()
 
     })
 

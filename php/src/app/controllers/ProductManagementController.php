@@ -124,4 +124,21 @@ class ProductManagementController extends BaseController {
             'filterby' => $filterby
         ]);
     }
+
+    public function delete() {
+        $productid = $_POST['product_id'] ?? null;
+
+        // echo "<pre>";
+        // echo "Deleting product with ID: " . $productid . "\n";
+        // echo "</pre>";
+
+        if ($productid !== null && is_numeric($productid)) {
+
+            $this->productModel->softDeleteProductById($productid);
+        }
+
+        // redirect kembali ke halaman product management
+        $this->redirect('/productmanagement');
+        exit();
+    }
 }

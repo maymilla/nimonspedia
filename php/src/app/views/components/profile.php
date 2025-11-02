@@ -20,9 +20,6 @@
         ?>
         <div class="avatar-container">
             <div class="avatar-container-2">
-                <!-- <script>
-                    console.log("Avatar Path: <?php echo isset($avatarpath) ? $avatarpath : 'not set'; ?>");
-                </script> -->
                  <?php if (isset($avatarpath)): ?>
                     <img src="<?php echo $avatarpath; ?>"/>
                 <?php endif; ?>

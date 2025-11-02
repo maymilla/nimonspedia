@@ -20,11 +20,12 @@ include __DIR__ . '/../modal/topup-balance.php';
     </div>
     <div class="user-menu">
         <div class="user-avatar" onclick="toggleDropdown()">
-            <!-- <?php if (isset($_SESSION['avatar_path'])): ?>
-                <img src="<?php echo $_SESSION['avatar_path']; ?>"/>
-            <?php else: ?> -->
-                <span><?php echo strtoupper(substr($_SESSION['username'], 0, 2)); ?></span>
-            <!-- <?php endif; ?> -->
+            <?php if (isset($_SESSION['avatar_path'])): ?>
+                <img src="/public/assets/images/profiles/default-avatar.png"/>
+                <!-- <img src="<?php echo $_SESSION['avatar_path']; ?>"/> -->
+            <?php else: ?>
+                <img src="/public/assets/profiles/images/default-avatar.png"/>
+            <?php endif; ?>
 
         </div>
         <div class="dropdown-menu" id="Dropdown">

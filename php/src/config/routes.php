@@ -64,6 +64,7 @@ class Router {
         $this->post('/dashboard/edit', 'DashboardController@edit');
         $this->get('/productmanagement', 'ProductManagementController@index');
         $this->get('/productmanagement/search', 'ProductManagementController@search'); 
+        $this->post('/productmanagement/delete', 'ProductManagementController@delete');
         // $this->get('/productmanagement/create', 'ProductManagementController@create');
         // $this->post('/productmanagement', 'ProductManagementController@store');
         // $this->get('/productmanagement/{id}/edit', 'ProductManagementController@edit');
