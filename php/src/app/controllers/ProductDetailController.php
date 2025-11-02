@@ -12,12 +12,20 @@ class ProductDetailController extends BaseController {
         $product = $this->productModel->getProductDetailById($id);
         
         if (!$product) {
-            http_response_code(404);
-            $this->render('errors/404', [
-                'title' => '404 - Product Not Found'
-            ]);
-            return;
+            $_SESSION['notification'] = 'Produk tidak ditemukan';
+            $_SESSION['notification_type'] = 'error';
+            header('Location: /products');
+            exit;
         }
+        
+        // Construct full image paths
+        $product['main_image_url'] = !empty($product['main_image_path']) 
+            ? '/public/assets/images/products/' . $product['main_image_path']
+            : '/public/assets/images/tes.jpg';
+        
+        $product['store_logo_url'] = !empty($product['store_logo_path'])
+            ? '/public/assets/images/stores/' . $product['store_logo_path']
+            : '/public/assets/images/owlcat.webp';
         
         $this->render('product/product-detail', [
             'title' => escape($product['product_name']) . ' - Nimonspedia',
