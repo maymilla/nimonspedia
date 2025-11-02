@@ -44,7 +44,7 @@ class UserModel {
         $result = $stmt->fetch();
         return $result ? $result['user_logo_path'] : null;
     }
-    
+
     // public function getAvatarPathByUserId($userId) {
     //     $stmt = $this->db->query(
     //         'SELECT store_logo_path FROM Store WHERE user_id = ?',
@@ -128,6 +128,13 @@ class UserModel {
         $stmt = $this->db->query(
             'UPDATE "User" SET user_logo_path = ? WHERE user_id = ?',
             [$newAvatarPath, $userId]
+        );
+    }
+
+    public function updateLogo($storeId, $newLogoPath) {
+        $stmt = $this->db->query(
+            'UPDATE store SET store_logo_path = ? WHERE store_id = ?',
+            [$newLogoPath, $storeId]
         );
     }
 

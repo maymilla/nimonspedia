@@ -819,7 +819,7 @@ ul {
   width: 400px;
   display: flex;
   justify-content: left;
-  align-items: left;
+  align-items: center;
   border-radius: 9px;
   flex-direction: column;
   gap: 10px;
@@ -829,7 +829,7 @@ ul {
   margin-bottom: 30px;
   margin-left: 30px;
 }
-.avatar {
+.dashboard-avatar {
   /* border: 2px solid black; */
   width: 300px;
   height: 300px;
@@ -839,6 +839,7 @@ ul {
   border-radius: 100%;
   margin: 10px;
   overflow: hidden;
+  margin-top: 40px;
 }
 
 .avatar img {

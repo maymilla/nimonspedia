@@ -51,5 +51,14 @@ class StoreModel {
         $stmt = $this->db->query("DELETE FROM store WHERE id=?");
         return $stmt->execute([$id]);
     }
+
+    public function isStoreNameTaken($storeName) {
+        $stmt = $this->db->query(
+            'SELECT COUNT(*) as count FROM store WHERE store_name = ?',
+            [$storeName]
+        );
+        $result = $stmt->fetch();
+        return $result['count'] > 0;
+    }
 }
 

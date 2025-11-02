@@ -25,6 +25,7 @@
                 </script> -->
                  <?php if (isset($avatarpath)): ?>
                     <img src="<?php echo $avatarpath; ?>"/>
+                <?php endif; ?>
             </div>
             <a href="#edit-avatar-form" class="profile-change-container">change avatar</a>
         </div>
