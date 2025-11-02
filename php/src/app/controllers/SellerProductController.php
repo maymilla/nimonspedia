@@ -51,30 +51,6 @@ class SellerProductController extends BaseController {
         ]);
     }
 
-    public function index() {
-
-        $user_id = $_SESSION['user_id'];
-        $store_id = $this->userModel->getStoreIdByUserId($user_id);
-
-        if (!$store_id) {
-            $_SESSION['error'] = 'Toko tidak ditemukan';
-            $this->redirect('/'); // atau /seller/products/create
-            return;
-        }
-
-        $products = $this->productModel->getByStoreId($store_id);
-
-
-        // ssementara aj
-        $this->render('discover/index', [
-            'title' => 'Daftar Produk Saya',
-            'products' => $products,
-            'store_id' => $store_id
-        ]);
-        exit();
-
-    }
-
 
     // POST
     public function add() {
@@ -178,18 +154,7 @@ class SellerProductController extends BaseController {
             if ($product_id) {
                 $_SESSION['success'] = 'Produk berhasil ditambahkan!';
                 $ok = $this->categoryModel->addProductCategory((int)($_POST['category_id'] ?? 0), $product_id);
-                error_log("DEBUG: addProductCategory returned = " . var_export($ok, true));
-                $this->render('product/add', [
-                    'title' => 'Tambah Produk',
-                    'errors' => $errors,
-                    'notification' => 'Produk berhasil ditambahkan!',
-                    'notification_type' => 'success'
-                ]);
-                // echo "<script>
-                //     setTimeout(() => { window.location.href = '/productmanagement'; }, 1500);
-                // </script>";
-                error_log("DEBUG: SEBELUM EXIT");
-                exit();
+                $this->redirect('/productmanagement');
             } else {
                 $errors[] = "Gagal menyimpan produk ke database";
                 $this->render('product/add', [
@@ -326,16 +291,7 @@ class SellerProductController extends BaseController {
                 $_SESSION['success'] = 'Produk berhasil diperbarui!';
                 error_log("".(int)($_POST['category_id'] ?? 0) . $id );
                 $ok = $this->categoryModel->updateCategoryByProductId((int)($_POST['category_id'] ?? 0), $id);
-                $this->render('product/edit', [
-                    'title' => 'Edit Produk',
-                    'errors' => $errors,
-                    'notification' => 'Produk berhasil diperbarui!',
-                    'notification_type' => 'success',
-                    'product' => array_merge($product, $_POST),
-                    'product_id' => $id
-                ]);
-                error_log("DEBUG: SEBELUM EXIT");
-                exit();
+                $this->redirect('/productmanagement');
             } else {
                 $errors[] = "Gagal memperbarui produk";
                 $this->render('product/edit', [
