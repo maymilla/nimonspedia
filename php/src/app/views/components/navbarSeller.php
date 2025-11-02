@@ -1,5 +1,6 @@
 <?php
 // components/seller-navbar.php
+include __DIR__ . '/../modal/topup-balance.php';
 ?>
 <nav class="navbar">
     <a href="/dashboard" class="logo">
@@ -66,7 +67,6 @@ document.addEventListener('click', function(event) {
         closeDropdown();
     }
 });
-
 
 </script>
 

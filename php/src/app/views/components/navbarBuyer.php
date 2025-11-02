@@ -1,3 +1,4 @@
+<?php include __DIR__ . '/../modal/topup-balance.php'; ?>
 <nav class="navbar">
     <a href="products" class="logo">
         <span>Nimonspedia</span>
