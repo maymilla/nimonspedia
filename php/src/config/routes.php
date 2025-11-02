@@ -66,7 +66,7 @@ class Router {
         $this->put('/ordermanagement/{id}/approve', 'OrderManagementController@approve');
         $this->put('/ordermanagement/{id}/reject', 'OrderManagementController@reject');
         $this->put('/ordermanagement/{id}/ship', 'OrderManagementController@ship');
-        // $this->get('/seller/products', 'SellerProductController@index');
+        $this->get('/seller/products', 'SellerProductController@index');
         $this->get('/seller/products/create', 'SellerProductController@create');
         $this->post('/seller/products/add', 'SellerProductController@add');
         // $this->post('/seller/products', 'SellerProductController@store');
@@ -93,10 +93,6 @@ class Router {
     
     public function delete($path, $handler) {
         $this->addRoute('DELETE', $path, $handler);
-    }
-
-    public function patch($path, $handler) {
-        $this->addRoute('PATCH', $path, $handler);
     }
     
     private function addRoute($method, $path, $handler) {
