@@ -22,7 +22,7 @@ class StoreController extends BaseController {
         }
 
         $filters = [
-            'q' => isset($_GET['q']) ? trim($_GET['q']) : '', // TAMBAHKAN INI!
+            'q' => isset($_GET['q']) ? trim($_GET['q']) : '', 
             'category' => isset($_GET['category']) ? trim($_GET['category']) : '',
             'min_price' => isset($_GET['min_price']) && $_GET['min_price'] !== '' ? $_GET['min_price'] : null,
             'max_price' => isset($_GET['max_price']) && $_GET['max_price'] !== '' ? $_GET['max_price'] : null,
