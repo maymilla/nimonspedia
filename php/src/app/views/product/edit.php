@@ -138,7 +138,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     <div class="actions">
       <button type="submit" class="save" id="saveBtn">Simpan Perubahan</button>
-      <button type="button" class="cancel" onclick="window.location.href='/seller/products'">Batal</button>
+      <button type="button" class="cancel" onclick="window.location.href='/productmanagement'">Batal</button>
     </div>
   </form>
 </div>
@@ -159,7 +159,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <p>Menyimpan perubahan...</p>
 </div>
 
-<div id="toast" class="toast">Produk berhasil diperbarui</div>
+<?php if(!empty($redirect_after)): ?>
+<script>
+  setTimeout(() => {
+    window.location.href = '<?= $redirect_after ?>';
+  }, <?= $redirect_delay ?? 1500 ?>);
+</script>
+<?php endif; ?>
 
 <script src="https://cdn.quilljs.com/1.3.6/quill.js"></script>
 <script>
