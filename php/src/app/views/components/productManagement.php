@@ -277,7 +277,8 @@
 
     // live search ajax 
     const searchInput = document.querySelector('.pm-search-input');
-    const tableBody = document.getElementById('pm-table');
+    // const title = document.querySelector('.pm-container-title');
+    const tableBody = document.getElementById('pm-table-body');
 
     searchInput.addEventListener('keyup', function() {
 

@@ -15,7 +15,7 @@ foreach ($products as $item) {
             $status = "<span class='pm-status-out-of-stock'>Stok Habis</span>";
             break;
     }
-    echo "<tr>";
+    echo "<tr style='top: 0;'>";
     // echo "<td><img src='{$item[0]}' alt='thumb' width='60' height='60'></td>";
     echo "<td><img src={$item['main_image_path']} alt='thumb' width='60' height='60'></td>";
     echo "<td>{$item['product_name']}</td>";
