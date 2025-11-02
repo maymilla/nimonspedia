@@ -119,7 +119,9 @@ class AuthController extends BaseController {
         // ambil data dari form POST
         $username = $_POST['username'];
         $email = $_POST['email'];
-        $password = password_hash($_POST['password'], PASSWORD_DEFAULT);
+        $password = $_POST['password'];
+        $passwordHashed = password_hash($password, PASSWORD_DEFAULT);
+        $confirmPassword = $_POST['confirm_password'];
         $role = $_POST['role'];
         $address = $_POST['address'];
         $avatar = $_FILES['avatar'] ?? null;
@@ -137,40 +139,44 @@ class AuthController extends BaseController {
             exit();
         }
 
+        // cek apakah password dan confirm password sama
+        if ($password !== $confirmPassword) {
+            $this->render('auth/register', [
+                'notification' => 'Password and confirm password do not match',
+                'notification_type' => 'error',
+                'title' => 'Register - Nimonspedia',
+                'hideNavbar' => true
+            ]);
+            exit();
+        }
+
+
         // simpan ke database dan ambil user id nya
-        $user_id = $this->userModel->addUser($email, $password, $role, $username, $address);
+        $user_id = $this->userModel->addUser($email, $passwordHashed, $role, $username, $address);
 
         // handle data khusus seller 
         if ($role === 'SELLER') {
 
-            $targetDir = "/public/upload/";
+            $targetDir = __DIR__ . '/../../public/assets/images/profiles/';
             if (isset($avatar) && $avatar['error'] === UPLOAD_ERR_OK) {
                 $fileTmpPath = $avatar['tmp_name'];
                 $fileName = $avatar['name'];
                 $fileExtension = pathinfo($fileName, PATHINFO_EXTENSION);
-                $newFileName = $username . '_avatar_' . uniqid() . '.' . $fileExtension;
+                $newFileName = $username . '_logo_' . uniqid() . '.' . $fileExtension;
     
                 $destPath = $targetDir . $newFileName;
-    
-                if (!move_uploaded_file($fileTmpPath, $destPath)) {
-                    // echo "Error moving the uploaded file.";
-                    $this->render('auth/register', [
-                        'notification' => 'Error uploading avatar file',
-                        'notification_type' => 'error',
-                        'title' => 'Register - Nimonspedia',
-                        'hideNavbar' => true
-                    ]);
-                }
+                move_uploaded_file($fileTmpPath, $destPath);
+
+                $avatarPath = '/public/assets/images/profiles/' . $newFileName;
+                $this->userModel->updateAvatar($user_id, $avatarPath);
             }
             
             // simpan data toko ke database
-            $this->userModel->addStore($user_id, $store_name, $store_description, $destPath);
+            $this->userModel->addStore($user_id, $store_name, $store_description, $avatarPath);
 
         }
             
         $defaultAvatarPath = "/public/assets/default-avatar.webp";
-
-        // ambil store id jika seller
         $store_id = $this->userModel->getStoreIdByUserId($user_id);
 
         // untuk seller, ambil semua data store yang diperlukan

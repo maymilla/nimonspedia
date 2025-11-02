@@ -54,7 +54,7 @@
                 <input type="text" id="new_username" name="new_username" class="profile-edit-input" placeholder="max 100 characters"/>
                 <input type="file" id="new_avatar" name="new_avatar" class="profile-edit-input" placeholder="New Avatar"/>
                 <div class="edit-store-description">
-                    <div id="quillEditor"></div>
+                    <div id="dashboardQuillEditor"></div>
                     <textarea name="new_description" style="display:none" id="dashboardHiddenArea"></textarea>
                 </div> 
             </div>
@@ -64,18 +64,18 @@
 
 <script>
 const options = {
-  placeholder: 'Describe your store...',
+  placeholder: 'Deskripsikan Tokomu...',
   theme: 'snow'
 };
 
-const quill = new Quill('#quillEditor', options);
-const form = document.getElementById("dashboard-edit-form");
-const textarea = document.getElementById('dashboardHiddenArea');
+const dashboardQuill = new Quill('#dashboardQuillEditor', options);
+const dashboardForm = document.getElementById("dashboard-edit-form");
+const dashboardTextarea = document.getElementById('dashboardHiddenArea');
 
-form.addEventListener("submit", function(e) {
-  textarea.value = quill.root.innerHTML;
+dashboardForm.addEventListener("submit", function(e) {
+  dashboardTextarea.value = dashboardQuill.root.innerHTML;
 
-  console.log(quill.root.innerHTML);
+  console.log(dashboardQuill.root.innerHTML);
 })
 
 </script>

@@ -468,6 +468,17 @@ ul {
   color: white;
 }
 
+#registerQuillEditor {
+  /* border : 2px solid black; */
+  /* border-radius: 6px; */
+  max-width: 500px;
+  height: 200px;
+ overflow-y: auto;     
+  overflow-x: hidden;   
+  white-space: normal;  
+  word-wrap: break-word; 
+}
+
 /* profile */
 
 .profile-container {
