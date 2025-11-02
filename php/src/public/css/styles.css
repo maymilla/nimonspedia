@@ -645,6 +645,7 @@ ul {
 }
 
 .avatar-container-2 img {
+  /* border: 2px solid black; */
   width: 100%;
   height: 100%;
   object-fit: cover;

@@ -20,6 +20,7 @@ CREATE TABLE "User" (
     role user_role NOT NULL,
     address TEXT NOT NULL,
     balance INTEGER DEFAULT 0,
+    user_logo_path VARCHAR(500),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
