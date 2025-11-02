@@ -3,8 +3,8 @@ $isLoggedIn = isset($_SESSION['user_id']);
 $isBuyer = $isLoggedIn && $_SESSION['role'] === 'BUYER';
 
 $cleanDescription = clean_richtext($product['description'] ?? '');
-$imagePath = !empty($product['main_image_path']) ? '/public/upload/' . $product['main_image_path'] : '/public/assets/no-image.png';
-$storeLogo = !empty($product['store_logo_path']) ? '/public/upload/' . $product['store_logo_path'] : '/public/assets/store-default.png';
+$imagePath = $product['main_image_url'] ?? '/public/assets/images/tes.jpg';
+$storeLogo = $product['store_logo_url'] ?? '/public/assets/images/owlcat.webp';
 ?>
 
 <div class="product-detail-page">

@@ -2855,6 +2855,7 @@ form textarea,
 }
 
 .checkout-item-image {
+  margin-left: 10px;
   width: 80px;
   height: 80px;
   overflow: hidden;
