@@ -4,7 +4,7 @@
 
         <?php if (isset($_GET['success'])): ?>
             <div class="order-history-notification">
-                ✅ <?= htmlspecialchars($_GET['success']) ?>
+                <?= htmlspecialchars($_GET['success']) ?>
             </div>
         <?php endif; ?>
 
@@ -148,7 +148,7 @@
                             <!-- Delivery Warning -->
                             <?php if ($order['needs_confirmation']): ?>
                                 <div class="order-history-warning">
-                                    ⚠️ Pesanan sudah melewati estimasi pengiriman. Mohon konfirmasi penerimaan.
+                                    <i class="icon-warning"></i> Pesanan sudah melewati estimasi pengiriman. Mohon konfirmasi penerimaan.
                                 </div>
                             <?php endif; ?>
 
@@ -158,7 +158,7 @@
                                     <strong>Alasan Penolakan:</strong>
                                     <p><?= htmlspecialchars($order['reject_reason']) ?></p>
                                     <p class="order-history-refund">
-                                        💰 Refund: Rp<?= number_format($order['total_price'], 0, ',', '.') ?>
+                                        <i class="icon-refund"></i> Refund: Rp<?= number_format($order['total_price'], 0, ',', '.') ?>
                                     </p>
                                 </div>
                             <?php endif; ?>
@@ -287,7 +287,7 @@ function renderOrderDetail(order) {
                 <p>${new Date(order.delivery_time).toLocaleString('id-ID')}</p>
                 ${order.needs_confirmation ? `
                     <div class="order-history-warning">
-                        ⚠️ Pesanan sudah melewati estimasi pengiriman
+                        <i class="icon-warning"></i> Pesanan sudah melewati estimasi pengiriman
                     </div>
                 ` : ''}
             </div>
@@ -299,7 +299,7 @@ function renderOrderDetail(order) {
                     <strong>Alasan Penolakan:</strong>
                     <p>${order.reject_reason}</p>
                     <p class="order-history-refund">
-                        💰 Refund: Rp${order.total_price.toLocaleString('id-ID')}
+                        <i class="icon-refund"></i> Refund: Rp${order.total_price.toLocaleString('id-ID')}
                     </p>
                 </div>
             </div>
