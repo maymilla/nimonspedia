@@ -1,3 +1,6 @@
+<?php
+    requireBuyer();
+?>
 <div class="order-history-page">
     <div class="order-history-container">
         <h1 class="order-history-title">Riwayat Pesanan</h1>
@@ -59,12 +62,14 @@
                             <!-- Order Header -->
                             <div class="order-history-header">
                                 <div class="order-history-store">
-                                    <?php if ($order['store_logo_path']): ?>
-                                        <img src="<?= htmlspecialchars($order['store_logo_path']) ?>" 
+                                    <?php if ($order['store_logo_url']): ?>
+                                        <img src="<?= htmlspecialchars($order['store_logo_url']) ?>" 
                                              alt="<?= htmlspecialchars($order['store_name']) ?>"
                                              class="order-history-store-logo">
                                     <?php endif; ?>
-                                    <span class="order-history-store-name"><?= htmlspecialchars($order['store_name']) ?></span>
+                                    <a href="/store/<?= htmlspecialchars($order['store_id']) ?>" class="order-history-store-name">
+                                        <?= htmlspecialchars($order['store_name']) ?>
+                                    </a>
                                 </div>
                                 <span class="order-history-status-badge order-history-status-<?= $order['status'] ?>">
                                     <?php
@@ -103,7 +108,7 @@
                                 foreach ($displayedItems as $item): 
                                 ?>
                                     <div class="order-history-item">
-                                        <img src="<?= htmlspecialchars($item['main_image_path']) ?>" 
+                                        <img src="<?= htmlspecialchars($item['image_url'] ?? '/public/assets/images/tes.jpg') ?>" 
                                              alt="<?= htmlspecialchars($item['product_name']) ?>"
                                              class="order-history-item-image">
                                         <div class="order-history-item-info">
@@ -311,9 +316,10 @@ function renderOrderDetail(order) {
     `;
 
     order.items.forEach(item => {
+        const imageUrl = item.image_url || '/public/assets/images/tes.jpg';
         html += `
             <div class="order-detail-item">
-                <img src="${item.main_image_path}" alt="${item.product_name}">
+                <img src="${imageUrl}" alt="${item.product_name}">
                 <div class="order-detail-item-info">
                     <span class="name">${item.product_name}</span>
                     <span class="qty">x${item.quantity}</span>

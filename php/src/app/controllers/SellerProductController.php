@@ -291,7 +291,19 @@ class SellerProductController extends BaseController {
                 $_SESSION['success'] = 'Produk berhasil diperbarui!';
                 error_log("".(int)($_POST['category_id'] ?? 0) . $id );
                 $ok = $this->categoryModel->updateCategoryByProductId((int)($_POST['category_id'] ?? 0), $id);
-                $this->redirect('/productmanagement');
+                $this->render('product/edit', [
+                    'title' => 'Edit Produk',
+                    'errors' => $errors,
+                    'notification' => 'Produk berhasil diperbarui!',
+                    'notification_type' => 'success',
+                    'product' => array_merge($product, $_POST),
+                    'product_id' => $id,
+                    'redirect_after' => '/productmanagement', 
+                    'redirect_delay' => 1500 
+                ]);
+                error_log("DEBUG: SEBELUM EXIT");
+                exit();
+                // $this->redirect('/productmanagement');
             } else {
                 $errors[] = "Gagal memperbarui produk";
                 $this->render('product/edit', [

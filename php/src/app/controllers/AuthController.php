@@ -94,22 +94,15 @@ class AuthController extends BaseController {
         }
 
         // set session dan redirect 
+        $_SESSION['notification'] = 'Login successful! Welcome to Nimonspedia';
+        $_SESSION['notification_type'] = 'success';
+
         if ($role === 'BUYER') {
             $this->setSession($userid, $username, $role, $email, null, null, null, $avatarPath, null, null, null, null);
-            $products = $this->productModel->getAllWithStoreAndCategory();
-            $this->render('discover/index', [
-                'hideNavbar' => false,
-                'notification' => 'Login successful! Welcome to Nimonspedia',
-                'notification_type' => 'success',
-                'products' => $products
-            ]);
+            header('Location: /discover');
         } else { // seller
             $this->setSession($userid, $username, $role, $email, $storeid, $store_name, $store_description, $avatarPath, $productCount, $pendingOrdersCount, $lowStockCount, $storeBalance);
-            $this->render('components/dashboard', [
-                'hideNavbar' => false,
-                'notification' => 'Login successful! Welcome to Nimonspedia',
-                'notification_type' => 'success',
-            ]);
+            header('Location: /dashboard');
         }
         exit();
     }
