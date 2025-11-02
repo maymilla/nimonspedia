@@ -1,3 +1,4 @@
+<?php include __DIR__ . '/../modal/topup-balance.php'; ?>
 <nav class="navbar">
     <a href="products" class="logo">
         <span>Nimonspedia</span>
@@ -12,11 +13,15 @@
     </form>
 
     <a href="/shoppingcart" class="cart-icon" title="Shopping Cart">
-        🛒
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="9" cy="21" r="1"></circle>
+            <circle cx="20" cy="21" r="1"></circle>
+            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+        </svg>
         <span class="cart-badge" id="cart-badge" style="display: none;">0</span>
     </a>      
     <div class="balance-display" onclick="openTopupModal()">
-        <span>Balance: Rp 1.250.000</span>
+        <span id="balance-display">Balance: Rp 0</span>
     </div>
     <div class="user-menu">
         <div class="user-avatar" onclick="toggleDropdown()">

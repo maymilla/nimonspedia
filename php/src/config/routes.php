@@ -32,6 +32,7 @@ class Router {
         $this->patch('/api/shoppingcart/{id}/selection', 'ShoppingCartController@updateSelection');
         $this->patch('/api/shoppingcart/selection/all', 'ShoppingCartController@updateAllSelection');
         $this->post('/api/topup', 'TopupController@topup');
+        $this->get('/api/balance', 'ProfileController@getBalance');
         $this->get('/api/orderhistory/detail', 'OrderHistoryController@detail');
         $this->post('/api/orderhistory/confirm', 'OrderHistoryController@confirmDelivery');
         $this->get('/api/ordermanagement/detail', 'OrderManagementController@detail');
