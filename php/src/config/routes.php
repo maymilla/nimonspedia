@@ -44,6 +44,7 @@ class Router {
         $this->post('/profile/edit-username', 'ProfileController@editUsername');
         $this->post('/profile/edit-password', 'ProfileController@editPassword');
         $this->post('/profile/edit-address', 'ProfileController@editAddress');
+        $this->post('/profile/edit-avatar', 'ProfileController@editAvatar');
         $this->post('/balance/topup', 'ProfileController@topup');
         $this->get('/discover', handler: 'ProductController@discover');
         $this->get('/store/{id}', handler: 'StoreController@show');
@@ -52,11 +53,12 @@ class Router {
         $this->get('/dashboard', 'DashboardController@index');
         $this->post('/dashboard/edit', 'DashboardController@edit');
         $this->get('/productmanagement', 'ProductManagementController@index');
-        $this->get('/productmanagement/create', 'ProductManagementController@create');
-        $this->post('/productmanagement', 'ProductManagementController@store');
-        $this->get('/productmanagement/{id}/edit', 'ProductManagementController@edit');
-        $this->put('/productmanagement/{id}', 'ProductManagementController@update');
-        $this->delete('/productmanagement/{id}', 'ProductManagementController@destroy');
+        $this->get('/productmanagement/search', 'ProductManagementController@search'); 
+        // $this->get('/productmanagement/create', 'ProductManagementController@create');
+        // $this->post('/productmanagement', 'ProductManagementController@store');
+        // $this->get('/productmanagement/{id}/edit', 'ProductManagementController@edit');
+        // $this->put('/productmanagement/{id}', 'ProductManagementController@update');
+        // $this->delete('/productmanagement/{id}', 'ProductManagementController@destroy');
         $this->get('/ordermanagement', 'OrderManagementController@index');
         $this->put('/ordermanagement/{id}/approve', 'OrderManagementController@approve');
         $this->put('/ordermanagement/{id}/reject', 'OrderManagementController@reject');
