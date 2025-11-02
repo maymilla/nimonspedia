@@ -131,4 +131,111 @@ class ProductModel {
         $stmt = $this->db->query("SELECT p.product_id, p.main_image_path, p.product_name, p.price, p.stock, c.name As category_name FROM product p JOIN category_item ci ON p.product_id = ci.product_id JOIN category c ON ci.category_id = c.category_id WHERE store_id = ? ORDER BY $sortby LIMIT 5 OFFSET ?", [$storeId, $offset]);
         return $stmt->fetchAll();
     }
+
+    public function getFilteredProductsWithPagination($filters, $page = 1, $perPage = 15) {
+        error_log("=== getFilteredProductsWithPagination CALLED ===");
+        error_log("FILTERS RECEIVED: " . print_r($filters, true));
+        error_log("Query search: " . ($filters['q'] ?? 'EMPTY'));
+        $offset = ($page - 1) * $perPage;
+        
+        $sql = "SELECT p.*, s.store_name, c.name AS category_name, c.category_id
+                FROM product p
+                JOIN store s ON p.store_id = s.store_id
+                JOIN category_item ci ON p.product_id = ci.product_id
+                JOIN category c ON ci.category_id = c.category_id
+                WHERE p.deleted_at IS NULL";
+        
+        $params = [];
+
+        if (!empty($filters['q'])) {
+            $sql .= " AND (LOWER(p.product_name) LIKE LOWER(?))";
+            $searchTerm = '%' . $filters['q'] . '%';
+            $params[] = $searchTerm;
+            error_log("SEARCH QUERY APPLIED: " . $searchTerm);
+        }
+
+        if (!empty($filters['category'])) {
+            $sql .= " AND c.category_id = ?";
+            $params[] = $filters['category'];
+        }
+        
+        if (isset($filters['min_price']) && $filters['min_price'] !== '') {
+            $sql .= " AND p.price >= ?";
+            $params[] = (float) $filters['min_price'];
+        }
+        
+        if (isset($filters['max_price']) && $filters['max_price'] !== '') {
+            $sql .= " AND p.price <= ?";
+            $params[] = (float) $filters['max_price'];
+        }
+        
+        $orderBy = " ORDER BY p.product_id DESC"; 
+        if (!empty($filters['sort'])) {
+            switch ($filters['sort']) {
+                case 'price_asc':
+                    $orderBy = " ORDER BY p.price ASC";
+                    break;
+                case 'price_desc':
+                    $orderBy = " ORDER BY p.price DESC";
+                    break;
+                case 'name_asc':
+                    $orderBy = " ORDER BY p.product_name ASC";
+                    break;
+                case 'name_desc':
+                    $orderBy = " ORDER BY p.product_name DESC";
+                    break;
+            }
+        }
+        
+        $sql .= $orderBy;
+        
+        // pagination
+        $sql .= " LIMIT ? OFFSET ?";
+        $params[] = (int) $perPage;
+        $params[] = (int) $offset;
+        
+
+        error_log("FINAL SQL: " . $sql);
+        error_log("PARAMS: " . print_r($params, true));
+        
+        $stmt = $this->db->query($sql, $params);
+        return $stmt->fetchAll();
+    }
+
+    public function getFilteredProductsCount($filters) {
+        $sql = "SELECT COUNT(DISTINCT p.product_id) as total
+                FROM product p
+                JOIN store s ON p.store_id = s.store_id
+                JOIN category_item ci ON p.product_id = ci.product_id
+                JOIN category c ON ci.category_id = c.category_id
+                WHERE p.deleted_at IS NULL";
+        
+        $params = [];
+        
+        if (!empty($filters['q'])) {
+            $sql .= " AND (LOWER(p.product_name) LIKE LOWER(?))";
+            $searchTerm = '%' . $filters['q'] . '%';
+            $params[] = $searchTerm;
+        }
+        
+        if (!empty($filters['category'])) {
+            $sql .= " AND c.category_id = ?";
+            $params[] = $filters['category'];
+        }
+        
+        if (isset($filters['min_price']) && $filters['min_price'] !== '') {
+            $sql .= " AND p.price >= ?";
+            $params[] = (float) $filters['min_price'];
+        }
+        
+        if (isset($filters['max_price']) && $filters['max_price'] !== '') {
+            $sql .= " AND p.price <= ?";
+            $params[] = (float) $filters['max_price'];
+        }
+
+        $stmt = $this->db->query($sql, $params);
+        $result = $stmt->fetch();
+        return (int) $result['total'];
+
+    }
 }

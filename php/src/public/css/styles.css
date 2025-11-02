@@ -58,6 +58,7 @@ ul {
     padding-right: 30px;
     padding-left: 30px;
     border-bottom: 1px solid var(--neutral-200);
+    z-index: 999999;
     /* border: 10px solid black; */
 }
 
