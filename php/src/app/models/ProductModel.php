@@ -124,16 +124,51 @@ class ProductModel {
         return $stmt;
     }
 
-    // untuk page Product Management 
-    public function getProductsByStoreIdWithSort($storeId, $offset, $sortby) {
+    // untuk page Product Management
+    public function getProductsByStoreIdWithSortAndFilter($storeId, $offset, $sortby, $filterby) {
         if (empty($storeId)) return false;
 
-        $validSortColumns = ['product_id', 'name', 'price', 'stock'];
-        if (!in_array($sortby, $validSortColumns)) {
-            $sortby = 'id';
+        // $validSortColumns = ['product_id', 'name', 'price', 'stock'];
+        // if (!in_array($sortby, $validSortColumns)) {
+        //     $sortby = 'product_id';
+        // }
+        if ($sortby === 'Default') {
+            $sortby = 'product_id';
         }
 
-        $stmt = $this->db->query("SELECT p.product_id, p.main_image_path, p.product_name, p.price, p.stock, c.name As category_name FROM product p JOIN category_item ci ON p.product_id = ci.product_id JOIN category c ON ci.category_id = c.category_id WHERE store_id = ? ORDER BY $sortby LIMIT 5 OFFSET ?", [$storeId, $offset]);
+        $stmt = $this->db->query("SELECT p.product_id, p.main_image_path, p.product_name, p.price, p.stock, c.name As category_name FROM product p JOIN category_item ci ON p.product_id = ci.product_id JOIN category c ON ci.category_id = c.category_id WHERE store_id = ? AND (c.name = ? OR ? = 'Default') AND (p.deleted_at IS NULL) ORDER BY $sortby LIMIT 5 OFFSET ?", [$storeId, $filterby, $filterby, $offset]);
+        return $stmt->fetchAll();
+    }
+
+    public function countProductsByStoreIdWithFilter($storeId, $filterby) {
+        if (empty($storeId)) return 0;
+
+        $stmt = $this->db->query("SELECT COUNT(*) as total FROM product p JOIN category_item ci ON p.product_id = ci.product_id JOIN category c ON ci.category_id = c.category_id WHERE p.store_id = ? AND (c.name = ? OR ? = 'Default') AND (p.deleted_at IS NULL)", [$storeId, $filterby, $filterby]);
+        $result = $stmt->fetch();
+        return $result ? (int)$result['total'] : 0;
+    }
+
+    public function getProductsByStoreIdWithSortAndFilterAndKeyword($storeId, $offset, $sortby, $filterby, $keyword) {
+        if (empty($storeId)) return false;
+
+        if ($sortby === 'Default') {
+            $sortby = 'product_id';
+        }
+
+        $likeKeyword = '%' . $keyword . '%';
+
+        $stmt = $this->db->query("
+        SELECT p.product_id, p.main_image_path, p.product_name, p.price, p.stock, c.name As category_name 
+        FROM product p 
+        JOIN category_item ci ON p.product_id = ci.product_id 
+        JOIN category c ON ci.category_id = c.category_id 
+        WHERE p.store_id = ? 
+        AND (c.name = ? OR ? = 'Default') 
+        AND (p.product_name ILIKE ? OR ? = '') 
+        ORDER BY $sortby 
+        LIMIT 5 
+        OFFSET ?", 
+        [$storeId, $filterby, $filterby, $likeKeyword, $keyword, $offset]);
         return $stmt->fetchAll();
     }
 
@@ -363,4 +398,17 @@ class ProductModel {
         return (int)($result['total'] ?? 0);
     }
 
+    public function softDeleteProductById($productId) {
+        if (empty($productId)) return false;
+
+        $stmt = $this->db->query(
+            "UPDATE product 
+            SET deleted_at = CURRENT_TIMESTAMP 
+            WHERE product_id = ?",
+            [$productId]
+        );
+        return $stmt;
+    }
 }
+
+

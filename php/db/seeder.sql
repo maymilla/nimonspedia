@@ -46,16 +46,26 @@ VALUES
 -- 4️⃣ Product (10 products)
 INSERT INTO Product (store_id, product_name, description, price, stock, main_image_path)
 VALUES
-(1, 'Sayur Organik', 'Sayur segar langsung dari petani', 20000, 50, 'tes.jpg'),
-(2, 'Headphone Wireless', 'Suara jernih dan bass mantap', 250000, 20, 'tes.jpg'),
-(3, 'Lipstick Matte', 'Warna tahan lama', 120000, 30, 'tes.jpg'),
-(4, 'Tenda Camping', 'Tenda 4 orang anti air', 400000, 10, 'tes.jpg'),
-(5, 'Meja Kayu Minimalis', 'Cocok untuk ruang tamu', 600000, 15, 'tes.jpg'),
-(1, 'Kemeja Denim', 'Desain kasual elegan', 150000, 25, 'tes.jpg'),
-(2, 'Novel Fantasi', 'Buku petualangan dunia magis', 90000, 40, 'tes.jpg'),
-(3, 'Camilan Kacang', 'Rasa gurih dan renyah', 30000, 100, 'tes.jpg'),
-(4, 'Lampu Hias LED', 'Dekorasi kamar tidur', 80000, 35, 'tes.jpg'),
-(5, 'Botol Air Reusable', 'Anti bocor dan eco-friendly', 50000, 60, 'tes.jpg');
+(1, 'Sayur Organik', 'Sayur segar langsung dari petani', 20000, 50, '/public/assets/images/products/tes.jpg'),
+(2, 'Headphone Wireless', 'Suara jernih dan bass mantap', 250000, 20, '/public/assets/images/products/tes.jpg'),
+(3, 'Lipstick Matte', 'Warna tahan lama', 120000, 30, '/public/assets/images/products/tes.jpg'),
+(4, 'Tenda Camping', 'Tenda 4 orang anti air', 400000, 10, '/public/assets/images/products/tes.jpg'),
+(5, 'Meja Kayu Minimalis', 'Cocok untuk ruang tamu', 600000, 15, '/public/assets/images/products/tes.jpg'),
+(1, 'Kemeja Denim', 'Desain kasual elegan', 150000, 25, '/public/assets/images/products/tes.jpg'),
+(2, 'Novel Fantasi', 'Buku petualangan dunia magis', 90000, 40, '/public/assets/images/products/tes.jpg'),
+(3, 'Camilan Kacang', 'Rasa gurih dan renyah', 30000, 100, '/public/assets/images/products/tes.jpg'),
+(4, 'Lampu Hias LED', 'Dekorasi kamar tidur', 80000, 35, '/public/assets/images/products/tes.jpg'),
+(5, 'Botol Air Reusable', 'Anti bocor dan eco-friendly', 50000, 60, '/public/assets/images/products/tes.jpg'),
+(2, 'Tas Ransel Kulit', 'Ransel elegan untuk kerja dan kuliah', 320000, 18, '/public/assets/images/products/tes.jpg'),
+(2, 'Powerbank 10000mAh', 'Kapasitas besar dan fast charging', 175000, 40, '/public/assets/images/products/tes.jpg'),
+(2, 'Kacamata Hitam', 'Perlindungan UV400, cocok untuk gaya kasual', 85000, 25, '/public/assets/images/products/tes.jpg'),
+(2, 'Mouse Wireless', 'Desain ergonomis dan responsif', 110000, 50, '/public/assets/images/products/tes.jpg'),
+(2, 'Keyboard Mekanikal', 'Switch tactile dan backlight RGB', 450000, 15, '/public/assets/images/products/tes.jpg'),
+(2, 'Jam Tangan Sport', 'Anti air dan dilengkapi stopwatch', 220000, 30, '/public/assets/images/products/tes.jpg'),
+(2, 'Charger Type-C Cepat', 'Output 25W untuk semua perangkat modern', 95000, 60, '/public/assets/images/products/tes.jpg'),
+(2, 'Speaker Bluetooth', 'Suara stereo dengan bass dalam', 280000, 20, '/public/assets/images/products/tes.jpg'),
+(2, 'Tripod Mini Kamera', 'Ringan dan mudah dibawa', 65000, 35, '/public/assets/images/products/tes.jpg'),
+(2, 'Casing HP Transparan', 'Anti-selip dan tahan benturan', 55000, 80, '/public/assets/images/products/tes.jpg');
 
 -- 5️⃣ Category_Item (setiap produk punya 1 kategori)
 INSERT INTO Category_Item (category_id, product_id)
@@ -69,7 +79,17 @@ VALUES
 (7, 7),
 (8, 4),
 (9, 9),
-(10, 10);
+(10, 10),
+(10, 11),
+(10, 12),
+(10, 13),
+(10, 14),
+(10, 15),
+(10, 16),
+(10, 17),
+(10, 18),
+(10, 19),
+(10, 20);
 
 -- 6️⃣ Cart_Item (10 kombinasi random buyer & product)
 INSERT INTO Cart_Item (buyer_id, product_id, quantity)

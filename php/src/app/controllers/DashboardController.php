@@ -2,10 +2,12 @@
 
 class DashboardController extends BaseController {
     private $userModel;
+    private $storeModel;
 
     public function __construct() {
         parent::__construct();
         $this->userModel = new UserModel();
+        $this->storeModel = new StoreModel();
     }
 
     public function index() {
@@ -35,14 +37,8 @@ class DashboardController extends BaseController {
 
         // ambil data dari form
         $newStoreName = !empty($_POST['new_username']) ? $_POST['new_username'] : null;
-        $newStoreDesc = !empty($_POST['text']) ? $_POST['text'] : null;
+        $newStoreDesc = !empty($_POST['new_description']) ? $_POST['new_description'] : null;
         $newStoreAvatar = !empty($_FILES['new_avatar']['name']) ? $_FILES['new_avatar'] : null;
-
-
-        // echo 'New Store Name: ' . $newStoreName;
-        // echo 'New Store Description: ' . $newStoreDesc;
-        print_r($newStoreAvatar);
-
 
         // cek apakah nama toko lebih dari 100 karakter
         if ($newStoreName !== null && !isStoreNameValid($newStoreName)) {
@@ -55,49 +51,45 @@ class DashboardController extends BaseController {
             exit();
         }
 
+        // cek apakah nama toko sudah dipakai
+        if ($this->storeModel->isStoreNameTaken($newStoreName)) {
+            $this->render('components/dashboard', [
+                'title' => 'Dashboard - Nimonspedia',
+                'hideNavbar' => false,
+                'notification' => 'Store name is already taken',
+                'notification_type' => 'error',
+            ]);
+            exit();
+        }
+
         // update data di database
         if ($newStoreName !== null) {
             $this->userModel->updateStoreName($userid, $newStoreName);
             $_SESSION['store_name'] = $newStoreName;
         }
-        if ($newStoreDesc !== null) {
+        if ($newStoreDesc !== null && strip_tags($newStoreDesc) !== '') {
+            // echo "Updating store description to: " . $newStoreDesc; // Debug 
             $this->userModel->updateStoreDescription($userid, $newStoreDesc);
             $_SESSION['store_description'] = $newStoreDesc;
+            
         }
         if ($newStoreAvatar !== null && isset($newStoreAvatar['error']) && $newStoreAvatar['error'] === UPLOAD_ERR_OK) {
-            $targetDir = "public/upload/";
+            $targetDir = __DIR__ . '/../../public/assets/images/profiles/';
             $fileTmpPath = $newStoreAvatar['tmp_name'];
             $fileName = $newStoreAvatar['name'];
             $fileExtension = pathinfo($fileName, PATHINFO_EXTENSION);
-            $newFileName = $username . '_avatar_' . uniqid() . '.' . $fileExtension;
+            $newFileName = $username . '_logo_' . uniqid() . '.' . $fileExtension;
 
             $destPath = $targetDir . $newFileName;
+            move_uploaded_file($fileTmpPath, $destPath);
 
-            if (!move_uploaded_file($fileTmpPath, $destPath)) {
-                // echo "Error moving the uploaded file.";
-                $this->render('components/dashboard', [
-                    'notification' => 'Error uploading avatar file',
-                    'notification_type' => 'error',
-                    'title' => 'Register - Nimonspedia',
-                    'hideNavbar' => true
-                ]);
-                exit();
-            }
-
-            $this->userModel->updateStoreLogoPath($userid, $destPath);
-            $_SESSION['avatar_path'] = $destPath;
-            // echo "Avatar updated to: " . $destPath;
+            $avatarPath = '/public/assets/images/profiles/' . $newFileName;
+            $this->userModel->updateAvatar($userid, $avatarPath);
+            $this->userModel->updateStoreLogoPath($userid, $avatarPath);
         }
 
 
 
-        // redirect ke dashboard
-        // $this->render('components/dashboard', [
-        //     'title' => 'Dashboard - Nimonspedia',
-        //     'hideNavbar' => false,
-        //     'notification' => 'Store profile updated successfully',
-        //     'notification_type' => 'success'
-        // ]);
         header("Location: /dashboard");
         exit();
     }

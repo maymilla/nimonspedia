@@ -1,3 +1,6 @@
+<?php
+    requireSeller();
+?>
 <div class="pm-container">
     <div class="pm-container-title">
         Product Management
@@ -6,21 +9,39 @@
         <div class="pm-content-header">
             <form action="" method="GET" class="pm-search-bar">
                 <button type="submit" class="pm-button-search-product">
-                    <img class="pm-img-search-product" src="/public/assets/search-icon.png" alt="Search"/>
+                    <img class="pm-img-search-product" src="/public/assets/images/icons/search-icon.png" alt="Search"/>
                 </button>
                 <input type="text" class="pm-search-input" placeholder="Search products..."/>
             </form>
             <span class="pm-label-sort"> Sort By </span>
-            <button class="pm-button-sort" id="pm-button-sort" onclick="toggleDropdownSort()">Default</button>
+            <button class="pm-button-sort" id="pm-button-sort" onclick="toggleDropdownSort()"><?= $sortby ?></button>
             <div class="pm-dropdown-sort" id="pm-dropdown-sort">
                 <div class="pm-dropdown-sort-item">Default</div>
-                <div class="pm-dropdown-sort-item">Nama</div>
-                <div class="pm-dropdown-sort-item">Harga</div>
-                <div class="pm-dropdown-sort-item">Stok</div>
+                <div class="pm-dropdown-sort-item">Nama A-Z</div>
+                <div class="pm-dropdown-sort-item">Nama Z-A</div>
+                <div class="pm-dropdown-sort-item">Harga Termurah</div>
+                <div class="pm-dropdown-sort-item">Harga Termahal</div>
+                <div class="pm-dropdown-sort-item">Stok Terendah</div>
+                <div class="pm-dropdown-sort-item">Stok Tertinggi</div>
+            </div>
+            <span class="pm-label-filter"> Filter By </span>
+            <button class="pm-button-filter" id="pm-button-filter" onclick="toggleDropdownFilter()"><?= $filterby ?></button>
+            <div class="pm-dropdown-filter" id="pm-dropdown-filter">
+                <div class="pm-dropdown-filter-item">Default</div>
+                <div class="pm-dropdown-filter-item">Electronics</div>
+                <div class="pm-dropdown-filter-item">Fashion</div>
+                <div class="pm-dropdown-filter-item">Home & Garden</div>
+                <div class="pm-dropdown-filter-item">Sports & Outdoors</div>
+                <div class="pm-dropdown-filter-item">Books</div>
+                <div class="pm-dropdown-filter-item">Toys & Games</div>
+                <div class="pm-dropdown-filter-item">Health & Beauty</div>
+                <div class="pm-dropdown-filter-item">Food & Beverages</div>
+                <div class="pm-dropdown-filter-item">Automotive</div>
+                <div class="pm-dropdown-filter-item">Art & Crafts</div>
             </div>
             <a href="/seller/products/create" class="pm-button-add-product">Add Product</a>
         </div>
-        <table class="pm-content-table">
+        <table class="pm-content-table" id="pm-table">
             <thead>
                 <tr>
                     <th>Thumbnail</th>
@@ -32,55 +53,286 @@
                     <th>Aksi</th>
                 </tr>
             </thead>
-            <tbody>
+            <tbody id="pm-table-body">
                 <?php
                 // Loop data ke tabel
                 foreach ($products as $item) {
+                    $priceFormatted = "Rp" . number_format($item['price'], 0, ',', '.');
+                    $productId = $item['product_id'];
+                    switch ($item['stock']) {
+                        case ($item['stock'] > 10):
+                            $status = "<span class='pm-status-in-stock'>Tersedia</span>";
+                            break;
+                        case ($item['stock'] > 0):
+                            $status = "<span class='pm-status-low-stock'>Stok Menipis</span>";
+                            break;
+                        default:
+                            $status = "<span class='pm-status-out-of-stock'>Stok Habis</span>";
+                            break;
+                    }
                     echo "<tr>";
                     // echo "<td><img src='{$item[0]}' alt='thumb' width='60' height='60'></td>";
                     echo "<td><img src='/public/assets/images/products/{$item['main_image_path']}' alt='thumb' width='60' height='60'></td>";
                     echo "<td>{$item['product_name']}</td>";
                     echo "<td>{$item['category_name']}</td>";
-                    echo "<td>{$item['price']}</td>";
+                    echo "<td>{$priceFormatted}</td>";
                     echo "<td>{$item['stock']}</td>";
-                    echo "<td>Tersedia</td>";
+                    echo "<td>{$status}</td>";
                     echo "<td>
-                        <form action='/seller/products/{$item['product_id']}/edit' method='GET' class='pm-button-edit'>
-                            <input type='image' src='/public/assets/edit-icon.png' alt='Edit' width='20' height='20'/>
+                        <form action='/seller/products/{$productId}/edit' method='GET' class='pm-button-edit'>
+                            <input type='image' src='/public/assets/images/icons/edit-icon.png' alt='Edit' width='20' height='20'/>
                         </form>
-                        <form action='/seller/products/delete/{$item['product_id']}' method='POST' class='pm-button-delete' style=''>
-                            <input type='image' src='/public/assets/delete-icon.png' alt='Delete' width='20' height='20'/>
+                        <form action='/productmanagement/delete' method='POST' class='pm-button-delete' id='pm-button-delete'>
+                            <input type='hidden' name='product_id' value='{$productId}'/>
+                            <button type='button' id='pm-button-delete-icon' onclick='confirmDelete(event)'>
+                                <img src='/public/assets/images/icons/delete-icon.png' alt='Delete' width='20' height='20'/>
+                            </button>
                         </form>
                         </td>";
                     echo "</tr>";
                 }
                 ?>
-        </tbody>
+            </tbody>
         </table>
+        <div class="pm-pagination">
+            <!-- kosongan, diisi pake JS -->
+        </div>
     </div>
 </div>
 
+<!-- Modal -->
+ <div class="pm-modal-bg" id="pm-modal-bg"> 
+<div id="pm-confirmModal" class="pm-modal-content">
+<h3>Konfirmasi Hapus</h3>
+<p>Apakah kamu yakin ingin menghapus produk ini?</p>
+<div class="modal-actions">
+    <button id="pm-cancelBtn" >Batal</button>
+    <button id="pm-confirmBtn" >Hapus</button>
+</div>
+</div>
+</div>
+
+
 <script>
+
+    const productCount = <?php echo ($productCount); ?>;
+    const currentPage = <?php echo ($page); ?>;
+    let sortBy = "<?php echo ($sortby); ?>";
+    let filterBy = "<?php echo ($filterby); ?>";
+    const limit = 5;
+    const totalPages = Math.ceil(productCount / limit);
+
+    // pagination 
+    const paginationContainer = document.querySelector('.pm-pagination');
+    const prevPage = currentPage - 1;
+    const nextPage = currentPage + 1;
+    const prevPrevPage = currentPage - 2;
+    const nextNextPage = currentPage + 2;
+
+    console.log("Total Pages:", totalPages);
+
+    // to the prev
+    const previousButton = document.createElement('a');
+    previousButton.classList.add('pm-pagination-button-nav');
+    previousButton.textContent = '<<<';
+    previousButton.href = `?page=${Math.max(prevPage, 1)}&sortby=${encodeURIComponent(sortBy)}&filterby=${encodeURIComponent(filterBy)}`;
+    paginationContainer.appendChild(previousButton);
+
+    // first
+    if (currentPage !== 1) {
+        const firstPageButton = document.createElement('a');
+        firstPageButton.classList.add('pm-pagination-button');
+        firstPageButton.textContent = '1';
+        firstPageButton.href = `?page=1&sortby=${encodeURIComponent(sortBy)}&filterby=${encodeURIComponent(filterBy)}`;
+        paginationContainer.appendChild(firstPageButton);
+    }    
+
+    // prev prev
+    if (prevPrevPage === 2) {
+        const prevPrevPageButton = document.createElement('a');
+        prevPrevPageButton.classList.add('pm-pagination-button');
+        prevPrevPageButton.textContent = prevPrevPage;
+        prevPrevPageButton.href = `?page=${prevPrevPage}&sortby=${encodeURIComponent(sortBy)}&filterby=${encodeURIComponent(filterBy)}`;
+        paginationContainer.appendChild(prevPrevPageButton);
+    } else if (prevPrevPage > 2) {
+        const dotsBefore = document.createElement('span');
+        dotsBefore.classList.add('pm-pagination-dots');
+        dotsBefore.textContent = '...';
+        paginationContainer.appendChild(dotsBefore);
+    }
+
+    // prev
+    if (prevPage - 1 >= 1) {
+        const prevPageButton = document.createElement('a');
+        prevPageButton.classList.add('pm-pagination-button');
+        prevPageButton.textContent = prevPage;
+        prevPageButton.href = `?page=${prevPage}&sortby=${encodeURIComponent(sortBy)}&filterby=${encodeURIComponent(filterBy)}`;
+        paginationContainer.appendChild(prevPageButton);
+    }
+
+    // current
+    const currentPageButton = document.createElement('a');
+    currentPageButton.classList.add('pm-pagination-button', 'active');
+    currentPageButton.textContent = currentPage;
+    paginationContainer.appendChild(currentPageButton);
+
+
+
+    // next
+    if (nextPage + 1 <= totalPages) {
+        const nextPageButton = document.createElement('a');
+        nextPageButton.classList.add('pm-pagination-button');
+        nextPageButton.textContent = nextPage;
+        nextPageButton.href = `?page=${nextPage}&sortby=${encodeURIComponent(sortBy)}&filterby=${encodeURIComponent(filterBy)}`;
+        paginationContainer.appendChild(nextPageButton);
+    }
+
+
+    // next next
+    if (nextNextPage === totalPages - 1) {
+        const nextNextPageButton = document.createElement('a');
+        nextNextPageButton.classList.add('pm-pagination-button');
+        nextNextPageButton.textContent = nextNextPage;
+        nextNextPageButton.href = `?page=${nextNextPage}&sortby=${encodeURIComponent(sortBy)}&filterby=${encodeURIComponent(filterBy)}`;
+        paginationContainer.appendChild(nextNextPageButton);
+    } else if (nextNextPage < totalPages - 1) {
+        const dotsAfter = document.createElement('span');
+        dotsAfter.classList.add('pm-pagination-dots');
+        dotsAfter.textContent = '...';
+        paginationContainer.appendChild(dotsAfter);
+    }
     
+    // last 
+    if (currentPage !== totalPages) {
+        const lastPageButton = document.createElement('a');
+        lastPageButton.classList.add('pm-pagination-button');
+        lastPageButton.textContent = totalPages;
+        lastPageButton.href = `?page=${totalPages}&sortby=${encodeURIComponent(sortBy)}&filterby=${encodeURIComponent(filterBy)}`;
+        paginationContainer.appendChild(lastPageButton);
+    }    
+
+    // to the next 
+    const nextButton = document.createElement('a');
+    nextButton.classList.add('pm-pagination-button-nav');
+    nextButton.textContent = '>>>';
+    nextButton.href = `?page=${Math.min(nextPage, totalPages)}&sortby=${encodeURIComponent(sortBy)}&filterby=${encodeURIComponent(filterBy)}`;
+    paginationContainer.appendChild(nextButton);
+
+    // dropdown sort dan filter
+    const dropdownSort = document.getElementById('pm-dropdown-sort'); 
+    const buttonSort = document.getElementById('pm-button-sort');
+    const dropdownFilter = document.getElementById('pm-dropdown-filter'); 
+    const buttonFilter = document.getElementById('pm-button-filter');
+
     function toggleDropdownSort() {
-        const dropdown = document.getElementById('pm-dropdown-sort');
-        dropdown.classList.toggle('active');
-        console.log("Toggled");
+        dropdownSort.classList.toggle('active');
+        // console.log("Toggled");
     }
 
     function closeDropdownSort() {
-        const dropdown = document.getElementById('pm-dropdown-sort');
-        dropdown.classList.remove('active');
+        dropdownSort.classList.remove('active');
+    }
+    
+    function toggleDropdownFilter() {
+        dropdownFilter.classList.toggle('active');
+        // console.log("Toggled");
+    }
+
+    function closeDropdownFilter() {
+        dropdownFilter.classList.remove('active');
     }
 
     document.addEventListener('click', function(event) {
-        const dropdown = document.getElementById('pm-dropdown-sort');
-        const buttonSort = document.getElementById('pm-button-sort');
 
-        if (dropdown && !dropdown.contains(event.target) && event.target !== buttonSort) {
+        
+        if (event.target !== buttonSort) {
             closeDropdownSort();
         }
+
+        if (event.target !== buttonFilter) {
+            closeDropdownFilter();
+        }
+
+        if (event.target.classList.contains('pm-dropdown-sort-item')) {
+            buttonSort.textContent = event.target.textContent;
+            sortBy = event.target.textContent;
+            // console.log("Sort By:", sortBy);
+            closeDropdownSort();
+
+            window.location.href = `?page=1&sortby=${encodeURIComponent(sortBy)}&filterby=${encodeURIComponent(filterBy)}`;
+        }
+
+        if (event.target.classList.contains('pm-dropdown-filter-item')) {
+            buttonFilter.textContent = event.target.textContent;
+            filterBy = event.target.textContent;
+            console.log("Filter By:", filterBy);
+            closeDropdownFilter();
+
+            window.location.href = `?page=1&sortby=${encodeURIComponent(sortBy)}&filterby=${encodeURIComponent(filterBy)}`;
+        }
+
+        console.log("Sort By:", sortBy);
+        console.log("Filter By:", filterBy);
     })
+
+    // live search ajax 
+    const searchInput = document.querySelector('.pm-search-input');
+    // const title = document.querySelector('.pm-container-title');
+    const tableBody = document.getElementById('pm-table-body');
+
+    searchInput.addEventListener('keyup', function() {
+
+        var xhr = new XMLHttpRequest();
+        
+        // cek kesiapan ajax
+        xhr.onreadystatechange = function() {
+            if (xhr.readyState == 4 && xhr.status == 200) {
+                // ubah table 
+                tableBody.innerHTML = xhr.responseText;
+            }
+        }
+
+        // eksekusi ajax
+        xhr.open('GET', '/productmanagement/search?keyword=' +
+        encodeURIComponent(searchInput.value) +
+        '&sortby=' + encodeURIComponent(sortBy) +
+        '&filterby=' + encodeURIComponent(filterBy),
+        true);
+        xhr.send()
+
+    })
+
+
+    // MODAL 
+    const pmDeleteBtn = document.getElementById('pm-button-delete-icon');
+    const pmConfirmModal = document.getElementById('pm-modal-bg');
+    const pmCancelBtn = document.getElementById('pm-cancelBtn');
+    const pmConfirmBtn = document.getElementById('pm-confirmBtn');
+    const deleteForm = document.getElementById('pm-button-delete');
+
+    // console.log(pmConfirmModal);
+    // console.log(pmDeleteBtn);
+    // console.log(pmCancelBtn);
+    // console.log(pmConfirmBtn);
+    // console.log(deleteForm);
+
+    pmDeleteBtn.addEventListener("click", () => {
+        pmConfirmModal.style.display = "flex";
+    });
+
+    pmCancelBtn.addEventListener("click", function() {
+        pmConfirmModal.style.display = "none";
+    });
+
+    pmConfirmBtn.addEventListener("click", function() {
+        deleteForm.submit();
+    });
+
+    window.addEventListener("click", (event) => {
+    if (event.target === pmConfirmModal) {
+        pmConfirmModal.style.display = "none";
+    }
+    });
 
 
 </script>
