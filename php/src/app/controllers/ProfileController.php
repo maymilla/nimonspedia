@@ -24,7 +24,7 @@ class ProfileController extends BaseController {
             'name' => $name,
             'email' => $email,
             'address' => $address,
-            'avatar' => $avatar
+            'avatarpath' => $avatar
         ]);
     }
 
@@ -73,7 +73,7 @@ class ProfileController extends BaseController {
             'name' => $name,
             'email' => $email,
             'address' => $address,
-            'avatar' => $avatar
+            'avatarpath' => $avatar
         ]);
     }
 
@@ -110,7 +110,7 @@ class ProfileController extends BaseController {
             'name' => $name,
             'email' => $email,
             'address' => $address,
-            'avatar' => $avatar
+            'avatarpath' => $avatar
         ]);
     }
 
@@ -162,7 +162,68 @@ class ProfileController extends BaseController {
             'name' => $name,
             'email' => $email,
             'address' => $address,
-            'avatar' => $avatar
+            'avatarpath' => $avatar
+        ]);
+    }
+
+    public function editAvatar() {
+        // ambil data dari form POST
+        $userid = $_SESSION['user_id'];
+        $avatarFile = $_FILES['new_avatar'];
+
+        // cek apakah file diupload tanpa error
+        if ($avatarFile['error'] !== UPLOAD_ERR_OK) {
+            $this->render('components/profile', [
+                'title' => 'Edit Avatar - Nimonspedia',
+                'hideNavbar' => false,
+                'notification' => 'Error saat mengupload avatar!',
+                'notification_type' => 'error'
+            ]);
+            exit();
+        }
+
+        // ambil username untuk penamaan file
+        $username = $this->userModel->getUsernameById($userid);
+
+        // simpan file avatar ke folder profiles
+        $targetDir = __DIR__ . '/../../public/assets/images/profiles/';
+        $fileTmpPath = $avatarFile['tmp_name'];
+        $fileName = $avatarFile['name'];
+        $fileExtension = pathinfo($fileName, PATHINFO_EXTENSION);
+        $newFileName = $username . '_avatar_' . uniqid() . '.' . $fileExtension;
+
+        $destPath = $targetDir . $newFileName;
+        move_uploaded_file($fileTmpPath, $destPath);
+
+        // update path avatar di database
+        $avatarPath = '/public/assets/images/profiles/' . $newFileName;
+        $this->userModel->updateAvatar($userid, $avatarPath);
+
+        // avatar path itu yang disimpan di server
+        // dest path itu yang disimpan di brower (cuma buat move)
+        // yang disimpan di database itu avatar path
+        
+
+        // echo "<pre>";
+        // // echo "Avatar Path after upload: " . $avatarPath . "\n";
+        // echo "Destination Path: " . $destPath . "\n";
+        // echo "<br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br>";
+        // echo "</pre>";
+
+        // edit berhasil
+        $name = $this->userModel->getUsernameById($userid);
+        $email = $this->userModel->getEmailById($userid);
+        $address = $this->userModel->getAddressById($userid);
+        $avatar = $this->userModel->getAvatarPathByUserId($userid);
+        $this->render('components/profile', [
+            'title' => 'Edit Avatar - Nimonspedia',
+            'hideNavbar' => false,
+            'notification' => 'Avatar berhasil diupdate!',
+            'notification_type' => 'success',
+            'name' => $name,
+            'email' => $email,
+            'address' => $address,
+            'avatarpath' => $avatarPath
         ]);
     }
 
