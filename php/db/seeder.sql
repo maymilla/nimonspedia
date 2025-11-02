@@ -18,7 +18,7 @@ INSERT INTO Category (name) VALUES
 -- =============================
 
 -- 1️⃣ User (10 users: 5 buyers, 5 sellers)
-INSERT INTO "User" (name, email, password, role, address, balance)
+INSERT INTO "User" (name, email, password, role, address, balance, user_logo_path)
 VALUES
 ('Alice Buyer', 'alice@example.com', '$2y$10$Sbjj6D6tuEBl/ClSn0Iuxe5zPsozqyWhc4JJnxD2fxeytuu6QLSVS', 'BUYER', 'Jakarta Selatan', 100000, '/public/assets/profiles/default-avatar.webp'), -- alicepass
 ('Bob Buyer', 'bob@example.com', '$2y$10$gC9F0DBOGQ1lDuUL3RP4e.DHqTC4Pw1qjZuyMOLQFuwcvDxpZj3IS', 'BUYER', 'Bandung', 150000, '/public/assets/profiles/default-avatar.webp'), -- bobpass
