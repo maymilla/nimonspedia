@@ -47,13 +47,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errors[] = "Ukuran foto maksimal 2MB.";
       }
 
-      $allowed_types = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
-      $finfo = finfo_open(FILEINFO_MIME_TYPE);
-      $mime_type = finfo_file($finfo, $main_image_path['tmp_name']);
-      finfo_close($finfo);
+      // Check if temp file exists before validating
+      if (isset($main_image_path['tmp_name']) && file_exists($main_image_path['tmp_name'])) {
+        $allowed_types = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+        $finfo = finfo_open(FILEINFO_MIME_TYPE);
+        $mime_type = finfo_file($finfo, $main_image_path['tmp_name']);
+        finfo_close($finfo);
 
-      if (!in_array($mime_type, $allowed_types)) {
-        $errors[] = "Format foto harus JPG, JPEG, PNG, atau WEBP.";
+        if (!in_array($mime_type, $allowed_types)) {
+          $errors[] = "Format foto harus JPG, JPEG, PNG, atau WEBP.";
+        }
       }
     } else {
       $errors[] = "Terjadi kesalahan saat upload foto.";

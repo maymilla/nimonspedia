@@ -28,7 +28,6 @@ $paginationData = $pagination ?? ['page' => 1, 'perPage' => 18, 'totalPages' => 
 $currentCategory = isset($currentCategory) ? (string)$currentCategory : (string)($_GET['category'] ?? '');
 
 $store = (is_array($store) ? $store : []);
-$store['store_logo_path'] = $store['store_logo_path'] ?? '/assets/images/tes.jpg';
 $store['store_name'] = $store['store_name'] ?? 'Nama Toko';
 $store['store_description'] = $store['store_description'] ?? 'Deskripsi singkat toko...';
 
@@ -60,15 +59,16 @@ if (!isset($products)) {
   <div class="detail-store-header">    
     <div class="store-info">
       <?php
-        $imagePath = '../../../' . ($store['store_logo_path'] ?? 'public/assets/images/tes.jpg');
-        $absolutePath = $_SERVER['DOCUMENT_ROOT'] . '/' . ltrim($image ?? '', '/');
-
-        if (empty($image) || !file_exists($absolutePath)) {
-            $imagePath = '../../../public/assets/images/tes.jpg';
+        // Build the correct store logo path
+        $storeLogoFile = $store['store_logo_path'] ?? '';
+        if (!empty($storeLogoFile)) {
+            $storeLogoPath = '/public/assets/images/stores/' . $storeLogoFile;
+        } else {
+            $storeLogoPath = '/public/assets/images/tes.jpg';
         }
       ?>
       <img
-        src= "<?php echo $imagePath; ?>"
+        src="<?php echo htmlspecialchars($storeLogoPath); ?>"
         alt="Logo Toko"
         class="detail-store-logo"
       />
@@ -143,7 +143,8 @@ if (!isset($products)) {
       <?php else: ?>
         <?php foreach ($products as $p): ?>
           <?php 
-            $image = htmlspecialchars($p['main_image_path'] ?? '');
+            $id = htmlspecialchars($p['product_id'] ?? '');
+            $image = htmlspecialchars('/public/assets/images/products/' . $p['main_image_path'] ?? '');
             $name = htmlspecialchars($p['product_name'] ?? '');
             $price = htmlspecialchars($p['price'] ?? 0);
             $stock = htmlspecialchars($p['stock'] ?? 0);
