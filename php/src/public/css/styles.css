@@ -851,8 +851,6 @@ ul {
   border-radius: 9px;
   flex-direction: column;
   gap: 10px;
-  background-color: white;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
   margin-top: 30px;
   margin-bottom: 30px;
   margin-left: 30px;
@@ -3030,6 +3028,7 @@ form textarea,
 }
 
 .checkout-item-image {
+  margin-left: 10px;
   width: 80px;
   height: 80px;
   overflow: hidden;

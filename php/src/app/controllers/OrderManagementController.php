@@ -13,7 +13,10 @@ class OrderManagementController extends BaseController {
     public function index() {
         // Check if user is logged in as seller
         if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'SELLER') {
-            $this->redirect('/login');
+            $_SESSION['notification'] = 'Silakan login sebagai seller terlebih dahulu';
+            $_SESSION['notification_type'] = 'error';
+            header('Location: /login');
+            exit;
         }
 
         $userId = $_SESSION['user_id'];
@@ -21,7 +24,10 @@ class OrderManagementController extends BaseController {
         // Get seller's store
         $store = $this->storeModel->getStoreByUserId($userId);
         if (!$store) {
-            $this->redirect('/dashboard?error=Store+not+found');
+            $_SESSION['notification'] = 'Toko tidak ditemukan';
+            $_SESSION['notification_type'] = 'error';
+            header('Location: /dashboard');
+            exit;
         }
 
         $storeId = $store['store_id'];
@@ -29,6 +35,12 @@ class OrderManagementController extends BaseController {
         $search = $_GET['search'] ?? null;
         $page = isset($_GET['page']) ? max(1, (int)$_GET['page']) : 1;
         $perPage = isset($_GET['per_page']) ? (int)$_GET['per_page'] : 12;
+        
+        // Validate status parameter
+        $validStatuses = ['all', 'waiting_approval', 'approved', 'on_delivery', 'received', 'rejected'];
+        if (!in_array($status, $validStatuses)) {
+            $status = 'all';
+        }
         
         // Validate perPage
         if (!in_array($perPage, [4, 8, 12, 20])) {
@@ -43,6 +55,13 @@ class OrderManagementController extends BaseController {
         // Get items for each order
         foreach ($orders as $key => $order) {
             $orders[$key]['items'] = $this->orderModel->getOrderItems($order['order_id']);
+            
+            // Add image URLs for each item
+            foreach ($orders[$key]['items'] as $itemKey => $item) {
+                $orders[$key]['items'][$itemKey]['image_url'] = !empty($item['main_image_path'])
+                    ? '/public/assets/images/products/' . $item['main_image_path']
+                    : '/public/assets/images/tes.jpg';
+            }
         }
 
         // Get total count for pagination

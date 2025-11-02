@@ -37,11 +37,11 @@ VALUES
 -- 2️⃣ Store (10 stores, 1 per seller)
 INSERT INTO Store (user_id, store_name, store_description, store_logo_path, balance)
 VALUES
-(8, 'Sally Fresh', 'Toko bahan segar organik', '/upload/example_avatar.webp', 50000),
-(9, 'Tom Tech', 'Toko gadget dan aksesoris', '/upload/example_avatar.webp', 75000),
-(10, 'Nina Beauty', 'Kosmetik dan perawatan kulit', '/upload/example_avatar.webp', 40000),
-(11, 'Rudi Gear', 'Peralatan outdoor dan camping', '/upload/example_avatar.webp', 90000),
-(12, 'Vina Home', 'Perabot rumah tangga estetik', '/upload/example_avatar.webp', 120000);
+(8, 'Sally Fresh', 'Toko bahan segar organik', 'Tom Seller__avatar.png', 50000),
+(9, 'Tom Tech', 'Toko gadget dan aksesoris', 'Tom Seller__avatar.png', 75000),
+(10, 'Nina Beauty', 'Kosmetik dan perawatan kulit', 'Tom Seller__avatar.png', 40000),
+(11, 'Rudi Gear', 'Peralatan outdoor dan camping', 'Tom Seller__avatar.png', 90000),
+(12, 'Vina Home', 'Perabot rumah tangga estetik', 'Tom Seller__avatar.png', 120000);
 
 -- 4️⃣ Product (10 products)
 INSERT INTO Product (store_id, product_name, description, price, stock, main_image_path)

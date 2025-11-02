@@ -13,11 +13,20 @@ class OrderHistoryController extends BaseController {
     public function index() {
         // Check if user is logged in
         if (!isset($_SESSION['user_id'])) {
-            $this->redirect('/login');
+            $_SESSION['notification'] = 'Silakan login terlebih dahulu';
+            $_SESSION['notification_type'] = 'error';
+            header('Location: /login');
+            exit;
         }
 
         $buyerId = $_SESSION['user_id'];
         $status = $_GET['status'] ?? 'all';
+
+        // Validate status parameter
+        $validStatuses = ['all', 'waiting_approval', 'approved', 'on_delivery', 'received', 'rejected'];
+        if (!in_array($status, $validStatuses)) {
+            $status = 'all';
+        }
 
         // Get orders with optional status filter
         $orders = $this->orderModel->getOrdersByBuyerAndStatus($buyerId, $status);
@@ -25,6 +34,13 @@ class OrderHistoryController extends BaseController {
         // Get items for each order and check delivery confirmation needs
         foreach ($orders as $key => $order) {
             $orders[$key]['items'] = $this->orderModel->getOrderItems($order['order_id']);
+            
+            // Add image URLs for each item
+            foreach ($orders[$key]['items'] as $itemKey => $item) {
+                $orders[$key]['items'][$itemKey]['image_url'] = !empty($item['main_image_path'])
+                    ? '/public/assets/images/products/' . $item['main_image_path']
+                    : '/public/assets/images/tes.jpg';
+            }
             
             // Check if needs delivery confirmation
             if ($order['status'] === 'on_delivery') {

@@ -143,7 +143,7 @@ class SellerProductController extends BaseController {
                 if (empty($errors)) {
                     $extension = pathinfo($file['name'], PATHINFO_EXTENSION);
                     $filename = uniqid('product_') . '.' . $extension;
-                    $targetDir = __DIR__ . '/../../public/upload/';
+                    $targetDir = __DIR__ . '/../../public/assets/images/products/';
                     
                     if (!is_dir($targetDir)) {
                         mkdir($targetDir, 0755, true);
@@ -152,8 +152,7 @@ class SellerProductController extends BaseController {
                     $targetPath = $targetDir . $filename;
                     
                     if (move_uploaded_file($file['tmp_name'], $targetPath)) {
-                        $imagePath = '/public/upload/' . $filename;
-                        $data['main_image_path'] = $imagePath;
+                        $data['main_image_path'] = $filename;
                     } else {
                         $errors[] = "Gagal upload foto";
                     }
@@ -294,7 +293,7 @@ class SellerProductController extends BaseController {
                 if (empty($errors)) {
                     $extension = pathinfo($file['name'], PATHINFO_EXTENSION);
                     $filename = uniqid('product_') . '.' . $extension;
-                    $targetDir = __DIR__ . '/../../public/upload/';
+                    $targetDir = __DIR__ . '/../../public/assets/images/products/';
                     
                     if (!is_dir($targetDir)) {
                         mkdir($targetDir, 0755, true);
@@ -303,7 +302,8 @@ class SellerProductController extends BaseController {
                     $targetPath = $targetDir . $filename;
                     
                     if (move_uploaded_file($file['tmp_name'], $targetPath)) {
-                        $data['main_image_path'] = 'public/upload/' . $filename;
+                        // Store only filename in database
+                        $data['main_image_path'] = $filename;
                     } else {
                         $errors[] = "Gagal upload foto";
                     }

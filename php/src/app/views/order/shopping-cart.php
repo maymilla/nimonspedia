@@ -34,7 +34,7 @@ $isEmpty = empty($cartGroups);
               <div class="shopping-cart-store-info">
                 <input type="checkbox" class="shopping-cart-store-checkbox" data-store-id="<?= $group['store_id'] ?>">
                 <?php if (!empty($group['store_logo_path'])): ?>
-                  <img src="/public/upload/<?= escape($group['store_logo_path']) ?>" alt="<?= escape($group['store_name']) ?>" class="shopping-cart-store-logo">
+                  <img src="/public/assets/images/stores/<?= escape($group['store_logo_path']) ?>" alt="<?= escape($group['store_name']) ?>" class="shopping-cart-store-logo">
                 <?php endif; ?>
                 <h3 class="shopping-cart-store-name"><?= escape($group['store_name']) ?></h3>
               </div>
@@ -53,7 +53,7 @@ $isEmpty = empty($cartGroups);
 
                   <div class="shopping-cart-item-image">
                     <?php 
-                    $imgPath = !empty($item['main_image_path']) ? '/public/upload/' . $item['main_image_path'] : '/public/assets/no-image.png';
+                    $imgPath = !empty($item['main_image_path']) ? '/public/assets/images/products/' . $item['main_image_path'] : '/public/assets/images/products/tes.jpg';
                     ?>
                     <img src="<?= escape($imgPath) ?>" alt="<?= escape($item['product_name']) ?>">
                   </div>

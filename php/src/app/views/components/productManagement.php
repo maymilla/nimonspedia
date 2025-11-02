@@ -72,7 +72,7 @@
                     }
                     echo "<tr>";
                     // echo "<td><img src='{$item[0]}' alt='thumb' width='60' height='60'></td>";
-                    echo "<td><img src={$item['main_image_path']} alt='thumb' width='60' height='60'></td>";
+                    echo "<td><img src='/public/assets/images/products/{$item['main_image_path']}' alt='thumb' width='60' height='60'></td>";
                     echo "<td>{$item['product_name']}</td>";
                     echo "<td>{$item['category_name']}</td>";
                     echo "<td>{$priceFormatted}</td>";

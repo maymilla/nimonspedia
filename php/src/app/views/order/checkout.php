@@ -37,7 +37,10 @@ include __DIR__ . '/../modal/topup-balance.php';
               <div class="shopping-cart-store-header">
                 <div class="shopping-cart-store-info">
                   <?php if (!empty($group['store_logo_path'])): ?>
-                    <img src="<?php echo escape($group['store_logo_path']); ?>" alt="<?php echo escape($group['store_name']); ?>" class="shopping-cart-store-logo">
+                    <?php
+                    $imgPath = '/public/assets/images/stores/' . $group['store_logo_path'];
+                    ?>
+                    <img src="<?php echo escape($imgPath); ?>" alt="<?php echo escape($group['store_name']); ?>" class="shopping-cart-store-logo">
                   <?php else: ?>
                     <div class="shopping-cart-store-logo" style="background: var(--primary); color: white; display: flex; align-items: center; justify-content: center; font-weight: 600;">
                       <?php echo strtoupper(substr($group['store_name'], 0, 1)); ?>
@@ -55,7 +58,7 @@ include __DIR__ . '/../modal/topup-balance.php';
                 <div class="checkout-item">
                   <div class="checkout-item-image">
                     <?php 
-                    $imgPath = !empty($item['main_image_path']) ? '/public/upload/' . $item['main_image_path'] : '/public/assets/no-image.png';
+                    $imgPath = !empty($item['main_image_path']) ? '/public/assets/images/products/' . $item['main_image_path'] : '/public/assets/images/tes.jpg';
                     ?>
                     <img src="<?= escape($imgPath) ?>" alt="<?= escape($item['product_name']) ?>">
                   </div>

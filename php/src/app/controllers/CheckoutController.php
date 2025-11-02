@@ -197,9 +197,12 @@ class CheckoutController extends BaseController {
             // Commit transaction
             $this->cartModel->db->commit();
 
+            $_SESSION['notification'] = 'Checkout berhasil! Order menunggu konfirmasi seller.';
+            $_SESSION['notification_type'] = 'success';
+
             echo json_encode([
                 'success' => true,
-                'message' => 'Checkout berhasil! Order menunggu konfirmasi seller.',
+                'redirect' => '/orderhistory',
                 'orderIds' => $orderIds
             ]);
 
