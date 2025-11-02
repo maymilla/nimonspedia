@@ -1,6 +1,6 @@
 <?php include __DIR__ . '/../modal/topup-balance.php'; ?>
 <nav class="navbar">
-    <a href="products" class="logo">
+    <a href="/products" class="logo">
         <span>Nimonspedia</span>
     </a>
     <form action="search.php" method="GET" class="search-bar">

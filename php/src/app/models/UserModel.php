@@ -38,17 +38,27 @@ class UserModel {
 
     public function getAvatarPathByUserId($userId) {
         $stmt = $this->db->query(
-            'SELECT store_logo_path FROM Store WHERE user_id = ?',
+            'SELECT user_logo_path FROM "User" WHERE user_id = ?',
             [$userId]
         );
         $result = $stmt->fetch();
-        return $result ? $result['store_logo_path'] : null;
+        return $result ? $result['user_logo_path'] : null;
     }
 
+    // public function getAvatarPathByUserId($userId) {
+    //     $stmt = $this->db->query(
+    //         'SELECT store_logo_path FROM Store WHERE user_id = ?',
+    //         [$userId]
+    //     );
+    //     $result = $stmt->fetch();
+    //     return $result ? $result['store_logo_path'] : null;
+    // }
+
     public function addUser($email, $password, $role, $name, $address) {
+        $defaultAvatarPath = "/public/assets/default-avatar.webp";
         $stmt = $this->db->query(
-            'INSERT INTO "User" (email, password, role, name, address) VALUES (?,?,?,?,?)',
-            [$email, $password, $role, $name, $address]
+            'INSERT INTO "User" (email, password, role, name, address, user_logo_path) VALUES (?,?,?,?,?,?)',
+            [$email, $password, $role, $name, $address, $defaultAvatarPath]
         );
 
         // return user id yang baru ditambahkan
@@ -111,6 +121,20 @@ class UserModel {
         $stmt = $this->db->query(
             'UPDATE "User" SET address = ? WHERE user_id = ?',
             [$newAddress, $userId]
+        );
+    }
+
+    public function updateAvatar($userId, $newAvatarPath) {
+        $stmt = $this->db->query(
+            'UPDATE "User" SET user_logo_path = ? WHERE user_id = ?',
+            [$newAvatarPath, $userId]
+        );
+    }
+
+    public function updateLogo($storeId, $newLogoPath) {
+        $stmt = $this->db->query(
+            'UPDATE store SET store_logo_path = ? WHERE store_id = ?',
+            [$newLogoPath, $storeId]
         );
     }
 

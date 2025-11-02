@@ -7,7 +7,7 @@
     <a href="/" class="auth-logo">
         <span>Nimonspedia</span>
     </a>    
-    <form action="/register" method="POST" class="auth-card" enctype="multipart/form-data">
+    <form action="/register" method="POST" class="auth-card" enctype="multipart/form-data" id="auth-card">
 
         <p class="auth-subtitle">Daftar</p>
 
@@ -33,6 +33,9 @@
                 <input class="auth-input" type="password" id="password" name="password" placeholder="Password" required>
             </li>
             <li class="auth-input-item">
+                <input class="auth-input" type="password" id="confirmPassword" name="confirm_password" placeholder="Confirm Password" required>
+            </li>
+            <li class="auth-input-item">
                 <input class="auth-input" type="text" id="address" name="address" placeholder="Address" required>
             </li>
 
@@ -41,8 +44,11 @@
                 <input class="auth-input" type="text" id="store_name" name="store_name" placeholder="Nama Toko" required>
             </li>
             <li class="seller-only">
-                <textarea class="auth-input" name="store_description" id="store_description" rows="6" cols="50" placeholder="Deskripsi Toko" required></textarea>
-            </li>
+                <!-- <textarea class="auth-input" name="store_description" id="store_description" rows="6" cols="50" placeholder="Deskripsi Toko" required></textarea> -->
+                <div id="registerQuillEditor"></div>
+                <textarea name="store_description"
+                id="registerHiddenArea"
+                style="position:absolute; left:-9999px; top:-9999px;"></textarea>            </li>
             <li class="seller-only">
                 <input class="auth-input" type="file" id="avatar" name="avatar" accept=".png, .jpg, .jpeg, .webp" >
             </li>
@@ -59,11 +65,11 @@
 
 
 <script>
-console.log('Register page script loaded');
+// console.log('Register page script loaded');
 const roleRadios = document.querySelectorAll('input[name="role"]');
-console.log(roleRadios);
+// console.log(roleRadios);
 const sellerFields = document.querySelectorAll('.seller-only');
-console.log(sellerFields);
+// console.log(sellerFields);
 
 function toggleSellerFields() {
     const isSeller = document.querySelector('input[name="role"]:checked').value === 'SELLER';
@@ -72,9 +78,10 @@ function toggleSellerFields() {
         field.style.display = isSeller ? 'block' : 'none';
         // Required hanya kalau Seller
         const input = field.querySelector('input, textarea' );
-        if(input){
+        if(input && !input.hasAttribute('data-video')){
             input.required = isSeller;
         }
+        console.log('input:', input);
     });
 }
 
@@ -84,6 +91,24 @@ roleRadios.forEach(radio => {
     radio.addEventListener('change', toggleSellerFields);
 });
 
+// quill editor 
+const options = {
+  placeholder: 'Deskripsikan Tokomu...',
+  theme: 'snow'
+};
 
+
+const registerQuill = new Quill('#registerQuillEditor', options);
+const registerForm = document.getElementById("auth-card");
+const registerTextarea = document.getElementById('registerHiddenArea');
+
+registerForm.addEventListener("submit", function(e) {
+  registerTextarea.value = registerQuill.root.innerHTML;
+  if (registerTextarea.value.replace(/<[^>]*>?/gm, '').trim() === "") {
+    e.preventDefault();
+    alert("Deskripsi tidak boleh kosong!");
+  }
+  console.log(registerQuill.root.innerHTML);
+})
 
 </script>

@@ -10,34 +10,135 @@ class ProductManagementController extends BaseController {
     
     public function index() {
 
-        $offset = $_GET['offset'] ?? 0;
-        $sortby = $_GET['sortby'] ?? 'product_id';
-    
+        $page = $_GET['page'] ?? 1;  // dimulai dari 1
+        $sortby = $_GET['sortby'] ?? 'Default';
+        $filterby = $_GET['filterby'] ?? 'Default';
+        $limit = 5;
+        $offset = ($page - 1) * $limit;
 
-        // Dummy data: array of array
-        // $products = [
-        //     ["/public/assets/defaut-avatar.webp", "Kopi Arabika Gayo", "Minuman", "Rp 75.000", 25, "Tersedia"],
-        //     ["/public/assets/defaut-avatar.webp", "Teh Hijau Premium", "Minuman", "Rp 50.000", 12, "Tersedia"],
-        //     ["/public/assets/defaut-avatar.webp", "Cokelat Hitam 80%", "Makanan", "Rp 40.000", 8, "Hampir Habis"],
-        //     ["/public/assets/defaut-avatar.webp", "Madu Hutan Asli", "Kesehatan", "Rp 120.000", 0, "Stok Habis"],
-        //     ["/public/assets/defaut-avatar.webp", "Minyak Zaitun Extra Virgin", "Bahan Dapur", "Rp 90.000", 17, "Tersedia"]
-        // ];
+        // menyesuaikan sort by 
+        $sortOptions = [
+            'Default' => 'product_id',
+            'Nama A-Z' => 'product_name ASC',
+            'Nama Z-A' => 'product_name DESC',
+            'Harga Termurah' => 'price ASC',
+            'Harga Termahal' => 'price DESC',
+            'Stok Terendah' => 'stock ASC',
+            'Stok Tertinggi' => 'stock DESC'
+        ];
+        $orderBy = $sortOptions[$sortby] ?? 'Default';
+
 
         // ambil store id dari session
         $store_id = $_SESSION['store_id'];
 
-        // mengambil data produk dari model berdasarkan store id
-        $products = $this->productModel->getProductsByStoreIdWithSort($store_id, $offset, $sortby);
+        // ambil data produk dari model berdasarkan store id
+        $count = $this->productModel->countProductsByStoreIdWithFilter($store_id, $filterby);
+        $products = $this->productModel->getProductsByStoreIdWithSortAndFilter($store_id, $offset, $orderBy, $filterby);
 
-        // echo '<pre>';
-        // print_r($products);
-        // echo '</pre>';
+        // dummy data 
+        // $products = [
+        //     ['product_id' => 1, 'main_image_path' => '/public/assets/prabski.png', 'product_name' => 'Product 1', 'category_name' => 'Category A', 'price' => 10000, 'stock' => 50],
+        //     ['product_id' => 2, 'main_image_path' => '/public/assets/prabski.png', 'product_name' => 'Product 2', 'category_name' => 'Category B', 'price' => 20000, 'stock' => 30],
+        //     ['product_id' => 3, 'main_image_path' => '/public/assets/prabski.png', 'product_name' => 'Product 3', 'category_name' => 'Category A', 'price' => 15000, 'stock' => 20],
+        //     ['product_id' => 4, 'main_image_path' => '/public/assets/prabski.png', 'product_name' => 'Product 4', 'category_name' => 'Category C', 'price' => 25000, 'stock' => 10],
+        //     ['product_id' => 5, 'main_image_path' => '/public/assets/prabski.png', 'product_name' => 'Product 5', 'category_name' => 'Category B', 'price' => 30000, 'stock' => 5],
+        // ];
 
+        // $count = 53;
+
+        // echo "<pre>";
+        // echo "product count: " . $count . "\n";
+        // echo "page: " . $page . "\n";
+        // echo "sortby: " . $sortby . "\n";
+        // echo "filterby: " . $filterby . "\n";
+        // echo "</pre>";
 
         $this->render('components/productManagement', [
             'title' => 'Product Management - Nimonspedia',
             'hideNavbar' => false,
-            'products' => $products
+            'products' => $products,
+            'productCount' => $count,
+            'page' => $page,
+            'sortby' => $sortby,
+            'filterby' => $filterby
         ]);
+    }
+
+    // live search dengan ajax
+    public function search() {
+        $keyword = $_GET['keyword'] ?? '';
+        $page = $_GET['page'] ?? 1;  // dimulai dari 1
+        $sortby = $_GET['sortby'] ?? 'Default';
+        $filterby = $_GET['filterby'] ?? 'Default';
+        $limit = 5;
+        $offset = ($page - 1) * $limit;
+
+        // menyesuaikan sort by 
+        $sortOptions = [
+            'Default' => 'product_id',
+            'Nama A-Z' => 'product_name ASC',
+            'Nama Z-A' => 'product_name DESC',
+            'Harga Termurah' => 'price ASC',
+            'Harga Termahal' => 'price DESC',
+            'Stok Terendah' => 'stock ASC',
+            'Stok Tertinggi' => 'stock DESC'
+        ];
+        $orderBy = $sortOptions[$sortby] ?? 'Default';
+
+
+        // ambil store id dari session
+        $store_id = $_SESSION['store_id'];
+
+        // ambil data produk dari model berdasarkan store id
+        $count = $this->productModel->countProductsByStoreIdWithFilter($store_id, $filterby);
+        $products = $this->productModel->getProductsByStoreIdWithSortAndFilterAndKeyword($store_id, $offset, $orderBy, $filterby, $keyword);
+
+        // dummy data 
+        // $products = [
+        //     ['product_id' => 1, 'main_image_path' => '/public/assets/prabski.png', 'product_name' => 'Product 1', 'category_name' => 'Category A', 'price' => 10000, 'stock' => 50],
+        //     ['product_id' => 2, 'main_image_path' => '/public/assets/prabski.png', 'product_name' => 'Product 2', 'category_name' => 'Category B', 'price' => 20000, 'stock' => 30],
+        //     ['product_id' => 3, 'main_image_path' => '/public/assets/prabski.png', 'product_name' => 'Product 3', 'category_name' => 'Category A', 'price' => 15000, 'stock' => 20],
+        //     ['product_id' => 4, 'main_image_path' => '/public/assets/prabski.png', 'product_name' => 'Product 4', 'category_name' => 'Category C', 'price' => 25000, 'stock' => 10],
+        //     ['product_id' => 5, 'main_image_path' => '/public/assets/prabski.png', 'product_name' => 'Product 5', 'category_name' => 'Category B', 'price' => 30000, 'stock' => 5],
+        // ];
+
+        // $count = 53;
+
+        // echo "<pre>";
+        // echo "product count: " . $count . "\n";
+        // echo "page: " . $page . "\n";
+        // echo "sortby: " . $sortby . "\n";
+        // echo "filterby: " . $filterby . "\n";
+        //     echo "keyword: " . $keyword . "\n";
+        // print_r($products);
+        // echo "</pre>";
+
+        $this->render('components/productManagementTables', [
+            'title' => 'Product Management - Nimonspedia',
+            'hideNavbar' => true,
+            'products' => $products,
+            'productCount' => $count,
+            'page' => $page,
+            'sortby' => $sortby,
+            'filterby' => $filterby
+        ]);
+    }
+
+    public function delete() {
+        $productid = $_POST['product_id'] ?? null;
+
+        // echo "<pre>";
+        // echo "Deleting product with ID: " . $productid . "\n";
+        // echo "</pre>";
+
+        if ($productid !== null && is_numeric($productid)) {
+
+            $this->productModel->softDeleteProductById($productid);
+        }
+
+        // redirect kembali ke halaman product management
+        $this->redirect('/productmanagement');
+        exit();
     }
 }

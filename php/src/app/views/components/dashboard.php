@@ -5,7 +5,7 @@
 
 <div class="dashboard">
     <div class="store-info">
-        <div class="avatar">
+        <div class="dashboard-avatar">
             <?php if (!empty($storeavatar)): ?>
                 <img src="<?php echo $storeavatar; ?>"/>
             <?php else: ?>
@@ -20,7 +20,7 @@
         <div class="anchors" >
             <a href="/productmanagement" class="anchor-item" >Product Management  ></a> 
             <a href="/ordermanagement" class="anchor-item" >Order Management  ></a> 
-            <a href="#" class="anchor-item" >Add Product  ></a> 
+            <a href="/seller/products/create" class="anchor-item" >Add Product  ></a> 
         </div>
         <p class="stats-info-title">Quick Stats</p>
         <div class="quick-stats" >
@@ -42,7 +42,7 @@
             </div> 
         </div>
         <p class="stats-info-title">Edit Store Profile</p>
-        <form action="/dashboard/edit" class="edit-store" method="POST" enctype="multipart/form-data">
+        <form action="/dashboard/edit" class="edit-store" method="POST" enctype="multipart/form-data" id="dashboard-edit-form">
             <!-- <p class="edit-store-title" >title</p>  -->
             <div class="edit-store-labels">
                 <label for="new_username">Change Store Name </label>
@@ -54,8 +54,8 @@
                 <input type="text" id="new_username" name="new_username" class="profile-edit-input" placeholder="max 100 characters"/>
                 <input type="file" id="new_avatar" name="new_avatar" class="profile-edit-input" placeholder="New Avatar"/>
                 <div class="edit-store-description">
-                    <div id="quillEditor"></div>
-                    <textarea name="text" style="display:none" id="hiddenArea"></textarea>
+                    <div id="dashboardQuillEditor"></div>
+                    <textarea name="new_description" style="display:none" id="dashboardHiddenArea"></textarea>
                 </div> 
             </div>
         </form>
@@ -64,16 +64,18 @@
 
 <script>
 const options = {
-  placeholder: 'Describe your store...',
+  placeholder: 'Deskripsikan Tokomu...',
   theme: 'snow'
 };
 
-const quill = new Quill('#quillEditor', options);
+const dashboardQuill = new Quill('#dashboardQuillEditor', options);
+const dashboardForm = document.getElementById("dashboard-edit-form");
+const dashboardTextarea = document.getElementById('dashboardHiddenArea');
 
-const textarea = document.querySelector('#hiddenArea');
-const form = document.querySelector("form");
-form.addEventListener("submit", (e) => {
-  // will still trigger basic form submission and textarea value in formdata will be updated, see network inspect after submit
-  textarea.value = quill.root.innerHTML;
+dashboardForm.addEventListener("submit", function(e) {
+  dashboardTextarea.value = dashboardQuill.root.innerHTML;
+
+  console.log(dashboardQuill.root.innerHTML);
 })
+
 </script>

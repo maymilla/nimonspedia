@@ -20,13 +20,11 @@
         ?>
         <div class="avatar-container">
             <div class="avatar-container-2">
-                <?php if (isset($_SESSION['avatar_path'])): ?>
-                    <img src="<?php echo $_SESSION['avatar_path']; ?>"/>
-                <?php else: ?>
-                    <img src="/public/assets/default-avatar.webp"/>
+                 <?php if (isset($avatarpath)): ?>
+                    <img src="<?php echo $avatarpath; ?>"/>
                 <?php endif; ?>
             </div>
-            <a href="#" class="profile-change-container">change avatar</a>
+            <a href="#edit-avatar-form" class="profile-change-container">change avatar</a>
         </div>
         <div class="profile-details">
             <span class="profile-details-title">Profile Details</span>
@@ -41,7 +39,7 @@
                     <div class="profile-value-item"> 
                         <?php echo htmlspecialchars($name); ?>
                         <a href="#edit-username-form">
-                            <img src="/public/assets/edit-icon.png" alt="Edit" class="edit-icon" />
+                            <img src="/public/assets/images/icons/edit-icon.png" alt="Edit" class="edit-icon" />
                         </a>
                     </div>
                     <div class="profile-value-item"> 
@@ -51,13 +49,13 @@
                     <div class="profile-value-item"> 
                         *******
                         <a href="#edit-password-form">
-                            <img src="/public/assets/edit-icon.png" alt="Edit" class="edit-icon" />
+                            <img src="/public/assets/images/icons/edit-icon.png" alt="Edit" class="edit-icon" />
                         </a>
                     </div>    
                     <div class="profile-value-item"> 
                         <?php echo htmlspecialchars($address); ?>
                         <a href="#edit-address-form">
-                            <img src="/public/assets/edit-icon.png" alt="Edit" class="edit-icon" />
+                            <img src="/public/assets/images/icons/edit-icon.png" alt="Edit" class="edit-icon" />
                         </a>
                     </div>
                 </div>
@@ -74,6 +72,11 @@
             <div class="profile-edit-title">Edit Address</div>
             <form action="/profile/edit-address" method="POST" class="profile-edit-box" id="edit-address-form">
                 <input type="text" name="new_address" class="profile-edit-input" placeholder="New Address" required/>
+                <button type="submit" class="profile-edit-button">Edit</button>
+            </form>
+            <div class="profile-edit-title">Edit Avatar</div>
+            <form action="/profile/edit-avatar" method="POST" class="profile-edit-box" id="edit-avatar-form" enctype="multipart/form-data">
+                <input type="file" name="new_avatar" class="profile-edit-input" accept=".png, .jpg, .jpeg, .webp" required/>
                 <button type="submit" class="profile-edit-button">Edit</button>
             </form>
         </div>
