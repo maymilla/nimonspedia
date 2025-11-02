@@ -165,6 +165,7 @@ class ProductModel {
         WHERE p.store_id = ? 
         AND (c.name = ? OR ? = 'Default') 
         AND (p.product_name ILIKE ? OR ? = '') 
+        AND (p.deleted_at IS NULL)
         ORDER BY $sortby 
         LIMIT 5 
         OFFSET ?", 

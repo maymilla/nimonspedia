@@ -11,7 +11,7 @@
                 <button type="submit" class="pm-button-search-product">
                     <img class="pm-img-search-product" src="/public/assets/images/icons/search-icon.png" alt="Search"/>
                 </button>
-                <input type="text" class="pm-search-input" placeholder="Search products..."/>
+                <input type="text" class="pm-search-input" placeholder="Search products..." value="<?= htmlspecialchars($keyword) ?>"/>
             </form>
             <span class="pm-label-sort"> Sort By </span>
             <button class="pm-button-sort" id="pm-button-sort" onclick="toggleDropdownSort()"><?= $sortby ?></button>
@@ -111,8 +111,6 @@
 </div>
 </div>
 </div>
-
-
 <script>
 
     const productCount = <?php echo ($productCount); ?>;
@@ -280,27 +278,19 @@
     // const title = document.querySelector('.pm-container-title');
     const tableBody = document.getElementById('pm-table-body');
 
-    searchInput.addEventListener('keyup', function() {
+    // console.log("table body:", tableBody);
 
-        var xhr = new XMLHttpRequest();
-        
-        // cek kesiapan ajax
-        xhr.onreadystatechange = function() {
-            if (xhr.readyState == 4 && xhr.status == 200) {
-                // ubah table 
-                tableBody.innerHTML = xhr.responseText;
-            }
-        }
+    let debounceTimer;
+    searchInput.addEventListener('keyup', function () {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(() => {
+        const keyword = encodeURIComponent(searchInput.value);
+        const url = `/productmanagement?keyword=${keyword}&sortby=${encodeURIComponent(sortBy)}&filterby=${encodeURIComponent(filterBy)}`;
 
-        // eksekusi ajax
-        xhr.open('GET', '/productmanagement/search?keyword=' +
-        encodeURIComponent(searchInput.value) +
-        '&sortby=' + encodeURIComponent(sortBy) +
-        '&filterby=' + encodeURIComponent(filterBy),
-        true);
-        xhr.send()
-
-    })
+        // ini akan memuat ulang seluruh page dari server
+        window.location.href = url;
+    }, 500);
+    });
 
 
     // MODAL 

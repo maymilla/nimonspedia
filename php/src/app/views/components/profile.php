@@ -86,28 +86,59 @@
                 <input type="password" name="old_password" class="profile-edit-input" placeholder="Old Password" required/>
                 <input type="password" name="new_password" class="profile-edit-input" placeholder="New Password" required/>
                 <input type="password" name="new_password_confirm" class="profile-edit-input" placeholder="Confirm New Password" required/>
-                <button type="submit" class="profile-edit-button">Edit</button>
+                <button type="button" class="profile-edit-button" id="profile-button-delete-icon" >Edit</button>
             </form>
         </div>
     </div>
 </div>
 
+<!-- Modal -->
+ <div class="pm-modal-bg" id="pm-modal-bg"> 
+<div id="pm-confirmModal" class="pm-modal-content">
+<h3>Edit Password</h3>
+<p>Apakah kamu yakin ingin mengubah password?</p>
+<div class="modal-actions">
+    <button id="pm-cancelBtn" >Batal</button>
+    <button id="pm-confirmBtn" >Hapus</button>
+</div>
+</div>
+</div>
+
 <script>
-  const modal = document.getElementById('formModal');
 
-  function openModal() {
-    modal.style.display = 'flex';
-  }
+    // MODAL 
+    const pmDeleteBtn = document.getElementById('profile-button-delete-icon');
+    const pmConfirmModal = document.getElementById('pm-modal-bg');
+    const pmCancelBtn = document.getElementById('pm-cancelBtn');
+    const pmConfirmBtn = document.getElementById('pm-confirmBtn');
+    const deleteForm = document.getElementById('edit-password-form');
 
-  function closeModal() {
-    modal.style.display = 'none';
-  }
+    // console.log(pmConfirmModal);
+    // console.log(pmDeleteBtn);
+    // console.log(pmCancelBtn);
+    // console.log(pmConfirmBtn);
+    // console.log(deleteForm);
 
-  document.getElementById('registerForm').addEventListener('submit', function(e) {
-    e.preventDefault(); // mencegah reload page
-    alert('Form submitted: ' + this.name.value + ', ' + this.email.value);
-    closeModal(); // menutup modal setelah submit
-  });
+    pmDeleteBtn.addEventListener("click", () => {
+        pmConfirmModal.style.display = "flex";
+    });
+
+    pmCancelBtn.addEventListener("click", function() {
+        pmConfirmModal.style.display = "none";
+    });
+
+    pmConfirmBtn.addEventListener("click", function() {
+        deleteForm.submit();
+    });
+
+    window.addEventListener("click", (event) => {
+    if (event.target === pmConfirmModal) {
+        pmConfirmModal.style.display = "none";
+    }
+    });
+
+
+
 </script>
 
 

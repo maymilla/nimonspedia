@@ -20,28 +20,26 @@ INSERT INTO Category (name) VALUES
 -- 1️⃣ User (10 users: 5 buyers, 5 sellers)
 INSERT INTO "User" (name, email, password, role, address, balance)
 VALUES
-('buyer', 'buyer@example.com', '$2y$10$k/bt4/NQJacSXf4Fogcgl.6pfAfemr5UODk/juFNYJrh/iHja7Zl2', 'BUYER', 'Jakarta Selatan', 100000), -- buyerpass)
-('Alice Buyer', 'alice@example.com', '$2y$10$Sbjj6D6tuEBl/ClSn0Iuxe5zPsozqyWhc4JJnxD2fxeytuu6QLSVS', 'BUYER', 'Jakarta Selatan', 100000), -- alicepass
-('Bob Buyer', 'bob@example.com', '$2y$10$gC9F0DBOGQ1lDuUL3RP4e.DHqTC4Pw1qjZuyMOLQFuwcvDxpZj3IS', 'BUYER', 'Bandung', 150000), -- bobpass
-('Cindy Buyer', 'cindy@example.com', '$2y$10$ff2zURxX58FUwGVQ4ujBWeIPYqkPpifx5MxpFfscsRm9nmox/wT76', 'BUYER', 'Surabaya', 80000), -- cindypass
-('Dani Buyer', 'dani@example.com', '$2y$10$nbXgvBKoo4PeJUGILq65QOUJuBQ2Qv3ETlrT3JL33ePeANjoIG3pG', 'BUYER', 'Yogyakarta', 120000), -- danipass
-('Eka Buyer', 'eka@example.com', '$2y$10$aGkv4sOqcLbha3VSJIDVTuQll32uu4u6Yt4zEDMogQUlUfyUEndIK', 'BUYER', 'Medan', 90000), -- ekapass
+('Alice Buyer', 'alice@example.com', '$2y$10$Sbjj6D6tuEBl/ClSn0Iuxe5zPsozqyWhc4JJnxD2fxeytuu6QLSVS', 'BUYER', 'Jakarta Selatan', 100000, '/public/assets/profiles/default-avatar.webp'), -- alicepass
+('Bob Buyer', 'bob@example.com', '$2y$10$gC9F0DBOGQ1lDuUL3RP4e.DHqTC4Pw1qjZuyMOLQFuwcvDxpZj3IS', 'BUYER', 'Bandung', 150000, '/public/assets/profiles/default-avatar.webp'), -- bobpass
+('Cindy Buyer', 'cindy@example.com', '$2y$10$ff2zURxX58FUwGVQ4ujBWeIPYqkPpifx5MxpFfscsRm9nmox/wT76', 'BUYER', 'Surabaya', 80000, '/public/assets/profiles/default-avatar.webp'), -- cindypass
+('Dani Buyer', 'dani@example.com', '$2y$10$nbXgvBKoo4PeJUGILq65QOUJuBQ2Qv3ETlrT3JL33ePeANjoIG3pG', 'BUYER', 'Yogyakarta', 120000, '/public/assets/profiles/default-avatar.webp'), -- danipass
+('Eka Buyer', 'eka@example.com', '$2y$10$aGkv4sOqcLbha3VSJIDVTuQll32uu4u6Yt4zEDMogQUlUfyUEndIK', 'BUYER', 'Medan', 90000, '/public/assets/profiles/default-avatar.webp'), -- ekapass
 
-('seller', 'seller@example.com', '$2y$10$G9EnarkIR0T7KzHMZg8uLetTlFjfvHlok.f6rDgw0sOQevItQvveW', 'SELLER', 'Jakarta Selatan', 100000), -- sellerpass
-('Sally Seller', 'sally@example.com', '$2y$10$wVqtsVf6GfHWoda5TXwkxu7PZSHdDTvB9lACMKMLAopbdE6uqErKi', 'SELLER', 'Jakarta', 200000), -- sallypass
-('Tom Seller', 'tom@example.com', '$2y$10$JodYRD1R8An./reyZEweU.jEwARnJGBgxurIAXCeNtb9zcWOCWdBa', 'SELLER', 'Bandung', 250000), -- tompass
-('Nina Seller', 'nina@example.com', '$2y$10$dYk3iYuUOmhV1xkjHpKY1Oin.aWJecYiicB3m4dXVFPqVij.o1sYa', 'SELLER', 'Bali', 180000), -- ninapass
-('Rudi Seller', 'rudi@example.com', '$2y$10$Woldad0TXD8Vq3nuOL5vpOE3az8IPj17xWkgMAixNfKlecJgi67cO', 'SELLER', 'Semarang', 220000), -- rudipass
-('Vina Seller', 'vina@example.com', '$2y$10$MrSV6ZHx1uHRPdagegL1e.fgH3pcHAhIF7R2SnTlJ6VALnrY7jJ62', 'SELLER', 'Malang', 300000); -- vinapass
+('Sally Seller', 'sally@example.com', '$2y$10$wVqtsVf6GfHWoda5TXwkxu7PZSHdDTvB9lACMKMLAopbdE6uqErKi', 'SELLER', 'Jakarta', 200000, '/public/assets/profiles/default-avatar.webp'), -- sallypass
+('Tom Seller', 'tom@example.com', '$2y$10$JodYRD1R8An./reyZEweU.jEwARnJGBgxurIAXCeNtb9zcWOCWdBa', 'SELLER', 'Bandung', 250000, '/public/assets/profiles/default-avatar.webp'), -- tompass
+('Nina Seller', 'nina@example.com', '$2y$10$dYk3iYuUOmhV1xkjHpKY1Oin.aWJecYiicB3m4dXVFPqVij.o1sYa', 'SELLER', 'Bali', 180000, '/public/assets/profiles/default-avatar.webp'), -- ninapass
+('Rudi Seller', 'rudi@example.com', '$2y$10$Woldad0TXD8Vq3nuOL5vpOE3az8IPj17xWkgMAixNfKlecJgi67cO', 'SELLER', 'Semarang', 220000, '/public/assets/profiles/default-avatar.webp'), -- rudipass
+('Vina Seller', 'vina@example.com', '$2y$10$MrSV6ZHx1uHRPdagegL1e.fgH3pcHAhIF7R2SnTlJ6VALnrY7jJ62', 'SELLER', 'Malang', 300000, '/public/assets/profiles/default-avatar.webp'); -- vinapass
 
 -- 2️⃣ Store (10 stores, 1 per seller)
 INSERT INTO Store (user_id, store_name, store_description, store_logo_path, balance)
 VALUES
-(8, 'Sally Fresh', 'Toko bahan segar organik', 'Tom Seller__avatar.png', 50000),
-(9, 'Tom Tech', 'Toko gadget dan aksesoris', 'Tom Seller__avatar.png', 75000),
-(10, 'Nina Beauty', 'Kosmetik dan perawatan kulit', 'Tom Seller__avatar.png', 40000),
-(11, 'Rudi Gear', 'Peralatan outdoor dan camping', 'Tom Seller__avatar.png', 90000),
-(12, 'Vina Home', 'Perabot rumah tangga estetik', 'Tom Seller__avatar.png', 120000);
+(6, 'Sally Fresh', 'Toko bahan segar organik', '/public/assets/profiles/default-avatar.webp', 50000),
+(7, 'Tom Tech', 'Toko gadget dan aksesoris', '/public/assets/profiles/default-avatar.webp', 75000),
+(8, 'Nina Beauty', 'Kosmetik dan perawatan kulit', '/public/assets/profiles/default-avatar.webp', 40000),
+(9, 'Rudi Gear', 'Peralatan outdoor dan camping', '/public/assets/profiles/default-avatar.webp', 90000),
+(10, 'Vina Home', 'Perabot rumah tangga estetik', '/public/assets/profiles/default-avatar.webp', 120000);
 
 -- 4️⃣ Product (10 products)
 INSERT INTO Product (store_id, product_name, description, price, stock, main_image_path)
