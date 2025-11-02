@@ -1087,6 +1087,7 @@ ul {
 
 /* PAGE : PRODUCT MANAGEMENT */
 
+
 .pm-container {
   /* border: 2px solid black; */
   display: flex;
@@ -1417,10 +1418,6 @@ ul {
   min-width: 420px;
 }
 
-.pm-button-edit, .pm-button-delete {
- margin-right: 10px;
- /* border: 2px solid black; */
-}
 
 .pm-pagination {
   margin-top: 50px;
@@ -1466,6 +1463,43 @@ ul {
   align-items: center; */
 }
 
+.pm-modal-bg {
+  display: none;
+  position: fixed;
+  z-index: 9999;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.4);
+  justify-content: center;
+  align-items: center;
+}
+
+.pm-modal-content {
+  background-color: white;
+  border-radius: 12px;
+  padding: 30px;
+  width: 500px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+}
+
+.pm-search-results-table-container {
+  border: 2px solid black;
+  display: none;
+}
+
+
+.pm-button-edit, .pm-button-delete {
+ margin-right: 10px;
+ /* border: 2px solid black; */
+}
+
+#pm-button-delete-icon {
+  background-color: transparent;
+  /* border: 2px solid black; */
+  padding: 0px;
+}
 
 /* END PAGE : productManagement */
 

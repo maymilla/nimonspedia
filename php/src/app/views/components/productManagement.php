@@ -41,7 +41,7 @@
             </div>
             <a href="/seller/products/create" class="pm-button-add-product">Add Product</a>
         </div>
-        <table class="pm-content-table">
+        <table class="pm-content-table" id="pm-table">
             <thead>
                 <tr>
                     <th>Thumbnail</th>
@@ -82,9 +82,11 @@
                         <form action='/seller/products/{$productId}/edit' method='GET' class='pm-button-edit'>
                             <input type='image' src='/public/assets/images/icons/edit-icon.png' alt='Edit' width='20' height='20'/>
                         </form>
-                        <form action='/productmanagement/delete' method='POST' class='pm-button-delete' style=''>
+                        <form action='/productmanagement/delete' method='POST' class='pm-button-delete' id='pm-button-delete'>
                             <input type='hidden' name='product_id' value='{$productId}'/>
-                            <input type='image' src='/public/assets/images/icons/delete-icon.png' alt='Delete' width='20' height='20'/>
+                            <button type='button' id='pm-button-delete-icon' onclick='confirmDelete(event)'>
+                                <img src='/public/assets/images/icons/delete-icon.png' alt='Delete' width='20' height='20'/>
+                            </button>
                         </form>
                         </td>";
                     echo "</tr>";
@@ -97,6 +99,19 @@
         </div>
     </div>
 </div>
+
+<!-- Modal -->
+ <div class="pm-modal-bg" id="pm-modal-bg"> 
+<div id="pm-confirmModal" class="pm-modal-content">
+<h3>Konfirmasi Hapus</h3>
+<p>Apakah kamu yakin ingin menghapus produk ini?</p>
+<div class="modal-actions">
+    <button id="pm-cancelBtn" >Batal</button>
+    <button id="pm-confirmBtn" >Hapus</button>
+</div>
+</div>
+</div>
+
 
 <script>
 
@@ -262,7 +277,7 @@
 
     // live search ajax 
     const searchInput = document.querySelector('.pm-search-input');
-    const tableBody = document.getElementById('pm-table-body');
+    const tableBody = document.getElementById('pm-table');
 
     searchInput.addEventListener('keyup', function() {
 
@@ -285,6 +300,38 @@
         xhr.send()
 
     })
+
+
+    // MODAL 
+    const pmDeleteBtn = document.getElementById('pm-button-delete-icon');
+    const pmConfirmModal = document.getElementById('pm-modal-bg');
+    const pmCancelBtn = document.getElementById('pm-cancelBtn');
+    const pmConfirmBtn = document.getElementById('pm-confirmBtn');
+    const deleteForm = document.getElementById('pm-button-delete');
+
+    // console.log(pmConfirmModal);
+    // console.log(pmDeleteBtn);
+    // console.log(pmCancelBtn);
+    // console.log(pmConfirmBtn);
+    // console.log(deleteForm);
+
+    pmDeleteBtn.addEventListener("click", () => {
+        pmConfirmModal.style.display = "flex";
+    });
+
+    pmCancelBtn.addEventListener("click", function() {
+        pmConfirmModal.style.display = "none";
+    });
+
+    pmConfirmBtn.addEventListener("click", function() {
+        deleteForm.submit();
+    });
+
+    window.addEventListener("click", (event) => {
+    if (event.target === pmConfirmModal) {
+        pmConfirmModal.style.display = "none";
+    }
+    });
 
 
 </script>

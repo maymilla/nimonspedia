@@ -1,7 +1,9 @@
+
 <?php
 // Loop data ke tabel
 foreach ($products as $item) {
     $priceFormatted = "Rp" . number_format($item['price'], 0, ',', '.');
+    $productId = $item['product_id'];
     switch ($item['stock']) {
         case ($item['stock'] > 10):
             $status = "<span class='pm-status-in-stock'>Tersedia</span>";
@@ -22,13 +24,17 @@ foreach ($products as $item) {
     echo "<td>{$item['stock']}</td>";
     echo "<td>{$status}</td>";
     echo "<td>
-        <form action='/seller/products/{$item['product_id']}/edit' method='GET' class='pm-button-edit'>
-            <input type='image' src='/public/assets/edit-icon.png' alt='Edit' width='20' height='20'/>
+        <form action='/seller/products/{$productId}/edit' method='GET' class='pm-button-edit'>
+            <input type='image' src='/public/assets/images/icons/edit-icon.png' alt='Edit' width='20' height='20'/>
         </form>
-        <form action='/seller/products/delete/{$item['product_id']}' method='POST' class='pm-button-delete' style=''>
-            <input type='image' src='/public/assets/delete-icon.png' alt='Delete' width='20' height='20'/>
+        <form action='/productmanagement/delete' method='POST' class='pm-button-delete' id='pm-button-delete'>
+            <input type='hidden' name='product_id' value='{$productId}'/>
+            <button type='button' id='pm-button-delete-icon' onclick='confirmDelete(event)'>
+                <img src='/public/assets/images/icons/delete-icon.png' alt='Delete' width='20' height='20'/>
+            </button>
         </form>
         </td>";
     echo "</tr>";
 }
 ?>
+
