@@ -19,5 +19,5 @@
   <?php if ($stock > 0): ?>
     <p class="product-stock">Tersedia <?= $stock ?> pcs</p>
   <?php endif; ?>
-  <p class="product-store"> <?php echo $store; ?> </p>
+  <p class="product-store"> <?php echo $storeName; ?> </p>
 </div>

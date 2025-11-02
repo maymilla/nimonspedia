@@ -108,7 +108,7 @@ $paginationData = $pagination ?? ['page' => 1, 'perPage' => 18, 'totalPages' => 
             $name = htmlspecialchars($p['product_name'] ?? '');
             $price = htmlspecialchars($p['price'] ?? 0);
             $stock = htmlspecialchars($p['stock'] ?? 0);
-            $store = htmlspecialchars($p['store_name'] ?? '');
+            $storeName = htmlspecialchars($p['store_name'] ?? '');
             $category = $p['category_name'] ?? '';
             
             include(__DIR__ . '/../components/productCard.php'); 
