@@ -29,6 +29,11 @@ class Router {
         $this->get('/api/shoppingcart/count', 'ShoppingCartController@count');
         $this->put('/api/shoppingcart/{id}', 'ShoppingCartController@update');
         $this->delete('/api/shoppingcart/{id}', 'ShoppingCartController@remove');
+        $this->patch('/api/shoppingcart/{id}/selection', 'ShoppingCartController@updateSelection');
+        $this->patch('/api/shoppingcart/selection/all', 'ShoppingCartController@updateAllSelection');
+        $this->post('/api/topup', 'TopupController@topup');
+        $this->get('/api/orderhistory/detail', 'OrderHistoryController@detail');
+        $this->post('/api/orderhistory/confirm', 'OrderHistoryController@confirmDelivery');
         
         // Authenticated routes (auth required)
         $this->get('/logout', 'AuthController@logout');

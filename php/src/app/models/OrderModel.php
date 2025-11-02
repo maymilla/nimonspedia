@@ -39,7 +39,7 @@ class OrderModel {
         $sql = "SELECT o.*, s.store_name, s.store_logo_path, u.name as buyer_name
                 FROM orders o
                 JOIN store s ON o.store_id = s.store_id
-                JOIN \"user\" u ON o.buyer_id = u.user_id
+                JOIN \"User\" u ON o.buyer_id = u.user_id
                 WHERE o.order_id = ?";
         $stmt = $this->db->query($sql, [$orderId]);
         return $stmt->fetch();
@@ -51,5 +51,37 @@ class OrderModel {
                 JOIN product p ON oi.product_id = p.product_id
                 WHERE oi.order_id = ?";
         return $this->db->query($sql, [$orderId])->fetchAll();
+    }
+
+    public function getOrdersByBuyerAndStatus($buyerId, $status = null) {
+        if ($status && $status !== 'all') {
+            $sql = "SELECT o.*, s.store_name, s.store_logo_path,
+                    COUNT(oi.order_item_id) as item_count
+                    FROM orders o
+                    JOIN store s ON o.store_id = s.store_id
+                    LEFT JOIN order_items oi ON o.order_id = oi.order_id
+                    WHERE o.buyer_id = ? AND o.status = ?
+                    GROUP BY o.order_id, s.store_name, s.store_logo_path
+                    ORDER BY o.created_at DESC";
+            return $this->db->query($sql, [$buyerId, $status])->fetchAll();
+        } else {
+            return $this->getOrdersByBuyer($buyerId);
+        }
+    }
+
+    public function confirmDelivery($orderId) {
+        $sql = "UPDATE orders 
+                SET status = 'received', received_at = CURRENT_TIMESTAMP
+                WHERE order_id = ? AND status = 'on_delivery'";
+        return $this->db->query($sql, [$orderId]);
+    }
+
+    public function needsDeliveryConfirmation($orderId) {
+        $sql = "SELECT * FROM orders 
+                WHERE order_id = ? 
+                AND status = 'on_delivery' 
+                AND delivery_time < CURRENT_TIMESTAMP";
+        $stmt = $this->db->query($sql, [$orderId]);
+        return $stmt->fetch() !== false;
     }
 }
