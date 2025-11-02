@@ -1,5 +1,7 @@
 <?php
 
+require_once __DIR__ . '/../utils/toast.php';
+
 class SellerProductController extends BaseController {
     private $productModel;
     private $userModel;
@@ -178,17 +180,34 @@ class SellerProductController extends BaseController {
                 $_SESSION['success'] = 'Produk berhasil ditambahkan!';
                 $ok = $this->categoryModel->addProductCategory((int)($_POST['category_id'] ?? 0), $product_id);
                 error_log("DEBUG: addProductCategory returned = " . var_export($ok, true));
-                
+                $this->render('product/add', [
+                    'title' => 'Tambah Produk',
+                    'errors' => $errors,
+                    'notification' => 'Produk berhasil ditambahkan!',
+                    'notification_type' => 'success'
+                ]);
+                // echo "<script>
+                //     setTimeout(() => { window.location.href = '/productmanagement'; }, 1500);
+                // </script>";
+                error_log("DEBUG: SEBELUM EXIT");
+                exit();
             } else {
                 $errors[] = "Gagal menyimpan produk ke database";
                 $this->render('product/add', [
                     'title' => 'Tambah Produk',
-                    'errors' => $errors
+                    'errors' => $errors,
+                    'notification' => 'Gagal menyimpan produk ke database',
+                    'notification_type' => 'error'
                 ]);
+                exit();
             }
 
-            // redirect ke halaman product management 
-            $this->redirect('/productmanagement');
+            // echo "<script>
+            //     setTimeout(() => { window.location.href = '/productmanagement'; }, 1500);
+            //     </script>";
+
+            // // redirect ke halaman product management 
+            // $this->redirect('/productmanagement');
 
         } catch (Exception $e) {
             error_log("Error adding product: " . $e->getMessage());
@@ -307,18 +326,27 @@ class SellerProductController extends BaseController {
                 $_SESSION['success'] = 'Produk berhasil diperbarui!';
                 error_log("".(int)($_POST['category_id'] ?? 0) . $id );
                 $ok = $this->categoryModel->updateCategoryByProductId((int)($_POST['category_id'] ?? 0), $id);
-                // $this->redirect('/seller/products');
-
-                // redirect ke halaman product management
-                $this->redirect('/productmanagement');
+                $this->render('product/edit', [
+                    'title' => 'Edit Produk',
+                    'errors' => $errors,
+                    'notification' => 'Produk berhasil diperbarui!',
+                    'notification_type' => 'success',
+                    'product' => array_merge($product, $_POST),
+                    'product_id' => $id
+                ]);
+                error_log("DEBUG: SEBELUM EXIT");
+                exit();
             } else {
                 $errors[] = "Gagal memperbarui produk";
                 $this->render('product/edit', [
                     'title' => 'Edit Produk',
                     'errors' => $errors,
+                    'notification' => 'Gagal memperbarui produk',
+                    'notification_type' => 'error',
                     'product' => array_merge($product, $_POST),
                     'product_id' => $id
                 ]);
+                exit();
             }
 
         } catch (Exception $e) {

@@ -1,17 +1,47 @@
 <?php
-if ($_SERVER["REQUEST_METHOD"] === "POST") {
-    $errors = $errors ?? [];
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+  $product_name = trim($_POST['product_name'] ?? '');
+  $description  = trim($_POST['description'] ?? '');
+  $category_id  = trim($_POST['category_id'] ?? '');
+  $price        = $_POST['price'] ?? '';
+  $stock        = $_POST['stock'] ?? '';
+  $main_image_path = $_FILES['main_image_path'] ?? null;
 
-    $product_name = trim($_POST["product_name"] ?? "");
-    $description = trim($_POST["description"] ?? "");
-    $category_id = $_POST["category_id"] ?? "";
-    $price = $_POST["price"] ?? "";
-    $stock = $_POST["stock"] ?? "";
-    $main_image_path = $_FILES["main_image_path"] ?? null;
+  if ($product_name === '') {
+    $errors[] = "Nama produk wajib diisi.";
+  } elseif (strlen($product_name) > 200) {
+    $errors[] = "Nama produk maksimal 200 karakter.";
+  }
 
-    if ($product_name === "" || $description === "" || $category_id === "" || $price === "" || $stock === "") {
-        $errors[] = "Semua field wajib diisi.";
+  if (strlen(strip_tags($description)) > 1000) {
+    $errors[] = "Deskripsi maksimal 1000 karakter.";
+  }
+
+  if ($category_id === '') {
+    $errors[] = "Kategori wajib dipilih.";
+  }
+
+  if (!is_numeric($price) || $price < 1000) {
+    $errors[] = "Harga minimal 1000 dan harus berupa angka.";
+  }
+
+  if (!is_numeric($stock) || $stock < 0) {
+    $errors[] = "Stok tidak boleh negatif dan harus berupa angka.";
+  }
+
+  if ($main_image_path && $main_image_path['error'] !== UPLOAD_ERR_NO_FILE) {
+    if ($main_image_path['error'] === UPLOAD_ERR_OK) {
+      if ($main_image_path['size'] > 2 * 1024 * 1024) {
+        $errors[] = "Ukuran foto maksimal 2MB.";
+      }
+    } else {
+      $errors[] = "Terjadi kesalahan saat upload foto.";
     }
+  }
+
+  if (empty($errors)) {
+      $success = true;
+  }
 }
 ?>
 
@@ -20,7 +50,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 <head>
 <meta charset="UTF-8">
 <title>Tambah Produk</title>
-<link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
 <style>
   .preview img { max-width: 200px; display:block; margin-top:8px; }
 </style>
@@ -42,12 +71,13 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <div style="color:green;">Produk berhasil ditambahkan</div>
   <?php endif; ?>
 
-  <form id="productForm" method="POST" enctype="multipart/form-data" action="/seller/products/add">
+  <form id="productForm" method="POST" enctype="multipart/form-data" action="/seller/products/create">
     <label>Nama Produk</label>
     <input type="text" name="product_name" maxlength="200" value="<?= htmlspecialchars($_POST['product_name'] ?? '') ?>">
 
     <label>Deskripsi</label>
     <div id="editor" style="height:150px;"><?= $_POST['description'] ?? '' ?></div>
+    <div class="char-counter" id="charCounter">0 / 1000 karakter</div>
     <textarea name="description" id="hiddenDesc" style="display:none;"><?= htmlspecialchars($_POST['description'] ?? '') ?></textarea>
 
     <label>Kategori</label>
@@ -95,13 +125,39 @@ const preview = document.getElementById('preview');
 const changePhoto = document.getElementById('changePhoto');
 const saveBtn = document.getElementById('saveBtn');
 const categorySelect = document.querySelector("select[name='category_id']");
+const charCounter = document.getElementById('charCounter');
 
 // init Quill
 const quill = new Quill('#editor', { theme: 'snow' });
+function updateCharCounter() {
+  const text = quill.getText();
+  const length = text.trim().length;
+  charCounter.textContent = `${length} / 1000 karakter`;
+  
+  if (length > 1000) {
+    charCounter.classList.add('error');
+    charCounter.classList.remove('warning');
+  } else if (length > 900) {
+    charCounter.classList.add('warning');
+    charCounter.classList.remove('error');
+  } else {
+    charCounter.classList.remove('warning', 'error');
+  }
+}
+
+quill.on('text-change', updateCharCounter);
+updateCharCounter();
 
 fotoInput.addEventListener('change', e => {
   const file = e.target.files[0];
   if (!file) return;
+  if (e.target.files.length > 1) {
+    alert("Hanya boleh upload 1 foto");
+    fotoInput.value = "";
+    preview.innerHTML = "";
+    changePhoto.style.display = "none";
+    return;
+  }
   if (file.size > 2 * 1024 * 1024) {
     alert("Ukuran foto maksimal 2MB");
     fotoInput.value = "";
@@ -126,10 +182,15 @@ form.addEventListener('submit', e => {
   const price = Number(form.price.value || 0);
   const stock = Number(form.stock.value || 0);
   const category = categorySelect ? categorySelect.value : "";
+  const description = quill.getText().trim();
 
   if (!product_name || product_name.length > 200) {
     e.preventDefault();
     return alert("Nama produk wajib diisi (max 200)");
+  }
+  if (description.length > 1000) {
+    e.preventDefault();
+    return alert("Deskripsi maksimal 1000 karakter");
   }
   if (!category) {
     e.preventDefault();
@@ -143,6 +204,13 @@ form.addEventListener('submit', e => {
     e.preventDefault();
     return alert("Stok minimal 0");
   }
+  const file = fotoInput.files[0];
+  if (file) {
+    if (file.size > 2 * 1024 * 1024) {
+      e.preventDefault();
+      return alert("Ukuran foto maksimal 2MB");
+    }
+  }
 
   document.getElementById('hiddenDesc').value = quill.root.innerHTML;
   saveBtn.disabled = true;
@@ -150,6 +218,11 @@ form.addEventListener('submit', e => {
 
   form.submit();
 });
+
+document.querySelector(".cancel").addEventListener("click", () => {
+  window.location.href = "/productmanagement";
+});
+
 </script>
 </body>
 </html>

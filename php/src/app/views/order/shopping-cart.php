@@ -221,7 +221,9 @@ $isEmpty = empty($cartGroups);
     }
 
     // Update cart badge
-    updateCartBadge();
+    if (window.NimonspediaApp && NimonspediaApp.updateCartBadge) {
+      NimonspediaApp.updateCartBadge();
+    }
   }
 
   // Format currency
@@ -488,29 +490,6 @@ $isEmpty = empty($cartGroups);
       itemToDelete = null;
     }
   });
-
-  // Update cart badge
-  function updateCartBadge() {
-    const cartBadge = document.getElementById('cart-badge');
-    if (cartBadge) {
-      const xhr = new XMLHttpRequest();
-      xhr.open('GET', '/api/shoppingcart/count', true);
-      
-      xhr.onload = function() {
-        if (xhr.status === 200) {
-          const count = xhr.responseText;
-          cartBadge.textContent = count;
-          if (parseInt(count) > 0) {
-            cartBadge.style.display = 'flex';
-          } else {
-            cartBadge.style.display = 'none';
-          }
-        }
-      };
-      
-      xhr.send();
-    }
-  }
 
   // Save checkbox state to database
   function saveCheckboxState(cartId, isSelected) {

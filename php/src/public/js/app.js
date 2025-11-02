@@ -1,4 +1,57 @@
+window.NimonspediaApp = window.NimonspediaApp || {};
 
+NimonspediaApp.updateCartBadge = function() {
+    const cartBadge = document.getElementById('cart-badge');
+    if (cartBadge) {
+        const xhr = new XMLHttpRequest();
+        xhr.open('GET', '/api/shoppingcart/count', true);
+        
+        xhr.onload = function() {
+            if (xhr.status === 200) {
+                const count = xhr.responseText;
+                cartBadge.textContent = count;
+                cartBadge.style.display = parseInt(count) > 0 ? 'flex' : 'none';
+            }
+        };
+        
+        xhr.onerror = function() {
+            console.error('Failed to update cart badge');
+        };
+        
+        xhr.send();
+    }
+};
 
+NimonspediaApp.updateBalance = function() {
+    const balanceDisplay = document.getElementById('balance-display');
+    if (balanceDisplay) {
+        const xhr = new XMLHttpRequest();
+        xhr.open('GET', '/api/balance', true);
+        
+        xhr.onload = function() {
+            if (xhr.status === 200) {
+                const response = JSON.parse(xhr.responseText);
+                const balance = response.balance;
+                balanceDisplay.textContent = 'Balance: Rp ' + parseInt(balance).toLocaleString('id-ID');
+            }
+        };
+        
+        xhr.onerror = function() {
+            console.error('Failed to update balance');
+        };
+        
+        xhr.send();
+    }
+};
 
+NimonspediaApp.formatCurrency = function(amount) {
+    return 'Rp' + parseInt(amount).toLocaleString('id-ID');
+};
 
+if (document.getElementById('cart-badge')) {
+    NimonspediaApp.updateCartBadge();
+}
+
+if (document.getElementById('balance-display')) {
+    NimonspediaApp.updateBalance();
+}

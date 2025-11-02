@@ -227,5 +227,19 @@ class ProfileController extends BaseController {
         ]);
     }
 
+    public function getBalance() {
+        header('Content-Type: application/json');
+        
+        if (!isset($_SESSION['user_id'])) {
+            echo json_encode(['error' => 'Unauthorized']);
+            return;
+        }
+
+        $userId = $_SESSION['user_id'];
+        $balance = $this->userModel->getBalanceByUserId($userId);
+        
+        echo json_encode(['balance' => $balance]);
+    }
+
 }
 ?>
