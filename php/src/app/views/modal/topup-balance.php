@@ -197,12 +197,7 @@
           alert('Top-up berhasil! Balance Anda sekarang: ' + formatCurrency(response.newBalance));
           closeModal();
           
-          // Update balance without page reload
-          if (window.NimonspediaApp && NimonspediaApp.updateBalance) {
-            NimonspediaApp.updateBalance();
-          } else {
-            window.location.reload();
-          }
+          window.location.reload();
         } else {
           alert('Error: ' + response.message);
           confirmBtn.disabled = false;
