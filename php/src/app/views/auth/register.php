@@ -103,12 +103,17 @@ const registerForm = document.getElementById("auth-card");
 const registerTextarea = document.getElementById('registerHiddenArea');
 
 registerForm.addEventListener("submit", function(e) {
-  registerTextarea.value = registerQuill.root.innerHTML;
-  if (registerTextarea.value.replace(/<[^>]*>?/gm, '').trim() === "") {
-    e.preventDefault();
-    alert("Deskripsi tidak boleh kosong!");
+  const isSeller = document.querySelector('input[name="role"]:checked').value === 'SELLER';
+  
+  if (isSeller) {
+    registerTextarea.value = registerQuill.root.innerHTML;
+    if (registerTextarea.value.replace(/<[^>]*>?/gm, '').trim() === "") {
+      e.preventDefault();
+      alert("Deskripsi tidak boleh kosong!");
+      return;
+    }
+    console.log(registerQuill.root.innerHTML);
   }
-  console.log(registerQuill.root.innerHTML);
 })
 
 </script>

@@ -1,7 +1,7 @@
 <?php
 $isEmpty = empty($checkoutGroups);
 include __DIR__ . '/../modal/topup-balance.php';
-
+requireBuyer();
 ?>
 
 <div class="shopping-cart-page">

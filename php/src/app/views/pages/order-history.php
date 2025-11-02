@@ -1,3 +1,6 @@
+<?php
+    requireBuyer();
+?>
 <div class="order-history-page">
     <div class="order-history-container">
         <h1 class="order-history-title">Riwayat Pesanan</h1>

@@ -1,3 +1,6 @@
+<?php
+    requireSeller();
+?>
 <div class="order-mgmt-page">
     <div class="order-mgmt-container">
         <h1 class="order-mgmt-title">Kelola Pesanan - <?= htmlspecialchars($storeName) ?></h1>

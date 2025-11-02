@@ -1,5 +1,6 @@
 <?php
 $isEmpty = empty($cartGroups);
+requireBuyer();
 ?>
 
 <div class="shopping-cart-page">
