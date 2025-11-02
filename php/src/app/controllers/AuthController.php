@@ -132,6 +132,18 @@ class AuthController extends BaseController {
             exit();
         }
 
+        // validasi password 
+        $error = validatePassword($password);
+        if ($error) {
+            $this->render('auth/register', [
+                'notification' => $error[0],
+                'notification_type' => 'error',
+                'title' => 'Register - Nimonspedia',
+                'hideNavbar' => true
+            ]);
+            exit();
+        }
+
         // cek apakah password dan confirm password sama
         if ($password !== $confirmPassword) {
             $this->render('auth/register', [
