@@ -34,6 +34,10 @@ class Router {
         $this->post('/api/topup', 'TopupController@topup');
         $this->get('/api/orderhistory/detail', 'OrderHistoryController@detail');
         $this->post('/api/orderhistory/confirm', 'OrderHistoryController@confirmDelivery');
+        $this->get('/api/ordermanagement/detail', 'OrderManagementController@detail');
+        $this->post('/api/ordermanagement/approve', 'OrderManagementController@approve');
+        $this->post('/api/ordermanagement/reject', 'OrderManagementController@reject');
+        $this->post('/api/ordermanagement/setdelivery', 'OrderManagementController@setDelivery');
         
         // Authenticated routes (auth required)
         $this->get('/logout', 'AuthController@logout');
@@ -93,6 +97,10 @@ class Router {
     
     public function delete($path, $handler) {
         $this->addRoute('DELETE', $path, $handler);
+    }
+    
+    public function patch($path, $handler) {
+        $this->addRoute('PATCH', $path, $handler);
     }
     
     private function addRoute($method, $path, $handler) {
