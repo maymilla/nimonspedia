@@ -20,8 +20,10 @@
         ?>
         <div class="avatar-container">
             <div class="avatar-container-2">
-                 <?php if (isset($avatarpath)): ?>
-                    <img src="<?php echo $avatarpath; ?>"/>
+                <?php if (isset($_SESSION['avatar_path'])): ?>
+                    <img src="<?php echo $_SESSION['avatar_path']; ?>"/>
+                <?php else: ?>
+                    <img src="/public/assets/images/profiles/default-avatar.webp"/>
                 <?php endif; ?>
             </div>
             <a href="#edit-avatar-form" class="profile-change-container">change avatar</a>

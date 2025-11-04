@@ -23,7 +23,7 @@ include __DIR__ . '/../modal/topup-balance.php';
             <?php if (isset($_SESSION['avatar_path'])): ?>
                 <img src="<?php echo $_SESSION['avatar_path']; ?>"/>
             <?php else: ?>
-                <img src="/public/assets/profiles/images/default-avatar.png"/>
+                <img src="/public/assets/images/profiles/default-avatar.webp"/>
             <?php endif; ?>
 
         </div>
