@@ -28,7 +28,7 @@
             <?php if (isset($_SESSION['avatar_path'])): ?>
                 <img src="<?php echo $_SESSION['avatar_path']; ?>"/>
             <?php else: ?>
-                <span><?php echo strtoupper(substr($_SESSION['username'], 0, 2)); ?></span>
+                <img src="/public/assets/images/profiles/default-avatar.webp"/>
             <?php endif; ?>
         </div>
         <div class="dropdown-menu" id="Dropdown">

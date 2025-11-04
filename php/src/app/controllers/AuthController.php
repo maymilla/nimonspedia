@@ -97,6 +97,8 @@ class AuthController extends BaseController {
         $_SESSION['notification'] = 'Login successful! Welcome to Nimonspedia';
         $_SESSION['notification_type'] = 'success';
 
+        // $_SESSION['avatar_path'] = $avatarPath;
+
         if ($role === 'BUYER') {
             $this->setSession($userid, $username, $role, $email, null, null, null, $avatarPath, null, null, null, null);
             header('Location: /discover');
@@ -174,6 +176,7 @@ class AuthController extends BaseController {
 
                 $avatarPath = '/public/assets/images/profiles/' . $newFileName;
                 $this->userModel->updateAvatar($user_id, $avatarPath);
+
             }
             
             // simpan data toko ke database
@@ -181,7 +184,7 @@ class AuthController extends BaseController {
 
         }
             
-        $defaultAvatarPath = "/public/assets/default-avatar.webp";
+        $defaultAvatarPath = "/public/assets/images/profiles/default-avatar.webp";
         $store_id = $this->userModel->getStoreIdByUserId($user_id);
 
         // untuk seller, ambil semua data store yang diperlukan
@@ -203,7 +206,7 @@ class AuthController extends BaseController {
                 'products' => $products
             ]);
         } else { // seller
-            $this->setSession($user_id, $username, $role, $email, $store_id, $store_name, $store_description, $destPath, $productCount, $pendingOrdersCount, $lowStockCount, $storeBalance);
+            $this->setSession($user_id, $username, $role, $email, $store_id, $store_name, $store_description, $defaultAvatarPath, $productCount, $pendingOrdersCount, $lowStockCount, $storeBalance);
             $this->render('components/dashboard', [
                 'notification' => 'Registration successful! Welcome to Nimonspedia',
                 'notification_type' => 'success',

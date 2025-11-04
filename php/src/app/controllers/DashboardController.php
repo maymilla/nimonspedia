@@ -86,6 +86,8 @@ class DashboardController extends BaseController {
             $avatarPath = '/public/assets/images/profiles/' . $newFileName;
             $this->userModel->updateAvatar($userid, $avatarPath);
             $this->userModel->updateStoreLogoPath($userid, $avatarPath);
+
+            $_SESSION['avatar_path'] = $avatarPath;
         }
 
 
