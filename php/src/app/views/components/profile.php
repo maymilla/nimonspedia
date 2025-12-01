@@ -92,6 +92,27 @@
             </form>
         </div>
     </div>
+    <div class="profile-confirm-toggle">
+        <div id="edit-password-title" class="profile-edit-title">Notification Settings</div>
+        <form action="#profile-confirm-toggle" method="POST" class="profile-notif-toggle-form">
+            <div class="profile-notif-toggle-description">
+                <label class="profile-notif-label" for="notif_chat">Chat Notification</label>
+                <input class="profile-notif-checkbox" type="checkbox" id="notif_chat" name="notif_chat" value="1">
+            </div>
+
+            <div class="profile-notif-toggle-description">
+                <label  class="profile-notif-label" for="notif_lelang">Auction Notification</label>
+                <input class="profile-notif-checkbox" type="checkbox" id="notif_lelang" name="notif_lelang" value="1">
+            </div>
+
+            <div class="profile-notif-toggle-description">
+                <label class="profile-notif-label" for="notif_pesanan">Order Notification</label>
+                <input class="profile-notif-checkbox" type="checkbox" id="notif_pesanan" name="notif_pesanan" value="1">
+            </div>
+
+            <button type="submit" class="profile-edit-button">Save</button>
+        </form>
+    </div>
 </div>
 
 <!-- Modal -->
@@ -101,7 +122,7 @@
 <p>Apakah kamu yakin ingin mengubah password?</p>
 <div class="modal-actions">
     <button id="pm-cancelBtn" >Batal</button>
-    <button id="pm-confirmBtn" >Hapus</button>
+    <button id="pm-confirmBtn" >Ya</button>
 </div>
 </div>
 </div>
