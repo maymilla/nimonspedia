@@ -1,0 +1,277 @@
+#root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100vh;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.chat-container {
+  display: flex;
+  height: 100vh;
+  background: #f0f4f0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+/* Sidebar */
+.chat-list {
+  width: 320px;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+  box-shadow: 4px 0 24px rgba(0, 0, 0, 0.1);
+  overflow-y: auto;
+}
+
+.chat-header {
+  padding: 20px;
+  font-weight: 700;
+  font-size: 24px;
+  background: #2d6a4f;
+  color: white;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.room {
+  padding: 16px 20px;
+  cursor: pointer;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+  display: flex;
+  justify-content: space-between;
+  position: relative;
+}
+
+.room::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  width: 4px;
+  background: #2d6a4f;
+  transform: scaleY(0);
+  transition: transform 0.3s ease;
+}
+
+.room:hover {
+  background: #e8f5e9;
+}
+
+.room:hover::before {
+  transform: scaleY(1);
+}
+
+.room-name {
+  font-weight: 600;
+  font-size: 15px;
+  color: #2d3748;
+  margin-bottom: 4px;
+}
+
+.room-preview {
+  font-size: 13px;
+  color: #718096;
+  margin-top: 4px;
+}
+
+.timestamp {
+  font-size: 11px;
+  color: #a0aec0;
+  font-weight: 500;
+}
+
+/* Chat room */
+.chat-room {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: white;
+  overflow: hidden;
+}
+
+.chat-title {
+  padding: 20px 24px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  font-weight: 600;
+  font-size: 18px;
+  background: white;
+  color: #2d3748;
+}
+
+.messages {
+  flex: 1;
+  padding: 24px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: #f7fafc;
+}
+
+/* Bubble */
+.message {
+  max-width: 70%;
+  padding: 12px 16px;
+  border-radius: 16px;
+  font-size: 14px;
+  line-height: 1.5;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  animation: slideIn 0.3s ease;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.left {
+  background: white;
+  align-self: flex-start;
+  border-bottom-left-radius: 4px;
+  color: #2d3748;
+}
+
+.right {
+  background: #52b788;
+  align-self: flex-end;
+  border-bottom-right-radius: 4px;
+  color: white;
+}
+
+/* Input */
+.error-message {
+  color: #ff4d4f; 
+  font-size: 10px; 
+  font-weight: 500; 
+}
+
+.input-area {
+  display: grid;
+  padding: 16px;
+  gap: 8px;
+  background: white;
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.input-and-button {
+  display: flex;
+  gap: 12px;
+}
+
+.input-area input {
+  flex: 1;
+  padding: 12px 16px;
+  border: 2px solid #e2e8f0;
+  border-radius: 12px;
+  font-size: 14px;
+  transition: all 0.3s ease;
+  outline: none;
+  background: white;
+  color: black;
+}
+
+.input-area input:focus {
+  box-shadow: 0 0 0 3px rgba(82, 183, 136, 0.1);
+}
+
+button {
+  padding: 12px 24px;
+  background: #2d6a4f;
+  color: white;
+  border: none;
+  cursor: pointer;
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+button:hover {
+  background: #1b4332;
+}
+
+button:active {
+  transform: scale(0.98);
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(45, 106, 79, 0.3);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(45, 106, 79, 0.5);
+}
+
+/* Responsif */
+@media screen and (max-width: 700px) {
+  .chat-list {
+    width: 100px;
+  }
+
+  .room-preview {
+    display: none;
+  }
+}
+
+@media screen and (max-width: 500px) {
+  .chat-container {
+    background: white;
+  }
+  
+  .chat-list {
+    width: 80px;
+    flex-shrink: 0;
+  }
+
+  .chat-header {
+    font-size: 12px;
+    padding: 12px 8px;
+    text-align: center;
+  }
+
+  .room {
+    padding: 12px 8px;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .room-name {
+    font-size: 11px;
+    word-break: break-word;
+  }
+
+  .timestamp {
+    margin-top: 4px;
+  }
+
+  .chat-room {
+    margin: 8px 8px 8px 0;
+  }
+}
