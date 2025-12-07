@@ -2,8 +2,8 @@ services:
   # Nginx - Reverse Proxy & Static File Server
   nginx:
     build:
-      context: ./nginx
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: ./nginx/Dockerfile
     container_name: nimonspedia_nginx
     ports:
       - "8080:80"
@@ -13,7 +13,6 @@ services:
     depends_on:
       - php
       - node
-      - react
     networks:
       - nimonspedia_network
     restart: unless-stopped
@@ -67,23 +66,14 @@ services:
       timeout: 10s
       retries: 3
 
-  # React SPA - Build only
-  react:
-    build:
-      context: ./react
-      dockerfile: Dockerfile
-    container_name: nimonspedia_react
-    networks:
-      - nimonspedia_network
-
   # PostgreSQL Database
   db:
     image: postgres:16-alpine
     container_name: nimonspedia_db
     environment:
-      POSTGRES_DB: ${DB_NAME:-nimonspedia}
-      POSTGRES_USER: ${DB_USER:-nimonspedia_user}
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-nimonspedia_pass}
+      POSTGRES_DB: nimonspedia
+      POSTGRES_USER: nimonspedia_user
+      POSTGRES_PASSWORD: nimonspedia_pass
     ports:
       - "5432:5432"
     volumes:
@@ -93,7 +83,7 @@ services:
       - nimonspedia_network
     restart: unless-stopped
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-nimonspedia_user}"]
+      test: ["CMD-SHELL", "pg_isready -U nimonspedia_user -d nimonspedia"]
       interval: 10s
       timeout: 5s
       retries: 5
