@@ -140,3 +140,70 @@ VALUES
 (8, 5, 1, 600000, 600000),
 (9, 6, 2, 150000, 300000),
 (10, 7, 1, 90000, 90000);
+
+
+INSERT INTO Auctions (product_id, starting_price, current_price, min_increment, quantity, start_time, end_time, status)
+VALUES
+(2, 100000, NULL, 5000, 10, '2025-12-07 09:00:00', '2025-12-10 09:00:00', 'active'),
+(4, 200000, NULL, 10000, 5, '2025-12-08 10:00:00', '2025-12-12 10:00:00', 'scheduled'),
+(6, 150000, NULL, 5000, 8, '2025-12-07 11:00:00', '2025-12-11 11:00:00', 'active'),
+(8, 80000, NULL, 2000, 15, '2025-12-09 08:00:00', '2025-12-13 08:00:00', 'scheduled'),
+(10, 50000, NULL, 1000, 20, '2025-12-07 12:00:00', '2025-12-10 12:00:00', 'active');
+
+INSERT INTO Auction_Bids (auction_id, bidder_id, bid_amount)
+VALUES
+(1, 1, 105000),
+(1, 2, 110000),
+(1, 3, 115000),
+(3, 4, 155000),
+(3, 5, 160000),
+(5, 1, 51000),
+(5, 2, 52000);
+
+INSERT INTO Chat_Room (store_id, buyer_id)
+VALUES
+(1, 1),
+(2, 2),
+(3, 3),
+(4, 4),
+(5, 5);
+
+INSERT INTO Chat_Messages (store_id, buyer_id, sender_id, message_type, content)
+VALUES
+(1, 1, 1, 'text', 'Halo, ada stok produk ini?'),
+(1, 1, 6, 'text', 'Ya, stok tersedia.'),
+(2, 2, 2, 'text', 'Apakah bisa diskon?'),
+(2, 2, 7, 'text', 'Bisa, diskon 10% untuk hari ini.'),
+(3, 3, 3, 'text', 'Saya mau beli 2 item.'),
+(3, 3, 8, 'text', 'Baik, nanti kami kirim.'),
+(4, 4, 4, 'text', 'Apakah ukuran tersedia?'),
+(4, 4, 9, 'text', 'Tersedia semua ukuran.'),
+(5, 5, 5, 'text', 'Ada warna lain?'),
+(5, 5, 10, 'text', 'Ada, merah dan biru.');
+
+INSERT INTO Push_Subscriptions (user_id, endpoint, p256dh_key, auth_key)
+VALUES
+(1, 'https://push.example.com/endpoint1', 'key1', 'auth1'),
+(2, 'https://push.example.com/endpoint2', 'key2', 'auth2'),
+(3, 'https://push.example.com/endpoint3', 'key3', 'auth3'),
+(4, 'https://push.example.com/endpoint4', 'key4', 'auth4'),
+(5, 'https://push.example.com/endpoint5', 'key5', 'auth5');
+-- Ini endpointnya sementara begini dlu aja nanti diganti
+
+INSERT INTO Push_Preferences (user_id)
+VALUES
+(1),
+(2),
+(3),
+(4),
+(5);
+
+INSERT INTO User_Feature_Access (user_id, feature_name, is_enabled, reason)
+VALUES
+(3, 'chat_enabled', FALSE, 'Maintenance mode'),
+(4, 'auction_enabled', FALSE, 'User banned from auction');
+
+-- -- Global disable checkout (applies to all)
+-- INSERT INTO User_Feature_Access (user_id, feature_name, is_enabled, reason)
+-- VALUES
+-- (NULL, 'checkout_enabled', FALSE, 'System maintenance');
