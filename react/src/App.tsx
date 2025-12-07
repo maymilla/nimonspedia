@@ -26,7 +26,7 @@ function App() {
         <Route path="/feature-disabled" element={<DisabledFeaturePage />} />
         
         {/* Default redirect */}
-        <Route path="/" element={<Navigate to="/auction" replace />} />
+        <Route path="/" element={<Navigate to="/products" replace />} />
       </Routes>
     </BrowserRouter>
   );
