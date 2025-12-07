@@ -1,4 +1,24 @@
 services:
+  # Nginx - Reverse Proxy & Static File Server
+  nginx:
+    build:
+      context: ./nginx
+      dockerfile: Dockerfile
+    container_name: nimonspedia_nginx
+    ports:
+      - "8080:80"
+    volumes:
+      - ./php/src/public:/var/www/html/public:ro
+      - uploads-data:/var/www/html/public/uploads
+    depends_on:
+      - php
+      - node
+      - react
+    networks:
+      - nimonspedia_network
+    restart: unless-stopped
+
+  # PHP-FPM Backend
   php:
     build:
       context: .
@@ -6,37 +26,99 @@ services:
     env_file:
       - .env
     container_name: nimonspedia_php
-    ports:
-      - "8080:80"
+    expose:
+      - "9000"
     volumes:
       - ./php/src:/var/www/html
-      - ./php/uploads:/var/www/html/public/uploads
-    environment:
-      - APACHE_DOCUMENT_ROOT=/var/www/html
+      - uploads-data:/var/www/html/public/uploads
     depends_on:
       - db
+      - redis
     networks:
       - nimonspedia_network
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "php-fpm -t || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
 
+  # Node.js Backend - WebSocket & Admin API
+  node:
+    build:
+      context: ./node
+      dockerfile: Dockerfile
+    env_file:
+      - .env
+    container_name: nimonspedia_node
+    expose:
+      - "3001"
+    volumes:
+      - ./node/src:/app/src
+    depends_on:
+      - db
+      - redis
+    networks:
+      - nimonspedia_network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:3001/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # React SPA - Build only
+  react:
+    build:
+      context: ./react
+      dockerfile: Dockerfile
+    container_name: nimonspedia_react
+    networks:
+      - nimonspedia_network
+
+  # PostgreSQL Database
   db:
-    image: postgres:latest
+    image: postgres:16-alpine
     container_name: nimonspedia_db
     environment:
-      POSTGRES_DB: nimonspedia
-      POSTGRES_USER: nimonspedia_user
-      POSTGRES_PASSWORD: nimonspedia_pass
+      POSTGRES_DB: ${DB_NAME:-nimonspedia}
+      POSTGRES_USER: ${DB_USER:-nimonspedia_user}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-nimonspedia_pass}
     ports:
       - "5432:5432"
     volumes:
-      - db_data:/var/lib/postgresql
+      - db_data:/var/lib/postgresql/data
       - ./php/db:/docker-entrypoint-initdb.d
     networks:
       - nimonspedia_network
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-nimonspedia_user}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Redis - Session Storage
+  redis:
+    image: redis:7-alpine
+    container_name: nimonspedia_redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - nimonspedia_network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
 volumes:
   db_data:
+  redis_data:
+  uploads-data:
 
 networks:
   nimonspedia_network:
