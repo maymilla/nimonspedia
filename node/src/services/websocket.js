@@ -1,6 +1,8 @@
 import { Server } from 'socket.io';
 import { verifySession } from '../middleware/auth.js';
 
+import pool from '..config/database.js';
+
 let io;
 
 export const initializeWebSocket = (server) => {
@@ -45,19 +47,55 @@ export const initializeWebSocket = (server) => {
     socket.join(`user:${socket.userId}`);
 
     // Chat event handlers
-    socket.on('chat:join', (data) => {
-      // TODO: Implement chat room join logic
-      console.log('Chat join:', data);
+    socket.on('chat:join', ({store_id, buyer_id}) => {
+      const room = `chat:${store_id}:${buyer_id}`;
+      socket.join(room);
+
+      console.log(`User ${socket.userId} joined chat room ${room}`);
     });
 
-    socket.on('chat:message', (data) => {
-      // TODO: Implement chat message logic
-      console.log('Chat message:', data);
+    socket.on('chat:message', async ({store_id, buyer_id, message}) => {
+      const result = await pool.query(
+        "SELECT is_enabled FROM User_Feature_Access WHERE user_id = $1 AND feature_name = 'chat_enabled'",
+        [socket.userId]
+      );
+
+      const can_chat = result.rows[0]?.is_enabled ?? true;
+
+      if (!can_chat) {
+        socket.emit('chat:error', { message: 'Anda tidak memiliki hak untuk chat.' });
+        return;
+      }
+
+      if (socket.userRole === "BUYER" && socket.userId !== buyer_id) {
+          return socket.emit("chat:error", { message: "Unauthorized buyer." });
+      }
+
+      if (socket.userRole === "SELLER") {
+        const store = await pool.query("SELECT store_id FROM store WHERE store_id = $1", [store_id]);
+        if (store.rows[0].store_id !== socket.userId) {
+          return socket.emit("chat:error", { message: "Unauthorized seller." });
+        }
+      }
+
+      const room = `chat:${store_id}:${buyer_id}`;
+      io.to(room).emit('chat:new_message', {userId: socket.userId, message});
+      console.log(`Message from ${socket.userId} in room ${room}: ${message}`);
     });
 
-    socket.on('chat:typing', (data) => {
-      // TODO: Implement typing indicator logic
-      console.log('Typing:', data);
+    socket.on('chat:typing', ({store_id, buyer_id, isTyping}) => {
+      const room = `chat:${store_id}:${buyer_id}`;
+      socket.to(room).emit("chat:typing", { userId: socket.userId, isTyping });
+    });
+
+    socket.on('chat:joined', ({store_id, buyer_id}) => {
+      const room = `chat:${store_id}:${buyer_id}`;
+      socket.to(room).emit("chat:joined", { userId: socket.userId });
+    });
+
+    socket.on('chat:read', ({store_id, buyer_id}) => {
+      const room = `chat:${store_id}:${buyer_id}`;
+      socket.to(room).emit("chat:read_update", { userId: socket.userId });
     });
 
     // Auction event handlers
