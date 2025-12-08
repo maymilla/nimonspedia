@@ -1,42 +1,297 @@
+/* App Layout */
 #root {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 2rem;
-  text-align: center;
+  min-height: 100vh;
+  background-color: var(--neutral-50);
 }
 
-.logo {
-  height: 6em;
-  padding: 1.5em;
-  will-change: filter;
-  transition: filter 300ms;
-}
-.logo:hover {
-  filter: drop-shadow(0 0 2em #646cffaa);
-}
-.logo.react:hover {
-  filter: drop-shadow(0 0 2em #61dafbaa);
+/* Auction List Page */
+.auction-list-page {
+  animation: fadeIn 0.3s ease-in;
 }
 
-@keyframes logo-spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
+.auction-list-page h1 {
+  color: var(--text-primary);
+  margin-bottom: 0.5rem;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  a:nth-of-type(2) .logo {
-    animation: logo-spin infinite 20s linear;
-  }
+.auction-list-page > .mb-6:first-of-type p {
+  color: var(--text-secondary);
+  font-size: 0.95rem;
 }
 
-.card {
-  padding: 2em;
+.auction-list-page .border-b {
+  border-bottom: 2px solid var(--border-color);
 }
 
-.read-the-docs {
-  color: #888;
+.auction-list-page button {
+  background: transparent;
+  border: none;
+  border-bottom: 3px solid transparent;
+  padding: 0.75rem 1.5rem;
+  font-size: 0.95rem;
+  color: var(--text-secondary);
+  transition: all 0.2s;
+}
+
+.auction-list-page button.border-b-2 {
+  border-bottom-color: var(--primary);
+  color: var(--primary);
+}
+
+/* Search Input */
+.auction-list-page input[type="text"] {
+  border: 2px solid var(--border-color);
+  padding: 0.875rem 1rem;
+  border-radius: var(--radius-md);
+  background: white;
+  width: 100%;
+  font-size: 0.95rem;
+}
+
+.auction-list-page input[type="text"]:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-light);
+}
+
+.auction-list-page input[type="text"]::placeholder {
+  color: var(--neutral-500);
+}
+
+/* Auction Card */
+.auction-card {
+  background: white;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  overflow: visible;
+  transition: box-shadow 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  opacity: 1;
+  visibility: visible;
+}
+
+.auction-card:hover {
+  box-shadow: var(--shadow-lg);
+  transform: translateY(-2px);
+  border-color: var(--primary);
+}
+
+.auction-card h3 {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.4;
+  max-height: 2.8em;
+  overflow: hidden;
+}
+
+.auction-card .text-sm {
+  font-size: 0.875rem;
+}
+
+.auction-card .text-xs {
+  font-size: 0.75rem;
+}
+
+/* Status Badges */
+.auction-card .bg-green-500,
+.bg-green-500 {
+  background-color: var(--success);
+}
+
+/* Auction Detail Page */
+.auction-detail-page {
+  animation: fadeIn 0.3s ease-in;
+}
+
+/* Bid Form */
+.bid-form input[type="number"] {
+  padding: 0.75rem;
+  border: 2px solid var(--border-color);
+  border-radius: var(--radius-md);
+  font-size: 1rem;
+  width: 100%;
+}
+
+.bid-form input[type="number"]:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-light);
+}
+
+.bid-form .border-red-500 {
+  border-color: var(--danger) !important;
+}
+
+.bid-form .text-red-500 {
+  color: var(--danger);
+  font-size: 0.75rem;
+  margin-top: 0.25rem;
+}
+
+.bid-form button.bg-green-600 {
+  background-color: var(--primary);
+  color: white;
+  padding: 0.75rem 1.5rem;
+  font-weight: 600;
+  width: 100%;
+}
+
+.bid-form button.bg-green-600:hover:not(:disabled) {
+  background-color: var(--primary-dark);
+  box-shadow: var(--shadow-md);
+}
+
+.bid-form button.bg-gray-300 {
+  background-color: #E0E0E0;
+  color: #9E9E9E;
+}
+
+/* Bid History */
+.bid-history table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.bid-history thead {
+  background-color: var(--neutral-100);
+}
+
+.bid-history th {
+  padding: 0.75rem;
+  font-weight: 600;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+
+.bid-history td {
+  padding: 0.75rem;
+  font-size: 0.875rem;
+}
+
+.bid-history .border-b {
+  border-bottom: 1px solid var(--neutral-200);
+}
+
+.bid-history .bg-blue-50 {
+  background-color: #E3F2FD;
+}
+
+.bid-history .bg-green-500 {
+  background-color: var(--success);
+}
+
+/* Spacing Utilities */
+.p-4 { padding: 1rem; }
+.px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+.px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+.px-4 { padding-left: 1rem; padding-right: 1rem; }
+.px-6 { padding-left: 1.5rem; padding-right: 1.5rem; }
+.py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+.py-8 { padding-top: 2rem; padding-bottom: 2rem; }
+
+.mb-2 { margin-bottom: 0.5rem; }
+.mb-3 { margin-bottom: 0.75rem; }
+.mb-4 { margin-bottom: 1rem; }
+.mb-6 { margin-bottom: 1.5rem; }
+.mb-8 { margin-bottom: 2rem; }
+.mt-2 { margin-top: 0.5rem; }
+.mt-3 { margin-top: 0.75rem; }
+.mt-4 { margin-top: 1rem; }
+.mx-2 { margin-left: 0.5rem; margin-right: 0.5rem; }
+
+.gap-2 { gap: 0.5rem; }
+.gap-4 { gap: 1rem; }
+.gap-6 { gap: 1.5rem; }
+
+/* Layout Utilities */
+.flex { display: flex; }
+.justify-between { justify-content: space-between; }
+.justify-center { justify-content: center; }
+.justify-end { justify-content: flex-end; }
+.items-center { align-items: center; }
+.flex-1 { flex: 1; }
+
+.w-full { width: 100%; }
+
+.grid { display: grid; gap: 1.5rem; }
+.grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+
+@media (min-width: 1024px) {
+  .lg\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .lg\:col-span-2 { grid-column: span 2 / span 2; }
+}
+
+@media (min-width: 1280px) {
+  .xl\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* Background Colors */
+.bg-white { background-color: white; }
+.bg-gray-50 { background-color: var(--neutral-50); }
+.bg-gray-100 { background-color: var(--neutral-100); }
+.bg-gray-200 { background-color: var(--neutral-200); }
+.bg-green-50 { background-color: var(--success-light); }
+.bg-green-600 { background-color: var(--primary); }
+.bg-blue-50 { background-color: #E3F2FD; }
+.bg-blue-500 { background-color: var(--info); }
+.bg-blue-600 { background-color: var(--info); }
+.bg-red-50 { background-color: var(--danger-light); }
+.bg-red-100 { background-color: #FFEBEE; }
+.bg-red-600 { background-color: var(--danger); }
+.bg-orange-600 { background-color: var(--warning); }
+
+/* Text Colors */
+.text-white { color: white; }
+.text-gray-500 { color: var(--neutral-500); }
+.text-gray-600 { color: var(--text-secondary); }
+.text-gray-700 { color: var(--text-primary); }
+.text-green-600 { color: var(--success); }
+.text-blue-600 { color: var(--info); }
+.text-red-500 { color: var(--danger); }
+.text-red-600 { color: var(--danger); }
+
+/* Text Sizes */
+.text-sm { font-size: 0.875rem; }
+.text-lg { font-size: 1.125rem; }
+.text-xl { font-size: 1.25rem; }
+.text-2xl { font-size: 1.5rem; }
+.text-3xl { font-size: 1.875rem; }
+
+/* Borders */
+.border { border: 1px solid var(--neutral-200); }
+.border-b { border-bottom: 1px solid var(--neutral-200); }
+.border-b-2 { border-bottom: 2px solid var(--neutral-200); }
+.border-gray-300 { border-color: var(--neutral-200); }
+.border-green-200 { border-color: var(--success-light); }
+.border-blue-200 { border-color: #90CAF9; }
+.border-red-300 { border-color: #FFCDD2; }
+
+.rounded { border-radius: var(--radius-sm); }
+.rounded-md { border-radius: var(--radius-md); }
+.rounded-lg { border-radius: var(--radius-lg); }
+
+/* Font Weights */
+.font-bold { font-weight: 700; }
+.font-semibold { font-weight: 600; }
+
+/* Other Utilities */
+.text-center { text-align: center; }
+.text-left { text-align: left; }
+.text-right { text-align: right; }
+.cursor-pointer { cursor: pointer; }
+.overflow-x-auto { overflow-x: auto; }
+.hover\:underline:hover { text-decoration: underline; }
+.hover\:text-green-600:hover { color: var(--success); }
+.hover\:bg-green-700:hover { background-color: var(--primary-dark); }
+.hover\:bg-blue-600:hover { background-color: var(--info); }
+
+/* Animations */
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+.animate-pulse {
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
