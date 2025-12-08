@@ -1,5 +1,23 @@
 import { io, Socket } from "socket.io-client";
 
+export interface ChatRoomBase {
+  store_id: number;
+  buyer_id: number;
+  last_message_at: string | null;
+}
+
+export interface SellerChatRoom extends ChatRoomBase {
+  buyer_name: string;
+  store_name?: never;
+}
+
+export interface BuyerChatRoom extends ChatRoomBase {
+  store_name: string;
+  buyer_name?: never;
+}
+
+export type ChatRoom = SellerChatRoom | BuyerChatRoom;
+
 let socket: Socket | null = null;
 
 const getSessionId = () => {
@@ -54,36 +72,44 @@ export const connectWebSocket = () => {
   }
 }
 
-export const joinChatRoom = (store_id: string, buyer_id: string) => {
+export const getChatRooms = () => {
+  socket?.emit("chat:get_rooms");
+};
+
+export const onChatRooms = (callback: (rooms: ChatRoom[]) => void) => { 
+  socket?.on("chat:rooms", callback);
+};
+
+export const joinChatRoom = (store_id: number, buyer_id: number) => {
   socket?.emit("chat:join", { store_id, buyer_id });
   socket?.emit("chat:joined", { store_id, buyer_id });
 };
 
-export const sendMessage = (store_id: string, buyer_id: string, message: string) => {
+export const sendMessage = (store_id: number, buyer_id: number, message: string) => {
   socket?.emit("chat:message", { store_id, buyer_id, message });
 };
 
-export const sendTyping = (store_id: string, buyer_id: string, isTyping: boolean) => {
+export const sendTyping = (store_id: number, buyer_id: number, isTyping: boolean) => {
   socket?.emit("chat:typing", { store_id, buyer_id, isTyping })
 }
 
-export const onNewMessage = (callback: (data: { userId: string; message: string }) => void) => {
+export const onNewMessage = (callback: (data: { userId: number; message: string }) => void) => {
   socket?.on("chat:new_message", callback)
 }
 
-export const onChatJoined = (callback: (data: { userId: string }) => void) => {
+export const onChatJoined = (callback: (data: { userId: number }) => void) => {
   socket?.on("chat:joined", callback)
 }
 
-export const onReadUpdate = (callback: (data: { userId: string }) => void) => {
+export const onReadUpdate = (callback: (data: { userId: number }) => void) => {
   socket?.on("chat:read_update", callback)
 }
 
-export const onTyping = (callback: (data: { userId: string; isTyping: boolean }) => void) => {
+export const onTyping = (callback: (data: { userId: number; isTyping: boolean }) => void) => {
   socket?.on("chat:typing", callback)
 }
 
-export const onChatError = (callback: (error: any) => void) => {
+export const onChatError = (callback: (error: Error) => void) => {
   socket?.on("chat:error", callback);
 };
 

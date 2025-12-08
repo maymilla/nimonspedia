@@ -1,180 +1,243 @@
 import { useState, useEffect, useRef } from "react";
-import type { KeyboardEvent, ChangeEvent } from "react";
-import { useParams } from "react-router-dom";
 
 import {
-  initializeWebSocket,
   connectWebSocket,
   joinChatRoom,
   sendMessage as wsSendMessage,
-  sendTyping,
   onNewMessage,
-  onTyping,
-  onChatError,
+  onChatRooms,
   removeAllListeners,
 } from "../services/websocket";
 
 import "../App.css";
 
-interface Message {
-  id: number;
-  text: string;
-  type: "left" | "right";
+
+export interface ChatRoomBase {
+  store_id: number;
+  buyer_id: number;
+  last_message_at: string | null;
 }
 
-export default function ChatPage() {
-  const [inputMessage, setInputMessage] = useState<string>("");
-  const [messages, setMessages] = useState<Message[]>([]);
-  const [typingUser, setTypingUser] = useState<boolean>(false);
-  const [error, setError] = useState<string>("");
+export interface SellerChatRoom extends ChatRoomBase {
+  buyer_name: string;
+  store_name?: never;
+}
 
-  const messagesEndRef = useRef<HTMLDivElement | null>(null);
-  const MAX_MESSAGE_LENGTH = 500;
+export interface BuyerChatRoom extends ChatRoomBase {
+  store_name: string;
+  buyer_name?: never;
+}
 
-  const { store_id, buyer_id } = useParams<{ store_id: string; buyer_id: string }>();
-  const myUserId = buyer_id;
+export type ChatRoom = SellerChatRoom | BuyerChatRoom;
+
+export interface ChatMessage {
+  sender_id: number | "me";
+  content: string;
+  created_at?: string;
+}
+
+export interface IncomingMessagePayload {
+  userId: number;
+  message: string;
+}
+
+
+const ChatPage: React.FC = () => {
+  const [rooms, setRooms] = useState<ChatRoom[]>([]);
+  const [selectedRoom, setSelectedRoom] = useState<ChatRoom | null>(null);
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [input, setInput] = useState("");
+
+  const messageEndRef = useRef<HTMLDivElement>(null);
 
   const scrollToBottom = () => {
-    setTimeout(() => {
-      messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-    }, 50);
+    messageEndRef.current?.scrollIntoView({ behavior: "smooth" });
   };
 
-  useEffect(scrollToBottom, [messages]);
-
   useEffect(() => {
-    initializeWebSocket();
     connectWebSocket();
 
-    if (!store_id || !buyer_id) {
-      console.error("store_id atau buyer_id tidak ditemukan.");
-      return;
-    }
-
-    joinChatRoom(store_id, buyer_id);
-
-    onNewMessage((data) => {
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: Date.now(),
-          text: data.message,
-          type: data.userId === myUserId ? "right" : "left",
-        },
-      ]);
-    });
-
-    onTyping((data) => {
-      if (data.userId !== myUserId) {
-        setTypingUser(data.isTyping);
-        if (data.isTyping) {
-          setTimeout(() => setTypingUser(false), 1500);
-        }
-      }
-    });
-
-    onChatError((err) => {
-      setError(err.message || "Terjadi kesalahan.");
+    onChatRooms((roomsData: ChatRoom[]) => {
+      setRooms(roomsData);
     });
 
     return () => {
       removeAllListeners();
     };
-  }, [store_id, buyer_id]);
+  }, []);
 
-  const sendMessage = () => {
-    if (!inputMessage.trim()) {
-      setError("Pesan tidak boleh kosong.");
-      return;
-    }
+  useEffect(() => {
+    onNewMessage((data: IncomingMessagePayload) => {
+      if (!selectedRoom) return;
 
-    const msg = inputMessage.trim();
-    setInputMessage("");
+      const newMsg: ChatMessage = {
+        sender_id: data.userId,
+        content: data.message,
+      };
 
-    setMessages((prev) => [
-      ...prev,
-      { id: Date.now(), text: msg, type: "right" },
-    ]);
+      setMessages((prev) => [...prev, newMsg]);
+      scrollToBottom();
+    });
+  }, [selectedRoom]);
 
-    wsSendMessage(store_id!, buyer_id!, msg);
+  const openRoom = (room: ChatRoom) => {
+    setSelectedRoom(room);
+    setMessages([]);
+
+    joinChatRoom(room.store_id, room.buyer_id);
   };
 
-  const handleKeyPress = (e: KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "Enter") sendMessage();
-  };
+  const handleSend = () => {
+    if (!input.trim() || !selectedRoom) return;
 
-  const handleInputChange = (e: ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value;
+    const newLocalMessage: ChatMessage = {
+      sender_id: "me",
+      content: input,
+    };
 
-    if (value.length > MAX_MESSAGE_LENGTH) return;
+    wsSendMessage(selectedRoom.store_id, selectedRoom.buyer_id, input);
 
-    setInputMessage(value);
-    setError("");
-
-    sendTyping(store_id!, buyer_id!, true);
-
-    if (value.length > MAX_MESSAGE_LENGTH - 50) {
-      setError(`${MAX_MESSAGE_LENGTH - value.length} karakter tersisa`);
-    }
+    setMessages((prev) => [...prev, newLocalMessage]);
+    setInput("");
+    scrollToBottom();
   };
 
   return (
-    <div className="chat-container">
+    <div style={{ display: "flex", height: "100vh", background: "#f6f6f6" }}>
+      {/* Sidebar */}
+      <div
+        style={{
+          width: "280px",
+          background: "#fff",
+          borderRight: "1px solid #ddd",
+          padding: "10px",
+          overflowY: "auto",
+        }}
+      >
+        <h3>Chat Rooms</h3>
 
-      {/* CHAT LIST / SIDEBAR (tidak dihapus) */}
-      <div className="chat-list">
-        <div className="chat-header">Chat</div>
-
-        <div className="room">
-          <div>
-            <div className="room-name">Nimon Shop</div>
-            <div className="room-preview">Halo, ada yang bisa dibantu?</div>
+        {rooms.map((room) => (
+          <div
+            key={`${room.store_id}-${room.buyer_id}`}
+            onClick={() => openRoom(room)}
+            style={{
+              padding: "12px",
+              marginBottom: "6px",
+              borderRadius: "6px",
+              background:
+                selectedRoom?.store_id === room.store_id &&
+                selectedRoom?.buyer_id === room.buyer_id
+                  ? "#e8ecff"
+                  : "#f9f9f9",
+              cursor: "pointer",
+              border: "1px solid #ddd",
+            }}
+          >
+            <strong>{room.store_name || room.buyer_name}</strong>
+            <br />
+            <small>{room.last_message_at || "Belum ada chat"}</small>
           </div>
-          <div className="timestamp">2m</div>
-        </div>
-
-        <div className="room">
-          <div>
-            <div className="room-name">Banana Store</div>
-            <div className="room-preview">Sip bro!</div>
-          </div>
-          <div className="timestamp">10m</div>
-        </div>
+        ))}
       </div>
 
-      {/* CHAT ROOM */}
-      <div className="chat-room">
-        <div className="chat-title">Chat</div>
+      {/* Chat Window */}
+      <div style={{ flexGrow: 1, display: "flex", flexDirection: "column" }}>
+        {/* Header */}
+        <div
+          style={{
+            padding: "15px",
+            borderBottom: "1px solid #ddd",
+            background: "#fff",
+          }}
+        >
+          {selectedRoom ? (
+            <h3>
+              Chat dengan {selectedRoom.store_name || selectedRoom.buyer_name}
+            </h3>
+          ) : (
+            <h3>Belum ada ruang chat yang dipilih</h3>
+          )}
+        </div>
 
-        <div className="messages">
-          {messages.map((msg) => (
-            <div key={msg.id} className={`message ${msg.type}`}>
-              {msg.text}
-            </div>
-          ))}
-
-          {typingUser && (
-            <div className="message left typing-indicator">Sedang mengetik...</div>
+        {/* Messages */}
+        <div
+          style={{
+            flexGrow: 1,
+            padding: "20px",
+            overflowY: "auto",
+            display: "flex",
+            flexDirection: "column",
+            gap: "10px",
+          }}
+        >
+          {!selectedRoom && (
+            <p style={{ color: "#777", margin: "auto" }}>
+              Pilih room chat dari sidebar untuk memulai
+            </p>
           )}
 
-          <div ref={messagesEndRef} />
+          {selectedRoom &&
+            messages.map((msg, idx) => (
+              <div
+                key={idx}
+                style={{
+                  alignSelf:
+                    msg.sender_id === "me" ? "flex-end" : "flex-start",
+                  background: msg.sender_id === "me" ? "#d1ffd6" : "#fff",
+                  padding: "10px 12px",
+                  borderRadius: "10px",
+                  maxWidth: "60%",
+                  border: "1px solid #ddd",
+                }}
+              >
+                {msg.content}
+              </div>
+            ))}
+
+          <div ref={messageEndRef} />
         </div>
 
-        <div className="input-area">
-          {error && <div className="error-message">{error}</div>}
-
-          <div className="input-and-button">
+        {/* Input */}
+        {selectedRoom && (
+          <div
+            style={{
+              display: "flex",
+              padding: "12px",
+              borderTop: "1px solid #ddd",
+              background: "#fff",
+            }}
+          >
             <input
-              type="text"
-              value={inputMessage}
-              onChange={handleInputChange}
-              onKeyPress={handleKeyPress}
-              placeholder="Tulis pesan..."
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && handleSend()}
+              placeholder="Ketik pesan..."
+              style={{
+                flexGrow: 1,
+                padding: "10px",
+                border: "1px solid #ccc",
+                borderRadius: "6px",
+              }}
             />
-            <button onClick={sendMessage}>Kirim</button>
+            <button
+              onClick={handleSend}
+              style={{
+                marginLeft: "10px",
+                padding: "10px 16px",
+                borderRadius: "6px",
+                border: "none",
+                background: "#4a63ff",
+                color: "white",
+                cursor: "pointer",
+              }}
+            >
+              Send
+            </button>
           </div>
-        </div>
+        )}
       </div>
     </div>
   );
-}
+};
+
+export default ChatPage;

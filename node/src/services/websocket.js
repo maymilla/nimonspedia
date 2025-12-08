@@ -43,8 +43,46 @@ export const initializeWebSocket = (server) => {
   io.on('connection', (socket) => {
     console.log(`✅ User connected: ${socket.userId} (${socket.userRole})`);
 
-    // Join user to their personal room
-    socket.join(`user:${socket.userId}`);
+    // // Join user to their personal room
+    // socket.join(`user:${socket.userId}`);
+
+    socket.on("chat:get_rooms", async () => {
+      try {
+        let rooms = [];
+
+        if (socket.userRole === "BUYER") {
+          const result = await pool.query(`
+            SELECT cr.store_id, cr.buyer_id, s.store_name, cr.last_message_at
+            FROM Chat_Room cr
+            JOIN Store s ON s.store_id = cr.store_id
+            WHERE cr.buyer_id = $1
+            ORDER BY cr.last_message_at DESC NULLS LAST, cr.created_at DESC
+          `, [socket.userId]);
+
+          rooms = result.rows;
+        }
+
+        if (socket.userRole === "SELLER") {
+          // Seller punya daftar chat dengan buyers
+          const result = await pool.query(`
+            SELECT cr.store_id, cr.buyer_id, u.name AS buyer_name, cr.last_message_at
+            FROM Chat_Room cr
+            JOIN Store st ON st.store_id = cr.store_id
+            JOIN "User" u ON u.user_id = cr.buyer_id
+            WHERE st.user_id = $1
+            ORDER BY cr.last_message_at DESC NULLS LAST, cr.created_at DESC
+          `, [socket.userId]);
+
+          rooms = result.rows;
+        }
+
+        socket.emit("chat:rooms", rooms);
+      } catch (error) {
+        console.error(error);
+        socket.emit("chat:error", { message: "Gagal mengambil ruang chat" });
+      }
+    });
+
 
     // Chat event handlers
     socket.on('chat:join', ({store_id, buyer_id}) => {
@@ -77,6 +115,11 @@ export const initializeWebSocket = (server) => {
           return socket.emit("chat:error", { message: "Unauthorized seller." });
         }
       }
+
+      const resultInsert = await pool.query(
+        "INSERT INTO chat_messages (store_id, buyer_id, sender_id, message_type, message, product_id) VALUES ($1, $2, $3, $4, $5, $6) RETURNING message_id, timestamp",
+        [store_id, buyer_id, socket.userId, "text", message, null]
+      );
 
       const room = `chat:${store_id}:${buyer_id}`;
       io.to(room).emit('chat:new_message', {userId: socket.userId, message});
