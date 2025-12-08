@@ -8,8 +8,12 @@ DROP TABLE IF EXISTS Store CASCADE;
 DROP TABLE IF EXISTS "User" CASCADE;
 
 -- Create enum types
-CREATE TYPE user_role AS ENUM ('BUYER', 'SELLER');
+CREATE TYPE user_role AS ENUM ('BUYER', 'SELLER', 'ADMIN');
 CREATE TYPE order_status AS ENUM ('waiting_approval', 'approved', 'rejected', 'on_delivery', 'received');
+CREATE TYPE auction_status AS ENUM ('scheduled', 'active', 'ended', 'cancelled');
+CREATE TYPE message_type_enum AS ENUM ('text', 'image', 'item_preview');
+CREATE TYPE feature_name_enum AS ENUM ('checkout_enabled', 'chat_enabled', 'auction_enabled');
+
 
 -- Create User table
 CREATE TABLE "User" (
@@ -111,6 +115,83 @@ CREATE TABLE Order_Items (
     FOREIGN KEY (product_id) REFERENCES Product(product_id) ON DELETE CASCADE
 );
 
+-- Create Auctions table 
+CREATE TABLE Auctions (
+    auction_id SERIAL PRIMARY KEY,
+    product_id INTEGER NOT NULL REFERENCES Product(product_id) ON DELETE CASCADE,
+    starting_price INTEGER NOT NULL CHECK (starting_price > 0),
+    current_price INTEGER NOT NULL CHECK (current_price >= starting_price),
+    min_increment INTEGER NOT NULL CHECK (min_increment > 0),
+    quantity INTEGER NOT NULL CHECK (quantity > 0),
+    start_time TIMESTAMP NOT NULL,
+    end_time TIMESTAMP NULL,
+    status auction_status NOT NULL DEFAULT 'scheduled',
+    winner_id INTEGER NULL REFERENCES "User"(user_id) ON DELETE SET NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT now()
+);
+
+-- Create Auctions_Bids table
+CREATE TABLE Auction_Bids (
+    bid_id SERIAL PRIMARY KEY,
+    auction_id INTEGER NOT NULL REFERENCES Auctions(auction_id) ON DELETE CASCADE,
+    bidder_id INTEGER NOT NULL REFERENCES "User"(user_id) ON DELETE CASCADE,
+    bid_amount INTEGER NOT NULL CHECK (bid_amount > 0),
+    bid_time TIMESTAMP NOT NULL DEFAULT now()
+);
+
+-- Create Chat_Room table
+CREATE TABLE Chat_Room (
+    store_id INTEGER NOT NULL REFERENCES Store(store_id) ON DELETE CASCADE,
+    buyer_id INTEGER NOT NULL REFERENCES "User"(user_id) ON DELETE CASCADE,
+    last_message_at TIMESTAMP NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT now(),
+    updated_at TIMESTAMP NOT NULL DEFAULT now(),
+    PRIMARY KEY (store_id, buyer_id)
+);
+
+-- Create Chat_Messages table
+CREATE TABLE Chat_Messages (
+    message_id SERIAL PRIMARY KEY,
+    store_id INTEGER NOT NULL,
+    buyer_id INTEGER NOT NULL,
+    sender_id INTEGER NOT NULL REFERENCES "User"(user_id) ON DELETE CASCADE,
+    message_type message_type_enum NOT NULL,
+    content TEXT NOT NULL,
+    product_id INTEGER NULL REFERENCES Product(product_id) ON DELETE SET NULL,
+    is_read BOOLEAN NOT NULL DEFAULT FALSE,
+    created_at TIMESTAMP NOT NULL DEFAULT now(),
+    FOREIGN KEY (store_id, buyer_id) REFERENCES Chat_Room(store_id, buyer_id) ON DELETE CASCADE
+);
+
+-- Create Push_Subscriptions table
+CREATE TABLE Push_Subscriptions (
+    subscription_id SERIAL PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES "User"(user_id) ON DELETE CASCADE,
+    endpoint TEXT NOT NULL,
+    p256dh_key TEXT NOT NULL,
+    auth_key TEXT NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT now()
+);
+
+-- Create Push_Preferences table 
+CREATE TABLE Push_Preferences (
+    user_id INTEGER PRIMARY KEY REFERENCES "User"(user_id) ON DELETE CASCADE,
+    chat_enabled BOOLEAN NOT NULL DEFAULT TRUE,
+    auction_enabled BOOLEAN NOT NULL DEFAULT TRUE,
+    order_enabled BOOLEAN NOT NULL DEFAULT TRUE,
+    updated_at TIMESTAMP NOT NULL DEFAULT now()
+);
+
+-- Create User_Feature_Access table 
+CREATE TABLE User_Feature_Access (
+    access_id SERIAL PRIMARY KEY,
+    user_id INTEGER NULL REFERENCES "User"(user_id) ON DELETE CASCADE,
+    feature_name feature_name_enum NOT NULL,
+    is_enabled BOOLEAN NOT NULL DEFAULT TRUE,
+    reason TEXT NULL,
+    updated_at TIMESTAMP NOT NULL DEFAULT now()
+);
+
 -- Create indexes for better performance
 CREATE INDEX idx_user_email ON "User"(email);
 CREATE INDEX idx_user_role ON "User"(role);
@@ -124,6 +205,8 @@ CREATE INDEX idx_order_store ON Orders(store_id);
 CREATE INDEX idx_order_status ON Orders(status);
 CREATE INDEX idx_order_items_order ON Order_Items(order_id);
 CREATE INDEX idx_order_items_product ON Order_Items(product_id);
+CREATE INDEX idx_auctions_product_id ON Auctions(product_id);
+CREATE INDEX idx_bids_auction_id ON Auction_Bids(auction_id);
 
 -- Create function to update updated_at timestamp
 CREATE OR REPLACE FUNCTION update_updated_at_column()
@@ -139,3 +222,35 @@ CREATE TRIGGER update_user_updated_at BEFORE UPDATE ON "User" FOR EACH ROW EXECU
 CREATE TRIGGER update_store_updated_at BEFORE UPDATE ON Store FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER update_product_updated_at BEFORE UPDATE ON Product FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER update_cart_item_updated_at BEFORE UPDATE ON Cart_Item FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+CREATE TRIGGER update_chat_room_updated_at BEFORE UPDATE ON Chat_Room FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+CREATE TRIGGER trg_push_preferences_updated_at BEFORE UPDATE ON Push_Preferences FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+CREATE TRIGGER trg_user_feature_access_updated_at BEFORE UPDATE ON User_Feature_Access FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+-- Create trigger to update current_price in Auctions on bid
+CREATE OR REPLACE FUNCTION set_current_price()
+RETURNS TRIGGER AS $$
+BEGIN
+    IF NEW.current_price IS NULL THEN
+        NEW.current_price := NEW.starting_price;
+    END IF;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_set_current_price BEFORE INSERT ON Auctions FOR EACH ROW EXECUTE FUNCTION set_current_price();
+
+
+-- Trigger function untuk update Chat_Room.last_message_at saat pesan baru
+CREATE OR REPLACE FUNCTION update_chat_room_last_message()
+RETURNS TRIGGER AS $$
+BEGIN
+    UPDATE Chat_Room
+    SET last_message_at = NEW.created_at
+    WHERE store_id = NEW.store_id AND buyer_id = NEW.buyer_id;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_update_chat_room_last_message AFTER INSERT ON Chat_Messages FOR EACH ROW EXECUTE FUNCTION update_chat_room_last_message();
+
+
