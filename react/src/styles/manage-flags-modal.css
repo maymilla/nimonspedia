@@ -6,6 +6,7 @@
   bottom: 0;
   background-color: rgba(0, 0, 0, 0.5);
   z-index: 1000;
+  backdrop-filter: blur(2px);
 }
 
 .modal-content {
@@ -14,51 +15,86 @@
   left: 50%;
   transform: translate(-50%, -50%);
   background: white;
-  border-radius: 8px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+  border-radius: 12px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
   max-width: 500px;
   width: 90%;
   z-index: 1001;
-  max-height: 80vh;
+  max-height: 75vh;
   overflow-y: auto;
+  animation: slideIn 0.3s ease-out;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -48%);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%);
+  }
 }
 
 .modal-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 20px;
-  border-bottom: 1px solid #e0e0e0;
+  padding: 24px;
+  border-bottom: 1px solid #f0f0f0;
+  background: linear-gradient(to right, #27ae60, #219150);
 }
 
 .modal-header h2 {
   margin: 0;
-  font-size: 18px;
-  font-weight: 600;
+  font-size: 20px;
+  font-weight: 700;
+  color: white;
+  letter-spacing: -0.5px;
 }
 
 .btn-close {
   background: none;
   border: none;
-  font-size: 28px;
+  font-size: 32px;
   cursor: pointer;
-  color: #999;
+  color: rgba(255, 255, 255, 0.8);
+  transition: all 0.2s ease;
+  padding: 0;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+}
+
+.btn-close:hover {
+  background-color: rgba(255, 255, 255, 0.2);
+  color: white;
 }
 
 .modal-body {
-  padding: 20px;
+  padding: 28px;
 }
 
 .flag-item {
-  margin-bottom: 20px;
-  padding: 15px;
-  background-color: #f9f9f9;
-  border-radius: 6px;
-  border: 1px solid #e0e0e0;
+  margin-bottom: 22px;
+  padding: 18px;
+  background-color: #f8f9fa;
+  border-radius: 10px;
+  border: 1px solid #e8e8e8;
+  transition: all 0.3s ease;
+}
+
+.flag-item:hover {
+  background-color: #f0f2f5;
+  border-color: #d0d0d0;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
 }
 
 .flag-header {
-  margin-bottom: 10px;
+  margin-bottom: 12px;
 }
 
 .flag-checkbox {
@@ -66,21 +102,25 @@
   align-items: center;
   cursor: pointer;
   font-weight: 600;
-  gap: 10px;
+  gap: 12px;
+  font-size: 15px;
+  color: #222;
 }
 
 .flag-checkbox input {
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   cursor: pointer;
+  accent-color: #27ae60;
 }
 
 .flag-status {
   display: inline-block;
-  padding: 4px 8px;
-  border-radius: 4px;
-  font-size: 14px;
-  font-weight: 500;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  transition: all 0.2s ease;
 }
 
 .flag-status.enabled {
@@ -94,68 +134,92 @@
 }
 
 .flag-reason {
-  margin-top: 10px;
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.flag-reason label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #555;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
 }
 
 .reason-input {
   width: 100%;
-  padding: 10px;
+  padding: 12px 14px;
   border: 1px solid #ddd;
-  border-radius: 4px;
+  border-radius: 8px;
   font-family: inherit;
-  font-size: 13px;
+  font-size: 14px;
   resize: vertical;
-  min-height: 80px;
+  min-height: 90px;
+  background-color: #ffffff;
+  color: #333;
+  transition: all 0.2s ease;
+  line-height: 1.5;
+}
+
+.reason-input:hover {
+  border-color: #ccc;
 }
 
 .reason-input:focus {
   outline: none;
-  border-color: #007bff;
-  box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+  border-color: #27ae60;
+  box-shadow: 0 0 0 3px rgba(39, 174, 96, 0.1);
+  background-color: #f8f9fa;
 }
 
 .error-text {
   display: block;
-  color: #c62828;
+  color: #f44336;
   font-size: 12px;
-  margin-top: 5px;
+  font-weight: 600;
+  margin-top: 6px;
 }
 
 .modal-footer {
   display: flex;
   justify-content: flex-end;
-  gap: 10px;
-  padding: 20px;
-  border-top: 1px solid #e0e0e0;
-  background-color: #f9f9f9;
+  gap: 12px;
+  padding: 24px;
+  border-top: 1px solid #f0f0f0;
+  background-color: #f8f9fa;
 }
 
 .btn {
-  padding: 10px 20px;
+  padding: 12px 24px;
   border: none;
-  border-radius: 4px;
-  font-size: 14px;
+  border-radius: 8px;
+  font-size: 15px;
   cursor: pointer;
-  transition: background-color 0.2s;
-  font-weight: 500;
+  transition: all 0.3s ease;
+  font-weight: 600;
 }
 
 .btn-secondary {
-  background-color: #e0e0e0;
+  background-color: #e8e8e8;
   color: #333;
 }
 
 .btn-secondary:hover {
-  background-color: #d0d0d0;
+  background-color: #d8d8d8;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 }
 
 .btn-flags-change {
-  background-color: #27ae60;
+  background: linear-gradient(135deg, #27ae60, #219150);
   color: white;
 }
 
 .btn-flags-change:hover {
-  background-color: #219150;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(39, 174, 96, 0.4);
 }
 
 .confirm-modal {
@@ -164,22 +228,30 @@
   left: 50%;
   transform: translate(-50%, -50%);
   background: white;
-  padding: 30px;
-  border-radius: 8px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+  padding: 32px;
+  border-radius: 12px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
   z-index: 1002;
-  text-align: center;
-  min-width: 300px;
+  min-width: 320px;
+  max-width: 420px;
+  animation: slideIn 0.3s ease-out;
 }
 
 .confirm-modal p {
-  margin: 0 0 20px 0;
+  margin: 0 0 28px 0;
   font-size: 16px;
   color: #333;
+  font-weight: 500;
+  line-height: 1.6;
 }
 
 .confirm-buttons {
   display: flex;
-  justify-content: center;
-  gap: 10px;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.confirm-buttons .btn {
+  padding: 11px 20px;
+  font-size: 14px;
 }
