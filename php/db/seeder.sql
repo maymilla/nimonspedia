@@ -30,7 +30,9 @@ VALUES
 ('Tom Seller', 'tom@example.com', '$2y$10$JodYRD1R8An./reyZEweU.jEwARnJGBgxurIAXCeNtb9zcWOCWdBa', 'SELLER', 'Bandung', 250000, '/public/assets/profiles/default-avatar.webp'), -- tompass
 ('Nina Seller', 'nina@example.com', '$2y$10$dYk3iYuUOmhV1xkjHpKY1Oin.aWJecYiicB3m4dXVFPqVij.o1sYa', 'SELLER', 'Bali', 180000, '/public/assets/profiles/default-avatar.webp'), -- ninapass
 ('Rudi Seller', 'rudi@example.com', '$2y$10$Woldad0TXD8Vq3nuOL5vpOE3az8IPj17xWkgMAixNfKlecJgi67cO', 'SELLER', 'Semarang', 220000, '/public/assets/profiles/default-avatar.webp'), -- rudipass
-('Vina Seller', 'vina@example.com', '$2y$10$MrSV6ZHx1uHRPdagegL1e.fgH3pcHAhIF7R2SnTlJ6VALnrY7jJ62', 'SELLER', 'Malang', 300000, '/public/assets/profiles/default-avatar.webp'); -- vinapass
+('Vina Seller', 'vina@example.com', '$2y$10$MrSV6ZHx1uHRPdagegL1e.fgH3pcHAhIF7R2SnTlJ6VALnrY7jJ62', 'SELLER', 'Malang', 300000, '/public/assets/profiles/default-avatar.webp'), -- vinapass
+
+('admin', 'admin@example.com', '$2a$12$aXplcEOdi8Qf0NHczTQbUerR/mRbpI4tyuGR/8MAkn8gLQIgIKTCS', 'ADMIN', 'Bandung', 0, '/public/assets/profiles/default-avatar.webp'); -- adminpass
 
 -- 2️⃣ Store (10 stores, 1 per seller)
 INSERT INTO Store (user_id, store_name, store_description, store_logo_path, balance)
