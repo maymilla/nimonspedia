@@ -3,7 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import CountdownTimer from '../components/auction/CountdownTimer';
 import BidForm from '../components/auction/BidForm';
 import BidHistory from '../components/auction/BidHistory';
-// import api from '../services/api'; // Uncomment when backend is ready
+import api from '../services/api';
 import { useWebSocket } from '../hooks/useWebSocket';
 
 interface AuctionDetail {
@@ -54,9 +54,6 @@ export default function AuctionDetailPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [totalBidders, setTotalBidders] = useState(0);
   
-  // MOCK: Toggle between buyer and seller view for testing
-  const [mockUserRole, setMockUserRole] = useState<'BUYER' | 'SELLER'>('BUYER');
-
   useEffect(() => {
     if (auctionId) {
       fetchAuctionDetail();
@@ -88,98 +85,11 @@ export default function AuctionDetailPage() {
     setError(null);
 
     try {
-      // TODO: Remove this mock data when backend is ready
-      await new Promise(resolve => setTimeout(resolve, 300));
-
-      // Mock auction data
-      const mockAuction: AuctionDetail = {
-        auction_id: parseInt(auctionId || '1'),
-        product_id: 101,
-        product_name: 'iPhone 15 Pro Max 256GB - Blue Titanium',
-        product_description: `
-          <h3>Spesifikasi:</h3>
-          <ul>
-            <li>Layar: Super Retina XDR 6.7 inch</li>
-            <li>Chip: A17 Pro dengan Neural Engine</li>
-            <li>Kamera: Triple camera 48MP + 12MP + 12MP</li>
-            <li>Storage: 256GB</li>
-            <li>Baterai: Up to 29 hours video playback</li>
-            <li>Material: Titanium Grade 5</li>
-          </ul>
-          <h3>Kondisi:</h3>
-          <p>Brand new, sealed box. Garansi resmi Apple Indonesia 1 tahun.</p>
-          <h3>Kelengkapan:</h3>
-          <ul>
-            <li>Box original</li>
-            <li>Kabel USB-C</li>
-            <li>Dokumentasi</li>
-            <li>Sticker Apple</li>
-          </ul>
-        `,
-        product_image: 'https://via.placeholder.com/600x400/03AC0E/ffffff?text=iPhone+15+Pro+Max',
-        store_id: 5,
-        store_name: 'Apple Store Official',
-        seller_id: mockUserRole === 'SELLER' ? 100 : 999,
-        starting_price: 15000000,
-        current_price: 18500000,
-        min_increment: 100000,
-        quantity: 1,
-        start_time: new Date(Date.now() - 3600000).toISOString(),
-        end_time: new Date(Date.now() + 7200000).toISOString(),
-        status: 'active',
-        created_at: new Date(Date.now() - 86400000).toISOString(),
-      };
-
-      // Mock bids
-      const mockBids: Bid[] = [
-        {
-          bid_id: 5,
-          bidder_id: mockUserRole === 'BUYER' ? 100 : 201,
-          bidder_name: mockUserRole === 'BUYER' ? 'Anda' : 'John Doe',
-          bid_amount: 18500000,
-          bid_time: new Date(Date.now() - 300000).toISOString(),
-        },
-        {
-          bid_id: 4,
-          bidder_id: 202,
-          bidder_name: 'Jane Smith',
-          bid_amount: 18400000,
-          bid_time: new Date(Date.now() - 600000).toISOString(),
-        },
-        {
-          bid_id: 3,
-          bidder_id: mockUserRole === 'BUYER' ? 100 : 203,
-          bidder_name: mockUserRole === 'BUYER' ? 'Anda' : 'Bob Wilson',
-          bid_amount: 18200000,
-          bid_time: new Date(Date.now() - 900000).toISOString(),
-        },
-        {
-          bid_id: 2,
-          bidder_id: 204,
-          bidder_name: 'Alice Brown',
-          bid_amount: 17800000,
-          bid_time: new Date(Date.now() - 1200000).toISOString(),
-        },
-        {
-          bid_id: 1,
-          bidder_id: 205,
-          bidder_name: 'Charlie Davis',
-          bid_amount: 17500000,
-          bid_time: new Date(Date.now() - 1500000).toISOString(),
-        },
-      ];
-
-      setAuction(mockAuction);
-      setBids(mockBids);
-      setTotalBidders(5);
-
-      /*
-      // Real API call (uncomment when backend is ready)
-      const response = await api.get(`/node/auctions/${auctionId}`);
+      const response = await api.auctions.getById(Number(auctionId));
       setAuction(response.data.auction);
       setBids(response.data.bids || []);
       setTotalBidders(response.data.totalBidders || 0);
-      */
+
     } catch (err: any) {
       console.error('Error fetching auction:', err);
       setError(err.response?.data?.message || 'Gagal memuat detail lelang');
@@ -190,20 +100,8 @@ export default function AuctionDetailPage() {
 
   const fetchUserData = async () => {
     try {
-      // TODO: Remove this mock data when backend is ready
-      const mockUser: User = {
-        user_id: 100,
-        role: mockUserRole,
-        balance: 25000000,
-      };
-
-      setUser(mockUser);
-
-      /*
-      // Real API call (uncomment when backend is ready)
-      const response = await api.get('/php/user/profile');
+      const response = await api.user.getProfile();
       setUser(response.data.user);
-      */
     } catch (err) {
       console.error('Error fetching user data:', err);
     }
@@ -371,20 +269,6 @@ export default function AuctionDetailPage() {
         </div>
       )}
 
-      {/* MOCK: Toggle View Button - Remove when backend is ready */}
-      <div className="mb-4 flex justify-end">
-        <button
-          onClick={() => {
-            setMockUserRole(mockUserRole === 'BUYER' ? 'SELLER' : 'BUYER');
-            fetchAuctionDetail();
-            fetchUserData();
-          }}
-          className="px-4 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600"
-        >
-          🔄 Toggle View: {mockUserRole === 'BUYER' ? 'BUYER' : 'SELLER'}
-        </button>
-      </div>
-
       {/* Breadcrumb */}
       <nav className="mb-6 text-sm text-gray-600">
         <button onClick={() => navigate('/auction')} className="hover:text-green-600">
@@ -430,7 +314,7 @@ export default function AuctionDetailPage() {
             />
             <h1 className="text-2xl font-bold mb-2">{auction.product_name}</h1>
             <a
-              href={`/stores/${auction.store_name}`}
+              href={`/store/${auction.store_id}`}
               className="text-blue-600 hover:underline mb-3 inline-block"
             >
               {auction.store_name}

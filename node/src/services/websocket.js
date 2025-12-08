@@ -1,5 +1,6 @@
 import { Server } from 'socket.io';
 import { verifySession } from '../middleware/auth.js';
+import { resetAuctionTimeout } from '../controllers/auctionController.js';
 
 let io;
 
@@ -44,6 +45,22 @@ export const initializeWebSocket = (server) => {
     // Join user to their personal room
     socket.join(`user:${socket.userId}`);
 
+    // Auction event handlers
+    socket.on('auction:join', (data) => {
+      const { auctionId } = data;
+      socket.join(`auction:${auctionId}`);
+      console.log(`User ${socket.userId} joined auction ${auctionId}`);
+    });
+
+    socket.on('auction:leave', (data) => {
+      const { auctionId } = data;
+      socket.leave(`auction:${auctionId}`);
+      console.log(`User ${socket.userId} left auction ${auctionId}`);
+    });
+
+    // Note: auction:bid is handled via REST API, not WebSocket
+    // The API will broadcast the bid event after processing
+
     // Chat event handlers
     socket.on('chat:join', (data) => {
       // TODO: Implement chat room join logic
@@ -58,17 +75,6 @@ export const initializeWebSocket = (server) => {
     socket.on('chat:typing', (data) => {
       // TODO: Implement typing indicator logic
       console.log('Typing:', data);
-    });
-
-    // Auction event handlers
-    socket.on('auction:join', (data) => {
-      // TODO: Implement auction join logic
-      console.log('Auction join:', data);
-    });
-
-    socket.on('auction:bid', (data) => {
-      // TODO: Implement bid logic
-      console.log('Auction bid:', data);
     });
 
     socket.on('disconnect', () => {

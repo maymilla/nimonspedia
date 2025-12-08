@@ -7,6 +7,7 @@ interface AuctionCardProps {
     product_id: number;
     product_name: string;
     product_image?: string;
+    store_id: number;
     store_name: string;
     current_price: number;
     starting_price: number;
@@ -148,7 +149,7 @@ export default function AuctionCard({ auction }: AuctionCardProps) {
         
         {/* Store Name */}
         <a 
-          href={`/stores/${auction.store_name}`}
+          href={`/store/${auction.store_id}`}
           className="hover:underline block mb-3"
           style={{ color: 'var(--text-secondary)', fontSize: '0.8125rem' }}
         >

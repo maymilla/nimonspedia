@@ -2,8 +2,11 @@ import express from 'express';
 import { createServer } from 'http';
 import cors from 'cors';
 import dotenv from 'dotenv';
+import cookieParser from 'cookie-parser';
 import { initializeWebSocket } from './services/websocket.js';
+import { initializeActiveAuctionTimeouts } from './controllers/auctionController.js';
 import adminRoutes from './routes/admin.js';
+import auctionRoutes from './routes/auction.js';
 
 // Load environment variables
 dotenv.config();
@@ -17,6 +20,7 @@ app.use(cors({
   origin: '*', // Configure properly in production
   credentials: true,
 }));
+app.use(cookieParser());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
@@ -33,6 +37,7 @@ app.get('/health', (req, res) => {
 
 // API Routes
 app.use('/admin', adminRoutes);
+app.use('/auctions', auctionRoutes); // Nginx strips /api/node/ → becomes /auctions
 
 // Webhook routes (for payment, etc.)
 app.post('/webhook/payment', (req, res) => {
@@ -55,10 +60,14 @@ app.use((err, req, res, next) => {
 // Initialize WebSocket
 initializeWebSocket(server);
 
+// Initialize auction timeouts for active auctions
+initializeActiveAuctionTimeouts();
+
 // Start server
 server.listen(PORT, () => {
   console.log(`🚀 Node.js server running on port ${PORT}`);
   console.log(`📡 WebSocket server ready at ws://localhost:${PORT}/ws/`);
+  console.log(`🎯 Auction API available at http://localhost:${PORT}/auctions`);
 });
 
 // Graceful shutdown

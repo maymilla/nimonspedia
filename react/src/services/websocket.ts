@@ -7,10 +7,16 @@ export const initializeWebSocket = () => {
     return socket;
   }
 
-  socket = io('/ws', {
+  // In Docker, WebSocket connects through Nginx at /ws
+  // Nginx proxies this to Node.js container
+  socket = io('', {
     path: '/ws/socket.io',
     withCredentials: true,
     autoConnect: false,
+    auth: {
+      // Send PHP session ID for authentication
+      sessionId: document.cookie.match(/PHPSESSID=([^;]+)/)?.[1]
+    },
   });
 
   socket.on('connect', () => {

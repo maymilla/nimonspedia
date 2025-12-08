@@ -1,13 +1,14 @@
   import { useState, useEffect } from 'react';
 import AuctionCard from '../components/auction/AuctionCard';
 import useDebounce from '../hooks/useDebounce';
-// import api from '../services/api'; // Uncomment when backend is ready
+import api from '../services/api';
 
 interface Auction {
   auction_id: number;
   product_id: number;
   product_name: string;
   product_image?: string;
+  store_id: number;
   store_name: string;
   current_price: number;
   starting_price: number;
@@ -38,119 +39,17 @@ export default function AuctionListPage() {
     setIsLoading(true);
     setError(null);
 
-    try {
-      // TODO: Remove this mock data when backend is ready
-      // Simulating API delay
-      await new Promise(resolve => setTimeout(resolve, 500));
-      
-      // Mock data for testing UI
-      const mockAuctions: Auction[] = [
-        {
-          auction_id: 1,
-          product_id: 101,
-          product_name: 'iPhone 15 Pro Max 256GB',
-          product_image: 'https://via.placeholder.com/300x200/03AC0E/ffffff?text=iPhone+15',
-          store_name: 'Apple Store Official',
-          current_price: 18500000,
-          starting_price: 15000000,
-          start_time: new Date(Date.now() - 3600000).toISOString(),
-          end_time: new Date(Date.now() + 7200000).toISOString(),
-          status: activeTab === 'active' ? 'active' : 'scheduled',
-          bidders_count: 24,
-        },
-        {
-          auction_id: 2,
-          product_id: 102,
-          product_name: 'MacBook Pro M3 14 inch',
-          product_image: 'https://via.placeholder.com/300x200/1A73E8/ffffff?text=MacBook+Pro',
-          store_name: 'Tech Paradise',
-          current_price: 28000000,
-          starting_price: 25000000,
-          start_time: new Date(Date.now() - 1800000).toISOString(),
-          end_time: new Date(Date.now() + 3600000).toISOString(),
-          status: activeTab === 'active' ? 'active' : 'scheduled',
-          bidders_count: 15,
-        },
-        {
-          auction_id: 3,
-          product_id: 103,
-          product_name: 'Sony WH-1000XM5 Headphones',
-          product_image: 'https://via.placeholder.com/300x200/E02954/ffffff?text=Sony+WH-1000XM5',
-          store_name: 'Audio Heaven',
-          current_price: 4200000,
-          starting_price: 3500000,
-          start_time: new Date(Date.now() - 7200000).toISOString(),
-          end_time: new Date(Date.now() + 1800000).toISOString(),
-          status: activeTab === 'active' ? 'active' : 'scheduled',
-          bidders_count: 8,
-        },
-        {
-          auction_id: 4,
-          product_id: 104,
-          product_name: 'Samsung Galaxy S24 Ultra',
-          product_image: 'https://via.placeholder.com/300x200/FFA000/ffffff?text=Galaxy+S24',
-          store_name: 'Samsung Official Store',
-          current_price: 16800000,
-          starting_price: 14000000,
-          start_time: new Date(Date.now() + 3600000).toISOString(),
-          end_time: new Date(Date.now() + 10800000).toISOString(),
-          status: activeTab === 'active' ? 'active' : 'scheduled',
-          bidders_count: 32,
-        },
-        {
-          auction_id: 5,
-          product_id: 105,
-          product_name: 'iPad Pro 12.9 inch M2 WiFi',
-          product_image: 'https://via.placeholder.com/300x200/03AC0E/ffffff?text=iPad+Pro',
-          store_name: 'Gadget Corner',
-          current_price: 14500000,
-          starting_price: 12000000,
-          start_time: new Date(Date.now() - 5400000).toISOString(),
-          end_time: new Date(Date.now() + 900000).toISOString(),
-          status: activeTab === 'active' ? 'active' : 'scheduled',
-          bidders_count: 19,
-        },
-        {
-          auction_id: 6,
-          product_id: 106,
-          product_name: 'Dell XPS 15 9530',
-          product_image: 'https://via.placeholder.com/300x200/1A73E8/ffffff?text=Dell+XPS+15',
-          store_name: 'Laptop World',
-          current_price: 24000000,
-          starting_price: 20000000,
-          start_time: new Date(Date.now() - 900000).toISOString(),
-          end_time: new Date(Date.now() + 5400000).toISOString(),
-          status: activeTab === 'active' ? 'active' : 'scheduled',
-          bidders_count: 11,
-        },
-      ];
-
-      // Filter by search query
-      const filtered = debouncedSearch
-        ? mockAuctions.filter(
-            (a) =>
-              a.product_name.toLowerCase().includes(debouncedSearch.toLowerCase()) ||
-              a.store_name.toLowerCase().includes(debouncedSearch.toLowerCase())
-          )
-        : mockAuctions;
-
-      setAuctions(filtered);
-      setTotalPages(1);
-
-      /* 
-      // Real API call (uncomment when backend is ready)
-      const response = await api.get('/node/auctions', {
-        params: {
-          status: activeTab,
-          search: debouncedSearch,
-          page: currentPage,
-          limit: 12,
-        },
+    try {      
+      const response = await api.auctions.getAll({
+        status: activeTab,
+        search: debouncedSearch,
+        page: currentPage,
+        limit: 12,
       });
 
       setAuctions(response.data.auctions || []);
       setTotalPages(response.data.totalPages || 1);
-      */
+      
     } catch (err: any) {
       console.error('Error fetching auctions:', err);
       setError(err.response?.data?.message || 'Gagal memuat data lelang');
