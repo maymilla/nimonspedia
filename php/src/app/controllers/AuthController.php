@@ -65,6 +65,17 @@ class AuthController extends BaseController {
         $userid = $user['user_id'];
         $role = $user['role'];
         
+        // Prevent ADMIN from logging in via PHP login
+        if ($role === 'ADMIN') {
+            $this->render('auth/login', [
+                'notification' => 'Please use the Admin Dashboard to login',
+                'notification_type' => 'error',
+                'title' => 'Login - Nimonspedia',
+                'hideNavbar' => true
+            ]);
+            exit();
+        }
+        
         // cek apakah password dan email benar
         if (!isset($user) || !password_verify($password, $realPassword) || $email !== $realEmail) {
             $this->render('auth/login', [

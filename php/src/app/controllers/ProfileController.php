@@ -242,5 +242,29 @@ class ProfileController extends BaseController {
         echo json_encode(['balance' => $balance]);
     }
 
+    public function getProfile() {
+        header('Content-Type: application/json');
+        
+        if (!isset($_SESSION['user_id'])) {
+            http_response_code(401);
+            echo json_encode(['error' => 'Unauthorized']);
+            return;
+        }
+
+        $userId = $_SESSION['user_id'];
+        
+        $user = [
+            'user_id' => $userId,
+            'name' => $this->userModel->getUsernameById($userId),
+            'email' => $this->userModel->getEmailById($userId),
+            'address' => $this->userModel->getAddressById($userId),
+            'balance' => $this->userModel->getBalanceByUserId($userId),
+            'avatar_path' => $this->userModel->getAvatarPathByUserId($userId),
+            'role' => $_SESSION['role'] ?? null
+        ];
+        
+        echo json_encode(['user' => $user]);
+    }
+
 }
 ?>

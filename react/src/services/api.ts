@@ -3,7 +3,7 @@ import axios from 'axios';
 // In Docker, all requests go through Nginx on the same origin
 // Nginx routes /api/php/* to PHP container and /api/node/* to Node container
 const phpApi = axios.create({
-  baseURL: '/api/php',
+  baseURL: '/',
   withCredentials: true,
   headers: {
     'Content-Type': 'application/json',
@@ -57,30 +57,47 @@ nodeApi.interceptors.response.use((response) => response, handle401);
 const api = {
   // Auth APIs (PHP) - for BUYER/SELLER only
   auth: {
-    login: (email: string, password: string) => phpApi.post('/auth/login', { email, password }),
-    register: (data: any) => phpApi.post('/auth/register', data),
-    logout: () => phpApi.post('/auth/logout'),
+    login: (email: string, password: string) => phpApi.post('/login', { email, password }),
+    register: (data: any) => phpApi.post('/register', data),
+    logout: () => phpApi.post('/logout'),
   },
 
   // User APIs (PHP)
   user: {
-    getProfile: () => phpApi.get('/user/profile'),
-    updateProfile: (data: any) => phpApi.put('/user/profile', data),
-    topup: (amount: number) => phpApi.post('/user/topup', { amount }),
+    getProfile: () => phpApi.get('/api/profile'),
+    getBalance: () => phpApi.get('/api/balance'),
+    topup: (amount: number) => phpApi.post('/api/topup', { amount }),
+    editUsername: (data: any) => phpApi.post('/profile/edit-username', data),
+    editPassword: (data: any) => phpApi.post('/profile/edit-password', data),
+    editAddress: (data: any) => phpApi.post('/profile/edit-address', data),
+    editAvatar: (data: any) => phpApi.post('/profile/edit-avatar', data),
   },
 
   // Product APIs (PHP)
   products: {
-    getAll: (params?: any) => phpApi.get('/products', { params }),
-    getById: (id: number) => phpApi.get(`/products/${id}`),
-    create: (data: any) => phpApi.post('/products', data),
-    update: (id: number, data: any) => phpApi.put(`/products/${id}`, data),
-    delete: (id: number) => phpApi.delete(`/products/${id}`),
+    search: (params?: any) => phpApi.post('/api/products/search', params),
+    getById: (id: number) => phpApi.get(`/products/${id}`), // Public page route
   },
 
   // Store APIs (PHP)
   stores: {
-    getById: (id: number) => phpApi.get(`/stores/${id}`),
+    getById: (id: number) => phpApi.get(`/stores/${id}`), // Public page route
+  },
+
+  // Shopping Cart APIs (PHP)
+  cart: {
+    getAll: () => phpApi.get('/api/shoppingcart'),
+    getCount: () => phpApi.get('/api/shoppingcart/count'),
+    add: (data: any) => phpApi.post('/api/shoppingcart/add', data),
+    update: (id: number, data: any) => phpApi.put(`/api/shoppingcart/${id}`, data),
+    remove: (id: number) => phpApi.delete(`/api/shoppingcart/${id}`),
+    updateSelection: (id: number, data: any) => phpApi.patch(`/api/shoppingcart/${id}/selection`, data),
+    updateAllSelection: (data: any) => phpApi.patch('/api/shoppingcart/selection/all', data),
+  },
+
+  // Checkout API (PHP)
+  checkout: {
+    process: (data: any) => phpApi.post('/checkout', data),
   },
 
   // Auction APIs (Node.js) - uses PHPSESSID session, NOT JWT
@@ -93,12 +110,28 @@ const api = {
     end: (id: number) => nodeApi.post(`/auctions/${id}/end`),
   },
 
-  // Order APIs (PHP)
-  orders: {
-    getAll: (params?: any) => phpApi.get('/orders', { params }),
-    getById: (id: number) => phpApi.get(`/orders/${id}`),
-    updateShipping: (id: number, shippingDate: string) => phpApi.put(`/orders/${id}/shipping`, { shipping_date: shippingDate }),
-    updateStatus: (id: number, status: string) => phpApi.put(`/orders/${id}/status`, { status }),
+  // Order History APIs (PHP - Buyer)
+  orderHistory: {
+    getAll: () => phpApi.get('/orderhistory'),
+    getDetail: (orderId: number) => phpApi.get('/api/orderhistory/detail', { params: { order_id: orderId } }),
+    confirmDelivery: (orderId: number) => phpApi.post('/api/orderhistory/confirm', { order_id: orderId }),
+  },
+
+  // Order Management APIs (PHP - Seller)
+  orderManagement: {
+    getAll: () => phpApi.get('/ordermanagement'),
+    getDetail: (orderId: number) => phpApi.get('/api/ordermanagement/detail', { params: { order_id: orderId } }),
+    approve: (orderId: number) => phpApi.post('/api/ordermanagement/approve', { order_id: orderId }),
+    reject: (orderId: number) => phpApi.post('/api/ordermanagement/reject', { order_id: orderId }),
+    setDelivery: (orderId: number, data: any) => phpApi.post('/api/ordermanagement/setdelivery', { order_id: orderId, ...data }),
+  },
+
+  // Seller Product Management APIs (PHP)
+  sellerProducts: {
+    getAll: () => phpApi.get('/seller/products'),
+    create: (data: any) => phpApi.post('/seller/products/create', data),
+    update: (id: number, data: any) => phpApi.post(`/seller/products/${id}`, data),
+    delete: (id: number) => phpApi.delete(`/seller/products/${id}`),
   },
 
   // Admin APIs (Node.js) - uses JWT authentication

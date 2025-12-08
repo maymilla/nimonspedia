@@ -366,6 +366,153 @@ export const placeBid = async (req, res) => {
   }
 };
 
+// Place bid via WebSocket (for real-time bidding)
+export const placeBidViaWebSocket = async (socket, auctionId, bidAmount) => {
+  const client = await pool.connect();
+
+  try {
+    const userId = socket.userId;
+
+    await client.query('BEGIN');
+
+    // Get auction details with lock
+    const auctionQuery = `
+      SELECT a.*, p.store_id, s.user_id as seller_id
+      FROM Auctions a
+      JOIN Product p ON a.product_id = p.product_id
+      JOIN Store s ON p.store_id = s.store_id
+      WHERE a.auction_id = $1
+      FOR UPDATE
+    `;
+
+    const auctionResult = await client.query(auctionQuery, [auctionId]);
+
+    if (auctionResult.rows.length === 0) {
+      await client.query('ROLLBACK');
+      throw new Error('Auction not found');
+    }
+
+    const auction = auctionResult.rows[0];
+
+    // Validation checks
+    if (auction.status !== 'active') {
+      await client.query('ROLLBACK');
+      throw new Error('Auction is not active');
+    }
+
+    if (userId === auction.seller_id) {
+      await client.query('ROLLBACK');
+      throw new Error('Seller cannot bid on own auction');
+    }
+
+    const minBid = auction.current_price + auction.min_increment;
+    if (bidAmount < minBid) {
+      await client.query('ROLLBACK');
+      throw new Error(`Minimum bid is ${minBid}`);
+    }
+
+    // Get user balance with lock
+    const userQuery = `SELECT balance, name FROM "User" WHERE user_id = $1 FOR UPDATE`;
+    const userResult = await client.query(userQuery, [userId]);
+
+    if (userResult.rows.length === 0) {
+      await client.query('ROLLBACK');
+      throw new Error('User not found');
+    }
+
+    const { balance: userBalance, name: bidderName } = userResult.rows[0];
+
+    if (userBalance < bidAmount) {
+      await client.query('ROLLBACK');
+      throw new Error('Insufficient balance');
+    }
+
+    // Get previous highest bidder
+    const prevBidQuery = `
+      SELECT bidder_id, bid_amount
+      FROM Auction_Bids
+      WHERE auction_id = $1
+      ORDER BY bid_amount DESC, bid_time DESC
+      LIMIT 1
+    `;
+
+    const prevBidResult = await client.query(prevBidQuery, [auctionId]);
+    let refundedUserId = null;
+    let refundAmount = null;
+
+    // Refund previous highest bidder
+    if (prevBidResult.rows.length > 0) {
+      const prevBid = prevBidResult.rows[0];
+      refundedUserId = prevBid.bidder_id;
+      refundAmount = prevBid.bid_amount;
+
+      await client.query(
+        `UPDATE "User" SET balance = balance + $1 WHERE user_id = $2`,
+        [refundAmount, refundedUserId]
+      );
+    }
+
+    // Deduct balance from new bidder
+    await client.query(
+      `UPDATE "User" SET balance = balance - $1 WHERE user_id = $2`,
+      [bidAmount, userId]
+    );
+
+    // Insert new bid
+    const insertBidQuery = `
+      INSERT INTO Auction_Bids (auction_id, bidder_id, bid_amount)
+      VALUES ($1, $2, $3)
+      RETURNING bid_id, bid_time
+    `;
+
+    const bidResult = await client.query(insertBidQuery, [auctionId, userId, bidAmount]);
+    const newBid = bidResult.rows[0];
+
+    // Update auction current price
+    await client.query(
+      `UPDATE Auctions SET current_price = $1 WHERE auction_id = $2`,
+      [bidAmount, auctionId]
+    );
+
+    await client.query('COMMIT');
+
+    // Get new balance
+    const newBalanceResult = await client.query(
+      `SELECT balance FROM "User" WHERE user_id = $1`,
+      [userId]
+    );
+
+    // Broadcast bid event via WebSocket to all users in auction room
+    const io = getIO();
+    io.to(`auction:${auctionId}`).emit('auction:bid', {
+      auction_id: parseInt(auctionId),
+      bid_id: newBid.bid_id,
+      bidder_id: userId,
+      bidder_name: bidderName,
+      bid_amount: bidAmount,
+      bid_time: newBid.bid_time,
+      new_countdown: 15000, // Reset countdown to 15 seconds
+    });
+
+    // Send success response to the bidder
+    socket.emit('auction:bid:success', {
+      bid_id: newBid.bid_id,
+      new_balance: newBalanceResult.rows[0].balance,
+    });
+
+    // Reset 15-second countdown
+    resetAuctionTimeout(auctionId);
+
+    console.log(`✅ Bid placed: User ${userId} bid ${bidAmount} on auction ${auctionId}`);
+  } catch (error) {
+    await client.query('ROLLBACK');
+    console.error('Error placing bid via WebSocket:', error);
+    throw error;
+  } finally {
+    client.release();
+  }
+};
+
 // Cancel auction (seller only, no bids)
 export const cancelAuction = async (req, res) => {
   const client = await pool.connect();
@@ -676,6 +823,7 @@ export const clearAuctionTimeout = (auctionId) => {
 // Initialize active auction timeouts on server start
 export const initializeActiveAuctionTimeouts = async () => {
   try {
+    // Only set countdown for auctions that already have at least 1 bid
     const query = `
       SELECT a.auction_id, MAX(ab.bid_time) as last_bid_time
       FROM Auctions a
@@ -696,12 +844,14 @@ export const initializeActiveAuctionTimeouts = async () => {
         }, remainingTime);
 
         auctionTimeouts.set(row.auction_id, timeout);
-        console.log(`⏰ Auction ${row.auction_id} timeout set for ${remainingTime}ms`);
+        console.log(`⏰ Auction ${row.auction_id} timeout set for ${remainingTime}ms (has bids)`);
       } else {
         // Already past 15 seconds, end immediately
         autoEndAuction(row.auction_id);
       }
     });
+
+    console.log(`✅ Initialized ${result.rows.length} auction countdowns (auctions with bids only)`);
   } catch (error) {
     console.error('Error initializing auction timeouts:', error);
   }

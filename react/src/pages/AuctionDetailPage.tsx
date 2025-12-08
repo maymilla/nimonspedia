@@ -72,9 +72,15 @@ export default function AuctionDetailPage() {
       // Listen for auction end
       socket().on('auction:ended', handleAuctionEnded);
 
+      // Listen for bid success/error
+      socket().on('auction:bid:success', handleBidSuccess);
+      socket().on('auction:bid:error', handleBidError);
+
       return () => {
         socket().off('auction:bid', handleNewBid);
         socket().off('auction:ended', handleAuctionEnded);
+        socket().off('auction:bid:success', handleBidSuccess);
+        socket().off('auction:bid:error', handleBidError);
         socket().emit('auction:leave', { auctionId: parseInt(auctionId) });
       };
     }
@@ -141,6 +147,21 @@ export default function AuctionDetailPage() {
     }
   };
 
+  const handleBidSuccess = (data: any) => {
+    setIsSubmitting(false);
+    // Update user balance
+    if (user) {
+      setUser({ ...user, balance: data.new_balance });
+    }
+    console.log('✅ Bid placed successfully!');
+  };
+
+  const handleBidError = (data: any) => {
+    setIsSubmitting(false);
+    alert(data.message || 'Gagal memasang bid');
+    console.error('❌ Bid error:', data.message);
+  };
+
   const handleBidSubmit = async (bidAmount: number) => {
     if (!auction || !user) return;
 
@@ -153,11 +174,10 @@ export default function AuctionDetailPage() {
         bidAmount,
       });
 
-      // Optimistic update will be handled by handleNewBid event
+      // Success/error will be handled by WebSocket events
     } catch (err: any) {
       console.error('Error placing bid:', err);
       alert(err.response?.data?.message || 'Gagal memasang bid');
-    } finally {
       setIsSubmitting(false);
     }
   };

@@ -58,8 +58,22 @@ export const initializeWebSocket = (server) => {
       console.log(`User ${socket.userId} left auction ${auctionId}`);
     });
 
-    // Note: auction:bid is handled via REST API, not WebSocket
-    // The API will broadcast the bid event after processing
+    // Handle bid placement via WebSocket
+    socket.on('auction:bid', async (data) => {
+      try {
+        const { auctionId, bidAmount } = data;
+        
+        // Import and call the placeBid controller function
+        const { placeBidViaWebSocket } = await import('../controllers/auctionController.js');
+        
+        await placeBidViaWebSocket(socket, auctionId, bidAmount);
+      } catch (error) {
+        console.error('Error handling bid:', error);
+        socket.emit('auction:bid:error', {
+          message: error.message || 'Failed to place bid',
+        });
+      }
+    });
 
     // Chat event handlers
     socket.on('chat:join', (data) => {
