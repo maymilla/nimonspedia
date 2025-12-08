@@ -107,12 +107,8 @@ export default function AdminDashboardPage() {
 
   const fetchGlobalFlags = async () => {
     try {
-      // Mock data - replace with API
-      setGlobalFlags({
-        auctionEnabled: true,
-        chatEnabled: true,
-        checkoutEnabled: false,
-      })
+      const res = await api.get<GlobalFlags>("/node/admin/features/global")
+      setGlobalFlags(res.data)
     } catch {
       showToast("Gagal memuat global flags", "error")
     }
@@ -124,29 +120,42 @@ export default function AdminDashboardPage() {
   }
 
   const handleUpdateUserFlags = async (
-    // userId: number,
-    // flags: UserFlags,
-    // reasons: Record<string, string>
+    userId: number,
+    flags: any,
+    reasons: Record<string, string>
   ) => {
     try {
-      // Mock API call
+      await api.put(`/node/admin/users/${userId}/features`, {
+        checkout: flags.checkout || false,
+        chat: flags.chat || false,
+        auction: flags.auction || false,
+        reasons
+      })
       showToast("Flag user berhasil diperbarui", "success")
       setSelectedUser(null)
       fetchUsers()
-    } catch {
-      showToast("Gagal memperbarui flag user", "error")
+    } catch (error: any) {
+      const errorMessage = error.response?.data?.error || "Gagal memperbarui flag user"
+      showToast(errorMessage, "error")
     }
   }
 
   const handleUpdateGlobalFlags = async (
     flags: GlobalFlags,
-    // reasons: Record<string, string>
+    reasons: Record<string, string>
   ) => {
     try {
+      await api.put("/node/admin/features/global", {
+        auctionEnabled: flags.auctionEnabled,
+        chatEnabled: flags.chatEnabled,
+        checkoutEnabled: flags.checkoutEnabled,
+        reasons
+      })
       setGlobalFlags(flags)
       showToast("Global flags berhasil diperbarui", "success")
-    } catch {
-      showToast("Gagal memperbarui global flags", "error")
+    } catch (error: any) {
+      const errorMessage = error.response?.data?.error || "Gagal memperbarui global flags"
+      showToast(errorMessage, "error")
     }
   }
 

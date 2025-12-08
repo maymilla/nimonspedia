@@ -207,6 +207,10 @@ VALUES
 
 INSERT INTO User_Feature_Access (user_id, feature_name)
 VALUES
+(null, 'checkout_enabled'),
+(null, 'chat_enabled'),
+(null, 'auction_enabled'),
+
 (1, 'checkout_enabled'),
 (2, 'checkout_enabled'),
 (3, 'checkout_enabled'),

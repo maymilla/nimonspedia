@@ -1,6 +1,7 @@
 import { useState } from "react";
 import "../../styles/manage-flags-modal.css";
 import type { User, UserFlags } from "../../types/User";
+import api from "../../services/api";
 
 
 interface ManageFlagsModalProps {
@@ -62,8 +63,19 @@ export default function ManageFlagsModal({ user, onClose, onSave }: ManageFlagsM
     }
   };
 
-  const handleConfirm = () => {
-    onSave(user.id, flags, reasons);
+  const handleConfirm = async () => {
+    try {
+      await api.put(`/node/admin/users/${user.id}/features`, {
+        checkout: flags.checkout || false,
+        chat: flags.chat || false,
+        auction: flags.auction || false,
+        reasons
+      });
+      onSave(user.id, flags, reasons);
+    } catch (error: any) {
+      const errorMessage = error.response?.data?.error || "Gagal memperbarui flags";
+      alert(errorMessage);
+    }
   };
 
   return (
@@ -113,7 +125,7 @@ export default function ManageFlagsModal({ user, onClose, onSave }: ManageFlagsM
           <button className="btn btn-secondary" onClick={onClose}>
             Batal
           </button>
-          <button className="btn btn-primary" onClick={handleSave}>
+          <button className="btn-flags-change" onClick={handleSave}>
             Simpan
           </button>
         </div>
@@ -146,7 +158,7 @@ function ConfirmModal({ message, onConfirm, onCancel }: ConfirmModalProps) {
           <button className="btn btn-secondary" onClick={onCancel}>
             Batal
           </button>
-          <button className="btn btn-primary" onClick={onConfirm}>
+          <button className="btn-flags-change" onClick={onConfirm}>
             Konfirmasi
           </button>
         </div>

@@ -1,3 +1,10 @@
+DROP TABLE IF EXISTS User_Feature_Access CASCADE;
+DROP TABLE IF EXISTS Push_Preferences CASCADE;
+DROP TABLE IF EXISTS Push_Subscriptions CASCADE;
+DROP TABLE IF EXISTS Chat_Messages CASCADE;
+DROP TABLE IF EXISTS Chat_Room CASCADE;
+DROP TABLE IF EXISTS Auction_Bids CASCADE;
+DROP TABLE IF EXISTS Auctions CASCADE;
 DROP TABLE IF EXISTS Order_Items CASCADE;
 DROP TABLE IF EXISTS Orders CASCADE;
 DROP TABLE IF EXISTS Category_Item CASCADE;
@@ -185,7 +192,7 @@ CREATE TABLE Push_Preferences (
 -- Create User_Feature_Access table 
 CREATE TABLE User_Feature_Access (
     access_id SERIAL PRIMARY KEY,
-    user_id INTEGER NOT NULL REFERENCES "User"(user_id) ON DELETE CASCADE,
+    user_id INTEGER NULL REFERENCES "User"(user_id) ON DELETE CASCADE,
     feature_name feature_name_enum NOT NULL,
     is_enabled BOOLEAN NOT NULL DEFAULT TRUE,
     reason TEXT NULL,
