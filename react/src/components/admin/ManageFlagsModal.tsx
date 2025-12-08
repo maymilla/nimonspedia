@@ -3,19 +3,36 @@ import "../../styles/manage-flags-modal.css";
 import type { User, UserFlags } from "../../types/User";
 import api from "../../services/api";
 
-
 interface ManageFlagsModalProps {
   user: User;
   onClose: () => void;
-  onSave: (userId: number, flags: UserFlags, reasons: Record<string, string>) => void;
+  onSave: (
+    userId: number,
+    flags: UserFlags,
+    reasons: Record<string, string>
+  ) => void;
 }
 
 interface ErrorsMap {
   [key: string]: string | undefined;
 }
 
-export default function ManageFlagsModal({ user, onClose, onSave }: ManageFlagsModalProps) {
-  const [flags, setFlags] = useState<UserFlags>(user.flags || {});
+export default function ManageFlagsModal({
+  user,
+  onClose,
+  onSave,
+}: ManageFlagsModalProps) {
+  // Initialize flags from database data
+  // Database returns flags as { checkout_enabled: boolean, chat_enabled: boolean, auction_enabled: boolean }
+  const userFlags = (user.flags as any) || {};
+
+  const defaultFlags: UserFlags = {
+    checkout: userFlags.checkout_enabled !== false,
+    chat: userFlags.chat_enabled !== false,
+    auction: userFlags.auction_enabled !== false,
+  };
+
+  const [flags, setFlags] = useState<UserFlags>(defaultFlags);
   const [reasons, setReasons] = useState<Record<string, string>>({
     checkout: "",
     chat: "",
@@ -49,7 +66,8 @@ export default function ManageFlagsModal({ user, onClose, onSave }: ManageFlagsM
 
     flagOptions.forEach(({ key }) => {
       if (!flags[key] && reasons[key].length < 10) {
-        newErrors[key] = "Alasan harus minimal 10 karakter jika flag dinonaktifkan";
+        newErrors[key] =
+          "Alasan harus minimal 10 karakter jika flag dinonaktifkan";
       }
     });
 
@@ -69,11 +87,12 @@ export default function ManageFlagsModal({ user, onClose, onSave }: ManageFlagsM
         checkout: flags.checkout || false,
         chat: flags.chat || false,
         auction: flags.auction || false,
-        reasons
+        reasons,
       });
       onSave(user.id, flags, reasons);
     } catch (error: any) {
-      const errorMessage = error.response?.data?.error || "Gagal memperbarui flags";
+      const errorMessage =
+        error.response?.data?.error || "Gagal memperbarui flags";
       alert(errorMessage);
     }
   };
@@ -100,7 +119,11 @@ export default function ManageFlagsModal({ user, onClose, onSave }: ManageFlagsM
                     checked={flags[key] || false}
                     onChange={() => handleFlagChange(key)}
                   />
-                  <span className={`flag-status ${flags[key] ? "enabled" : "disabled"}`}>
+                  <span
+                    className={`flag-status ${
+                      flags[key] ? "enabled" : "disabled"
+                    }`}
+                  >
                     {label} - {flags[key] ? "✓ Aktif" : "✗ Nonaktif"}
                   </span>
                 </label>
@@ -114,7 +137,9 @@ export default function ManageFlagsModal({ user, onClose, onSave }: ManageFlagsM
                     onChange={(e) => handleReasonChange(key, e.target.value)}
                     className="reason-input"
                   />
-                  {errors[key] && <span className="error-text">{errors[key]}</span>}
+                  {errors[key] && (
+                    <span className="error-text">{errors[key]}</span>
+                  )}
                 </div>
               )}
             </div>
