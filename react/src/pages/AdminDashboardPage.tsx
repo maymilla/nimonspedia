@@ -30,7 +30,9 @@ export default function AdminDashboardPage() {
 
   // const [adminInfo, setAdminInfo] = useState<{ name: string; email: string } | null>(null)
   const [users, setUsers] = useState<User[]>([])
+  const [allUsers, setAllUsers] = useState<User[]>([])
   const [searchTerm, setSearchTerm] = useState("")
+  const [roleFilter, setRoleFilter] = useState<"all" | "BUYER" | "SELLER">("all")
   const [currentPage, setCurrentPage] = useState(1)
   const [totalUsers, setTotalUsers] = useState(0)
   const [selectedUser, setSelectedUser] = useState<User | null>(null)
@@ -51,7 +53,7 @@ export default function AdminDashboardPage() {
   // Fetch users when search or page changes
   useEffect(() => {
     fetchUsers()
-  }, [debouncedSearch, currentPage])
+  }, [debouncedSearch, currentPage, roleFilter])
 
   // Fetch global flags
   useEffect(() => {
@@ -60,42 +62,23 @@ export default function AdminDashboardPage() {
 
   const fetchUsers = async () => {
     try {
-      // const mockUsers: User[] = [
-      //   {
-      //     id: 1,
-      //     name: "User 1",
-      //     email: "user1@test.com",
-      //     role: "buyer",
-      //     balance: 50000,
-      //     createdAt: "2024-01-15",
-      //     flags: { checkout: true, chat: true, auction: false },
-      //   },
-      //   {
-      //     id: 2,
-      //     name: "User 2",
-      //     email: "user2@test.com",
-      //     role: "seller",
-      //     balance: 150000,
-      //     createdAt: "2024-01-20",
-      //     flags: { checkout: true, chat: false, auction: true },
-      //   },
-      //   {
-      //     id: 3,
-      //     name: "User 3",
-      //     email: "user3@test.com",
-      //     role: "buyer",
-      //     balance: 75000,
-      //     createdAt: "2024-02-01",
-      //     flags: { checkout: true, chat: true, auction: true },
-      //   },
-      // ]
       const res = await api.get<User[]>("/node/admin/users")
-      const mockUsers = res.data
+      const allData = res.data
 
-      const filtered = mockUsers.filter(
-        (u) =>
-          u.name.toLowerCase().includes(debouncedSearch.toLowerCase()) ||
-          u.email.toLowerCase().includes(debouncedSearch.toLowerCase())
+      // Store all users for filtering
+      setAllUsers(allData)
+
+      // Apply search and role filters
+      const filtered = allData.filter(
+        (u) => {
+          const matchesSearch =
+            u.name.toLowerCase().includes(debouncedSearch.toLowerCase()) ||
+            u.email.toLowerCase().includes(debouncedSearch.toLowerCase())
+          
+          const matchesRole = roleFilter === "all" || u.role === roleFilter
+          
+          return matchesSearch && matchesRole
+        }
       )
 
       setUsers(filtered)
@@ -165,7 +148,7 @@ export default function AdminDashboardPage() {
 
       <main className="admin-main">
         <div className="admin-container">
-          {/* Search Bar */}
+          {/* Search Bar and Filter */}
           <div className="admin-search-section">
             <input
               type="text"
@@ -177,6 +160,20 @@ export default function AdminDashboardPage() {
                 setCurrentPage(1)
               }}
             />
+
+            {/* Role Filter Dropdown */}
+            <select
+              className="admin-filter-select"
+              value={roleFilter}
+              onChange={(e) => {
+                setRoleFilter(e.target.value as "all" | "BUYER" | "SELLER")
+                setCurrentPage(1)
+              }}
+            >
+              <option value="all">Semua Role</option>
+              <option value="BUYER">Buyer</option>
+              <option value="SELLER">Seller</option>
+            </select>
           </div>
 
           {/* User Table */}
