@@ -74,63 +74,9 @@ router.post('/login', async (req, res) => {
   }
 });
 
-// Admin info
-// router.get('/info', verifyJWT, async (req, res) => {
-//   try {
-//     const result = await pool.query(
-//       `SELECT user_id, name, email, password, role 
-//        FROM "User" 
-//        WHERE email = $1`,
-//       [email]
-//     );
-//     const user = result.rows[0];
-//   }
-// });
-
-// Mock data (ganti dengan DB query)
-// const allUsers = [
-//   { id: 1, name: "User 1", email: "user1@test.com", role: "buyer", balance: 50000, createdAt: "2024-01-15", flags: { checkout: true, chat: true, auction: false } },
-//   { id: 2, name: "User 2", email: "user2@test.com", role: "seller", balance: 150000, createdAt: "2024-01-20", flags: { checkout: true, chat: false, auction: true } },
-//   { id: 3, name: "User 3", email: "user3@test.com", role: "buyer", balance: 75000, createdAt: "2024-02-01", flags: { checkout: true, chat: true, auction: true } },
-//   { id: 4, name: "User 4", email: "user4@test.com", role: "buyer", balance: 75000, createdAt: "2024-02-01", flags: { checkout: true, chat: true, auction: true } },
-// ];
-
-// // GET /users?search=xxx&page=1&limit=10
-// router.get('/users', verifyJWT, async (req, res) => {
-//   try {
-//     const search = (req.query.search ) || '';
-//     const page = parseInt((req.query.page ) || '1');
-//     const limit = parseInt((req.query.limit ) || '10');
-
-//     // Filter berdasarkan name atau email
-//     let filteredUsers = allUsers.filter(
-//       (u) =>
-//         u.name.toLowerCase().includes(search.toLowerCase()) ||
-//         u.email.toLowerCase().includes(search.toLowerCase())
-//     );
-
-//     const total = filteredUsers.length;
-
-//     // Pagination
-//     const start = (page - 1) * limit;
-//     const end = start + limit;
-//     const pagedUsers = filteredUsers.slice(start, end);
-
-//     res.json({
-//       data: pagedUsers,
-//       total,
-//       page,
-//       limit
-//     });
-//   } catch (err) {
-//     console.error(err);
-//     res.status(500).json({ message: "Server error" });
-//   }
-// });
 
 // admin.js
 router.get('/users', async (req, res) => {
-
   try {
     const usersResult = await pool.query(`
       SELECT 
@@ -144,6 +90,7 @@ router.get('/users', async (req, res) => {
                  FILTER (WHERE f.access_id IS NOT NULL), '{}') AS flags
       FROM "User" u
       LEFT JOIN User_Feature_Access f ON u.user_id = f.user_id
+      WHERE u.role != 'ADMIN'
       GROUP BY u.user_id
       ORDER BY u.user_id
     `);

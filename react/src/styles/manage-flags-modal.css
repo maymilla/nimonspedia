@@ -149,13 +149,13 @@
   background-color: #d0d0d0;
 }
 
-.btn-primary {
-  background-color: #007bff;
+.btn-flags-change {
+  background-color: #27ae60;
   color: white;
 }
 
-.btn-primary:hover {
-  background-color: #0056b3;
+.btn-flags-change:hover {
+  background-color: #219150;
 }
 
 .confirm-modal {

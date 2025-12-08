@@ -75,7 +75,7 @@ export default function UserTable({
                 </td>
                 <td>
                   <button
-                    className="btn btn-sm btn-primary"
+                    className="btn-flags-change"
                     onClick={() => onManageFlags(user)}
                   >
                     Kelola Flags

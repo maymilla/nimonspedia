@@ -134,7 +134,7 @@ export default function GlobalFlagsSection({ flags, onUpdate }: GlobalFlagsSecti
                 Batal
               </button>
 
-              <button className="btn btn-primary" onClick={handleSave}>
+              <button className="btn btn-edit-global" onClick={handleSave}>
                 Simpan Perubahan
               </button>
             </div>
@@ -148,7 +148,7 @@ export default function GlobalFlagsSection({ flags, onUpdate }: GlobalFlagsSecti
               </div>
             ))}
 
-            <button className="btn btn-primary" onClick={() => setEditMode(true)}>
+            <button className="btn btn-edit-global" onClick={() => setEditMode(true)}>
               Edit Global Flags
             </button>
           </div>
@@ -166,7 +166,7 @@ export default function GlobalFlagsSection({ flags, onUpdate }: GlobalFlagsSecti
               <button className="btn btn-secondary" onClick={() => setShowConfirm(false)}>
                 Batal
               </button>
-              <button className="btn btn-primary" onClick={handleConfirm}>
+              <button className="btn btn-edit-global" onClick={handleConfirm}>
                 Konfirmasi
               </button>
             </div>
