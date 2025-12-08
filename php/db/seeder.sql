@@ -198,12 +198,48 @@ VALUES
 (2),
 (3),
 (4),
-(5);
+(5),
+(6),
+(7),
+(8),
+(9),
+(10);
 
-INSERT INTO User_Feature_Access (user_id, feature_name, is_enabled, reason)
+INSERT INTO User_Feature_Access (user_id, feature_name)
 VALUES
-(3, 'chat_enabled', FALSE, 'Maintenance mode'),
-(4, 'auction_enabled', FALSE, 'User banned from auction');
+(1, 'checkout_enabled'),
+(2, 'checkout_enabled'),
+(3, 'checkout_enabled'),
+(4, 'checkout_enabled'),
+(5, 'checkout_enabled'),
+(6, 'checkout_enabled'),
+(7, 'checkout_enabled'),
+(8, 'checkout_enabled'),
+(9, 'checkout_enabled'),
+(10, 'checkout_enabled'),
+
+(1, 'chat_enabled'),
+(2, 'chat_enabled'),
+(3, 'chat_enabled'),
+(4, 'chat_enabled'),
+(5, 'chat_enabled'),
+(6, 'chat_enabled'),
+(7, 'chat_enabled'),
+(8, 'chat_enabled'),
+(9, 'chat_enabled'),
+(10, 'chat_enabled'),
+
+(1, 'auction_enabled'),
+(2, 'auction_enabled'),
+(3, 'auction_enabled'),
+(4, 'auction_enabled'),
+(5, 'auction_enabled'),
+(6, 'auction_enabled'),
+(7, 'auction_enabled'),
+(8, 'auction_enabled'),
+(9, 'auction_enabled'),
+(10, 'auction_enabled');
+
 
 -- -- Global disable checkout (applies to all)
 -- INSERT INTO User_Feature_Access (user_id, feature_name, is_enabled, reason)

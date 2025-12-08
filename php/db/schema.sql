@@ -185,7 +185,7 @@ CREATE TABLE Push_Preferences (
 -- Create User_Feature_Access table 
 CREATE TABLE User_Feature_Access (
     access_id SERIAL PRIMARY KEY,
-    user_id INTEGER NULL REFERENCES "User"(user_id) ON DELETE CASCADE,
+    user_id INTEGER NOT NULL REFERENCES "User"(user_id) ON DELETE CASCADE,
     feature_name feature_name_enum NOT NULL,
     is_enabled BOOLEAN NOT NULL DEFAULT TRUE,
     reason TEXT NULL,
