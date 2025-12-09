@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback } from 'react';
 import { initializeWebSocket, getSocket } from '../services/websocket';
-import type { IncomingMessagePayload, ChatRoom, } from '../pages/ChatPage';
+import type { ChatMessage, ChatRoom, } from '../pages/ChatPage';
 
 export const useWebSocket = () => {
   const [isConnected, setIsConnected] = useState(false);
@@ -118,10 +118,10 @@ export const useWebSocket = () => {
     },[]);
 
   const onSavedMessages = useCallback(
-    (callback: (data: IncomingMessagePayload[]) => void) => {
+    (callback: (data: ChatMessage[]) => void) => {
       const socket = getSocket();
 
-      const handler = (data: IncomingMessagePayload[]) => {
+      const handler = (data: ChatMessage[]) => {
         console.log("Received chat:saved_messages", data);
         callback(data);
       };
@@ -136,10 +136,10 @@ export const useWebSocket = () => {
   );
 
   const onNewMessage = useCallback(
-    (callback: (data: IncomingMessagePayload) => void) => {
+    (callback: (data: ChatMessage) => void) => {
       const socket = getSocket();
 
-      const handler = (data: IncomingMessagePayload) => {
+      const handler = (data: ChatMessage) => {
         console.log("[client] chat:new_message received:", data);
         callback(data);
       };

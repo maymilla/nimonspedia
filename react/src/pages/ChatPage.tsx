@@ -54,6 +54,11 @@ const ChatPage: React.FC = () => {
   const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  const params = new URLSearchParams(window.location.search);
+  const initialStore = params.get("store_id");
+  const initialBuyer = params.get("buyer_id");
+
+
   useEffect(() => {
     const off = onSessionUser((data) => {
       console.log("Session user ID:", data.userId);
@@ -240,6 +245,26 @@ const ChatPage: React.FC = () => {
     },
     []
   );
+
+  useEffect(() => {
+    if (!isConnected) return;
+    if (!initialStore || !initialBuyer) return;
+    if (rooms.length === 0) return;
+
+    // Cari room yang sesuai
+    const room = rooms.find(
+      (r) =>
+        String(r.store_id) === String(initialStore) &&
+        String(r.buyer_id) === String(initialBuyer)
+    );
+
+    if (room) {
+      console.log("🔍 Auto-opening room from URL:", room);
+      // eslint-disable-next-line
+      openRoom(room);
+    }
+  }, [rooms, isConnected, initialStore, initialBuyer, openRoom]);
+
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
