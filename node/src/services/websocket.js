@@ -9,8 +9,8 @@ export const initializeWebSocket = (server) => {
   io = new Server(server, {
     path: '/ws/socket.io',
     cors: {
-      origin: '*', // Configure this properly in production
-      methods: ['GET', 'POST'],
+      origin: ["http://localhost:5173", "http://localhost:3000"],
+      methods: ["GET", "POST"],
       credentials: true,
     },
   });
