@@ -21,22 +21,12 @@ export interface BuyerChatRoom extends ChatRoomBase {
 export type ChatRoom = SellerChatRoom | BuyerChatRoom;
 
 export interface ChatMessage {
-  message_id?: number;
-  store_id?: number;
-  buyer_id?: number;
-  sender_id: number;      
-  content: string;
-  created_at: string;
-}
-
-
-export interface IncomingMessagePayload {
   message_id: number;
   store_id: number;
   buyer_id: number;
   sender_id: number;
   content: string;
-  message_type: "text";
+  message_type: "text" | "image";
   product_id?: number | null;
   is_read?: boolean;
   created_at: string;
@@ -62,6 +52,7 @@ const ChatPage: React.FC = () => {
   
   const messageEndRef = useRef<HTMLDivElement>(null);
   const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const off = onSessionUser((data) => {
@@ -129,7 +120,7 @@ const ChatPage: React.FC = () => {
     setTimeout(() => setError(null), 5000);
   }, []);
 
-  const handleNewMessage = useCallback((data: IncomingMessagePayload) => {
+  const handleNewMessage = useCallback((data: ChatMessage) => {
     console.log("New message received:", data);
 
     const newMsg: ChatMessage = {
@@ -138,6 +129,7 @@ const ChatPage: React.FC = () => {
       buyer_id: data.buyer_id,
       sender_id: data.sender_id,
       content: data.content,
+      message_type: data.message_type,
       created_at: data.created_at || new Date().toISOString(),
     };
 
@@ -183,13 +175,14 @@ const ChatPage: React.FC = () => {
     setMessages([]);
     setOtherUserTyping(false);
 
-    const offSaved = onSavedMessages((savedMessages: IncomingMessagePayload[]) => {
+    const offSaved = onSavedMessages((savedMessages: ChatMessage[]) => {
       const mapped: ChatMessage[] = savedMessages.map((m) => ({
         message_id: m.message_id,
         store_id: m.store_id,
         buyer_id: m.buyer_id,
         sender_id: m.sender_id,
         content: m.content,
+        message_type: m.message_type,
         created_at: m.created_at,
       }));
 
@@ -282,8 +275,14 @@ const ChatPage: React.FC = () => {
     }
 
     const newLocalMessage: ChatMessage = {
+      message_id: 0,  // Temporary ID
+      store_id: selectedRoom.store_id,
+      buyer_id: selectedRoom.buyer_id,
       sender_id: myUserId || 0,
       content: input,
+      message_type: "text",
+      product_id: null,
+      is_read: false,
       created_at: new Date().toISOString(),
     };
 
@@ -298,6 +297,45 @@ const ChatPage: React.FC = () => {
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
       handleSend();
+    }
+  };
+
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !selectedRoom || !isConnected) return;
+
+    try {
+      const formData = new FormData();
+      formData.append("image", file);
+      formData.append("store_id", String(selectedRoom.store_id));
+      formData.append("buyer_id", String(selectedRoom.buyer_id));
+
+      // sesuaikan base URL: kalau nginx sudah proxy /api ke node,
+      // ini cukup "/api/chat/upload-image"
+      const res = await fetch("/api/chat/upload-image", {
+        method: "POST",
+        body: formData,
+        credentials: "include",
+      });
+
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        console.error("Upload gagal:", data);
+        setError(data.message || "Gagal upload gambar");
+        return;
+      }
+
+      // Tidak wajib update state di sini, karena WebSocket akan kirim
+      // chat:new_message dengan message_type = "image".
+      // Tapi kalau mau optimistik, bisa parse response:
+      const { message } = await res.json();
+      setMessages(prev => [...prev, message]);
+      
+
+      e.target.value = "";
+    } catch (err) {
+      console.error("Upload image error:", err);
+      setError("Gagal upload gambar");
     }
   };
 
@@ -508,7 +546,7 @@ const ChatPage: React.FC = () => {
 
           {selectedRoom &&
             !isMessagesLoading &&
-            messages.map((msg, idx) => {
+            messages.map((msg, idx: number) => {
               const isMe = myUserId !== null && msg.sender_id === myUserId;
 
               return (
@@ -525,7 +563,22 @@ const ChatPage: React.FC = () => {
                     color: "black",
                   }}
                 >
-                  <div style={{ color: "black" }}>{msg.content}</div>
+                  {msg.message_type === "text" && (
+                    <div>{msg.content}</div>
+                  )}
+
+                  {msg.message_type === "image" && (
+                    <img
+                      src={msg.content}
+                      alt="image message"
+                      style={{
+                        maxWidth: "200px",
+                        borderRadius: "8px",
+                        display: "block"
+                      }}
+                    />
+                  )}
+
                   {msg.created_at && (
                     <small
                       style={{
@@ -533,6 +586,7 @@ const ChatPage: React.FC = () => {
                         marginTop: "4px",
                         color: "#888",
                         fontSize: "11px",
+                        textAlign: isMe ? "right" : "left",
                       }}
                     >
                       {new Date(msg.created_at).toLocaleTimeString("id-ID", {
@@ -544,7 +598,6 @@ const ChatPage: React.FC = () => {
                 </div>
               );
             })}
-
 
           <div ref={messageEndRef} />
         </div>
@@ -559,6 +612,18 @@ const ChatPage: React.FC = () => {
               background: "#fff",
             }}
           >
+            <input
+              type="file"
+              accept="image/*"
+              onChange={handleImageUpload}
+              style={{ display: "none" }}
+              ref={fileInputRef}
+            />
+
+            <button onClick={() => fileInputRef.current?.click()}>
+              📎
+            </button>
+
             <input
               value={input}
               onChange={handleInputChange}
