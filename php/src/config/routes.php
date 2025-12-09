@@ -55,6 +55,7 @@ class Router {
         $this->post('/profile/edit-password', 'ProfileController@editPassword');
         $this->post('/profile/edit-address', 'ProfileController@editAddress');
         $this->post('/profile/edit-avatar', 'ProfileController@editAvatar');
+        $this->post('/profile/notifications', 'ProfileController@updateNotifications');
         $this->post('/balance/topup', 'ProfileController@topup');
         $this->get('/discover', handler: 'ProductController@discover');
         $this->get('/store/{id}', handler: 'StoreController@show');

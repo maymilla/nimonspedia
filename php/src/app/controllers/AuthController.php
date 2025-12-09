@@ -180,6 +180,10 @@ class AuthController extends BaseController {
         // simpan ke database dan ambil user id nya
         $user_id = $this->userModel->addUser($email, $passwordHashed, $role, $username, $address);
 
+        // initialize defaults for notifications and feature access
+        $this->userModel->createDefaultPushPreferences($user_id);
+        $this->userModel->createDefaultUserFeatureAccess($user_id);
+
         // handle data khusus seller 
         if ($role === 'SELLER') {
 

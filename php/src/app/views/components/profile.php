@@ -94,23 +94,45 @@
     </div>
     <div class="profile-confirm-toggle">
         <div id="edit-password-title" class="profile-edit-title">Notification Settings</div>
-        <form action="#profile-confirm-toggle" method="POST" class="profile-notif-toggle-form">
-            <div class="profile-notif-toggle-description">
-                <label class="profile-notif-label" for="notif_chat">Chat Notification</label>
-                <input class="profile-notif-checkbox" type="checkbox" id="notif_chat" name="notif_chat" value="1">
+        <form action="/profile/notifications" method="POST" class="profile-notif-toggle-form">
+            <div class="profile-notif-intro">Kelola preferensi notifikasi kamu untuk fitur utama.</div>
+
+            <div class="profile-notif-grid">
+                <div class="profile-notif-toggle-description">
+                    <div class="profile-notif-text">
+                        <label class="profile-notif-label" for="notif_chat">Chat</label>
+                        <span class="profile-notif-subtext">Aktifkan pemberitahuan pesan masuk.</span>
+                    </div>
+                    <select class="profile-notif-select <?php echo $pushPrefs['chat_enabled'] ? 'is-enabled' : 'is-disabled'; ?>" id="notif_chat" name="notif_chat">
+                        <option value="enabled" <?php echo $pushPrefs['chat_enabled'] ? 'selected' : ''; ?>>Enabled</option>
+                        <option value="disabled" <?php echo !$pushPrefs['chat_enabled'] ? 'selected' : ''; ?>>Disabled</option>
+                    </select>
+                </div>
+
+                <div class="profile-notif-toggle-description">
+                    <div class="profile-notif-text">
+                        <label class="profile-notif-label" for="notif_lelang">Auction</label>
+                        <span class="profile-notif-subtext">Dapatkan update penawaran lelang.</span>
+                    </div>
+                    <select class="profile-notif-select <?php echo $pushPrefs['auction_enabled'] ? 'is-enabled' : 'is-disabled'; ?>" id="notif_lelang" name="notif_lelang">
+                        <option value="enabled" <?php echo $pushPrefs['auction_enabled'] ? 'selected' : ''; ?>>Enabled</option>
+                        <option value="disabled" <?php echo !$pushPrefs['auction_enabled'] ? 'selected' : ''; ?>>Disabled</option>
+                    </select>
+                </div>
+
+                <div class="profile-notif-toggle-description">
+                    <div class="profile-notif-text">
+                        <label class="profile-notif-label" for="notif_pesanan">Order</label>
+                        <span class="profile-notif-subtext">Notifikasi status pesanan terbaru.</span>
+                    </div>
+                    <select class="profile-notif-select <?php echo $pushPrefs['order_enabled'] ? 'is-enabled' : 'is-disabled'; ?>" id="notif_pesanan" name="notif_pesanan">
+                        <option value="enabled" <?php echo $pushPrefs['order_enabled'] ? 'selected' : ''; ?>>Enabled</option>
+                        <option value="disabled" <?php echo !$pushPrefs['order_enabled'] ? 'selected' : ''; ?>>Disabled</option>
+                    </select>
+                </div>
             </div>
 
-            <div class="profile-notif-toggle-description">
-                <label  class="profile-notif-label" for="notif_lelang">Auction Notification</label>
-                <input class="profile-notif-checkbox" type="checkbox" id="notif_lelang" name="notif_lelang" value="1">
-            </div>
-
-            <div class="profile-notif-toggle-description">
-                <label class="profile-notif-label" for="notif_pesanan">Order Notification</label>
-                <input class="profile-notif-checkbox" type="checkbox" id="notif_pesanan" name="notif_pesanan" value="1">
-            </div>
-
-            <button type="submit" class="profile-edit-button">Save</button>
+            <button type="submit" class="profile-edit-button profile-notif-save">Simpan Preferensi</button>
         </form>
     </div>
 </div>
@@ -128,6 +150,17 @@
 </div>
 
 <script>
+
+    // Sync select styling for enabled/disabled states
+    const notifSelects = document.querySelectorAll('.profile-notif-select');
+    notifSelects.forEach((select) => {
+        const toggleStateClass = (el) => {
+            el.classList.remove('is-enabled', 'is-disabled');
+            el.classList.add(el.value === 'enabled' ? 'is-enabled' : 'is-disabled');
+        };
+        toggleStateClass(select);
+        select.addEventListener('change', () => toggleStateClass(select));
+    });
 
     // MODAL 
     const pmDeleteBtn = document.getElementById('profile-button-delete-icon');
