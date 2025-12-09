@@ -21,19 +21,32 @@ export interface BuyerChatRoom extends ChatRoomBase {
 export type ChatRoom = SellerChatRoom | BuyerChatRoom;
 
 export interface ChatMessage {
-  sender_id: number | "me";
+  message_id?: number;
+  store_id?: number;
+  buyer_id?: number;
+  sender_id: number;      
   content: string;
-  created_at?: string;
+  created_at: string;
 }
+
 
 export interface IncomingMessagePayload {
-  userId: number;
-  message: string;
-  created_at?: string;
+  message_id: number;
+  store_id: number;
+  buyer_id: number;
+  sender_id: number;
+  content: string;
+  message_type: "text";
+  product_id?: number | null;
+  is_read?: boolean;
+  created_at: string;
 }
 
+
 const ChatPage: React.FC = () => {
-  const { socket, isConnected } = useWebSocket();
+  const { isConnected, sendMessage, joinChatRoom, getChatRooms,
+     onChatRooms, getMessages, sendTyping, onNewMessage, onChatJoined, 
+     onReadUpdate, onTyping, onChatError, onSavedMessages, onSessionUser } = useWebSocket();
 
   const [rooms, setRooms] = useState<ChatRoom[]>([]);
   const [selectedRoom, setSelectedRoom] = useState<ChatRoom | null>(null);
@@ -42,129 +55,183 @@ const ChatPage: React.FC = () => {
   const [isTyping, setIsTyping] = useState(false);
   const [otherUserTyping, setOtherUserTyping] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-
+  const [isRoomsLoading, setIsRoomsLoading] = useState(true);
+  
+  const [isMessagesLoading, setIsMessagesLoading] = useState(false);
+  const [myUserId, setMyUserId] = useState<number | null>(null);
+  
   const messageEndRef = useRef<HTMLDivElement>(null);
   const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    const off = onSessionUser((data) => {
+      console.log("Session user ID:", data.userId);
+      setMyUserId(data.userId);
+    });
+    return off;
+  }, [onSessionUser]);
 
   const scrollToBottom = () => {
     messageEndRef.current?.scrollIntoView({ behavior: "smooth" });
   };
 
-  // Auto-scroll when messages change
   useEffect(() => {
     scrollToBottom();
   }, [messages]);
 
-  const fetchChatRooms = useCallback(() => {
+  // const fetchChatRooms = useCallback(() => {
+  //   if (!isConnected) {
+  //     console.log(" Cannot fetch rooms: not connected");
+  //     return;
+  //   }
+
+  //   console.log("Manually requesting chat rooms...");
+  //   setIsRoomsLoading(true);
+  //   getChatRooms()
+  // }, [isConnected, getChatRooms]);
+
+  useEffect(() => {
+    if (!isConnected) return;
+
+    console.log("Connected! Fetching chat rooms...");
+    console.log("Requesting chat rooms...");
+
+    // eslint-disable-next-line
+    setIsRoomsLoading(true);
+    getChatRooms();
+  }, [isConnected, getChatRooms ]);
+
+  const fetchMessages = useCallback(() => {
     if (!isConnected) {
       console.log("❌ Cannot fetch rooms: not connected");
       return;
     }
 
-    console.log("📤 Manually requesting chat rooms...");
-    setIsLoading(true);
-    socket().emit("chat:get_rooms");
-  }, [isConnected, socket]);
+    if (!selectedRoom) {
+      console.log("❌ Cannot fetch messages: no room selected");
+      return;
+    }
 
-  // Fetch chat rooms when connected
-  useEffect(() => {
-    if (!isConnected) return;
+    console.log("📤 Manually requesting chat messages...");
+    setIsMessagesLoading(true);
+    getMessages(selectedRoom.store_id, selectedRoom.buyer_id)
+  }, [isConnected, getMessages, selectedRoom]);
 
-    console.log("🔌 Connected! Fetching chat rooms...");
-    console.log("📤 Requesting chat rooms...");
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setIsLoading(true);
-    socket().emit("chat:get_rooms");
-  }, [isConnected, socket]);
-
-  // Handler functions with useCallback
   const handleChatRooms = useCallback((roomsData: ChatRoom[]) => {
-    console.log("✅ Received chat rooms:", roomsData);
+    console.log("Received chat rooms:", roomsData);
     setRooms(roomsData || []);
-    setIsLoading(false);
+    setIsRoomsLoading(false);
   }, []);
 
   const handleChatError = useCallback((errorData: { message: string }) => {
-    console.error("❌ Chat error:", errorData);
+    console.error("Chat error:", errorData);
     setError(errorData.message);
     setTimeout(() => setError(null), 5000);
   }, []);
 
   const handleNewMessage = useCallback((data: IncomingMessagePayload) => {
-    console.log("📨 New message received:", data);
+    console.log("New message received:", data);
 
     const newMsg: ChatMessage = {
-      sender_id: data.userId,
-      content: data.message,
+      message_id: data.message_id,
+      store_id: data.store_id,
+      buyer_id: data.buyer_id,
+      sender_id: data.sender_id,
+      content: data.content,
       created_at: data.created_at || new Date().toISOString(),
     };
+
 
     setMessages((prev) => [...prev, newMsg]);
   }, []);
 
   const handleTyping = useCallback((data: { userId: number; isTyping: boolean }) => {
-    console.log("⌨️ Typing indicator:", data);
+    console.log("Typing indicator:", data);
     setOtherUserTyping(data.isTyping);
   }, []);
 
   const handleJoined = useCallback((data: { userId: number }) => {
-    console.log("👋 User joined:", data);
+    console.log("User joined:", data);
   }, []);
 
   const handleReadUpdate = useCallback((data: { userId: number }) => {
-    console.log("✅ Read update:", data);
+    console.log("Read update:", data);
   }, []);
 
-  // Setup event listeners
   useEffect(() => {
     if (!isConnected) return;
 
-    console.log("👂 Setting up chat event listeners...");
+    console.log("Setting up chat event listeners...");
 
-    // Listen for chat rooms
-    socket().on("chat:rooms", handleChatRooms);
-
-    // Listen for errors
-    socket().on("chat:error", handleChatError);
+    const offRooms = onChatRooms(handleChatRooms);
+    const offError = onChatError(handleChatError);
 
     return () => {
-      console.log("🧹 Cleaning up chat event listeners...");
-      socket().off("chat:rooms", handleChatRooms);
-      socket().off("chat:error", handleChatError);
+      console.log("Cleaning up chat event listeners...");
+      offRooms();
+      offError();
     };
-  }, [isConnected, socket, handleChatRooms, handleChatError]);
+  }, [isConnected, onChatRooms, onChatError, handleChatRooms, handleChatError]);
 
-  // Setup room-specific listeners
+
   useEffect(() => {
     if (!isConnected || !selectedRoom) return;
 
-    console.log("👂 Setting up room-specific listeners for:", selectedRoom);
+    console.log("Setting up room-specific listeners for:", selectedRoom);
 
-    socket().on("chat:new_message", handleNewMessage);
-    socket().on("chat:typing", handleTyping);
-    socket().on("chat:joined", handleJoined);
-    socket().on("chat:read_update", handleReadUpdate);
+    // eslint-disable-next-line
+    setMessages([]);
+    setOtherUserTyping(false);
 
-    // Join room
-    socket().emit("chat:join", {
-      store_id: selectedRoom.store_id,
-      buyer_id: selectedRoom.buyer_id,
+    const offSaved = onSavedMessages((savedMessages: IncomingMessagePayload[]) => {
+      const mapped: ChatMessage[] = savedMessages.map((m) => ({
+        message_id: m.message_id,
+        store_id: m.store_id,
+        buyer_id: m.buyer_id,
+        sender_id: m.sender_id,
+        content: m.content,
+        created_at: m.created_at,
+      }));
+
+      console.log("Setting saved messages:", mapped);
+      setMessages(mapped);
+      setIsMessagesLoading(false);
     });
 
-    socket().emit("chat:joined", {
-      store_id: selectedRoom.store_id,
-      buyer_id: selectedRoom.buyer_id,
-    });
+    const offNew = onNewMessage(handleNewMessage);
+
+    const offTyping = onTyping(handleTyping);
+    const offJoined = onChatJoined(handleJoined);
+    const offRead = onReadUpdate(handleReadUpdate);
+
+    joinChatRoom(selectedRoom.store_id, selectedRoom.buyer_id);
+    fetchMessages();
 
     return () => {
-      console.log("🧹 Cleaning up room listeners");
-      socket().off("chat:new_message", handleNewMessage);
-      socket().off("chat:typing", handleTyping);
-      socket().off("chat:joined", handleJoined);
-      socket().off("chat:read_update", handleReadUpdate);
+      console.log("Cleaning up room listeners");
+      offSaved();
+      offNew();
+      offTyping();
+      offJoined();
+      offRead();
     };
-  }, [isConnected, socket, selectedRoom, handleNewMessage, handleTyping, handleJoined, handleReadUpdate]);
+  }, [
+    isConnected,
+    selectedRoom,
+    onSavedMessages,
+    onNewMessage,
+    onTyping,
+    onChatJoined,
+    onReadUpdate,
+    handleTyping,
+    handleJoined,
+    handleReadUpdate,
+    joinChatRoom,
+    getMessages,
+    handleNewMessage,
+    fetchMessages,
+    myUserId
+  ]);
 
   // Auto-scroll when messages change
   useEffect(() => {
@@ -173,7 +240,7 @@ const ChatPage: React.FC = () => {
 
   const openRoom = useCallback(
     (room: ChatRoom) => {
-      console.log("🚪 Opening room:", room);
+      console.log("Opening room:", room);
       setSelectedRoom(room);
       setMessages([]);
       setOtherUserTyping(false);
@@ -187,30 +254,19 @@ const ChatPage: React.FC = () => {
 
     if (!selectedRoom || !isConnected) return;
 
-    // Send typing indicator
     if (value.length > 0 && !isTyping) {
       setIsTyping(true);
-      socket().emit("chat:typing", {
-        store_id: selectedRoom.store_id,
-        buyer_id: selectedRoom.buyer_id,
-        isTyping: true,
-      });
+      sendTyping(selectedRoom.store_id, selectedRoom.buyer_id, true);
     }
 
-    // Clear previous timeout
     if (typingTimeoutRef.current) {
       clearTimeout(typingTimeoutRef.current);
     }
 
-    // Stop typing after 2 seconds of inactivity
     typingTimeoutRef.current = setTimeout(() => {
       setIsTyping(false);
       if (selectedRoom && isConnected) {
-        socket().emit("chat:typing", {
-          store_id: selectedRoom.store_id,
-          buyer_id: selectedRoom.buyer_id,
-          isTyping: false,
-        });
+        sendTyping(selectedRoom.store_id, selectedRoom.buyer_id, false);
       }
     }, 2000);
   };
@@ -218,29 +274,22 @@ const ChatPage: React.FC = () => {
   const handleSend = () => {
     if (!input.trim() || !selectedRoom || !isConnected) return;
 
-    console.log("📤 Sending message:", input);
+    console.log("Sending message:", input);
 
-    // Stop typing indicator
     if (isTyping) {
       setIsTyping(false);
-      socket().emit("chat:typing", {
-        store_id: selectedRoom.store_id,
-        buyer_id: selectedRoom.buyer_id,
-        isTyping: false,
-      });
+      sendTyping(selectedRoom.store_id, selectedRoom.buyer_id, false);
     }
 
-    // Add message optimistically to UI
     const newLocalMessage: ChatMessage = {
-      sender_id: "me",
+      sender_id: myUserId || 0,
       content: input,
       created_at: new Date().toISOString(),
     };
 
     setMessages((prev) => [...prev, newLocalMessage]);
 
-    // Send via WebSocket
-    // socket.sendMessage(selectedRoom.store_id, selectedRoom.buyer_id, input);
+    sendMessage(selectedRoom.store_id, selectedRoom.buyer_id, input);
 
     setInput("");
   };
@@ -313,23 +362,7 @@ const ChatPage: React.FC = () => {
             marginBottom: "15px",
           }}
         >
-          <h3 style={{ margin: 0 }}>Chat Rooms</h3>
-          <button
-            onClick={fetchChatRooms}
-            disabled={isLoading || !isConnected}
-            style={{
-              padding: "5px 10px",
-              borderRadius: "4px",
-              border: "1px solid #4a63ff",
-              background: "white",
-              color: "#4a63ff",
-              cursor: isLoading || !isConnected ? "not-allowed" : "pointer",
-              fontSize: "12px",
-              opacity: isLoading || !isConnected ? 0.6 : 1,
-            }}
-          >
-            {isLoading ? "Loading..." : "Refresh"}
-          </button>
+          <h3 style={{ margin: 0, color: "black" }}>Chat Rooms</h3>
         </div>
 
         {/* Debug info */}
@@ -343,16 +376,16 @@ const ChatPage: React.FC = () => {
             borderRadius: "4px",
           }}
         >
-          Status: {isConnected ? "✅ Connected" : "❌ Disconnected"} | Rooms:{" "}
+          Status: {isConnected ? "Connected" : "Disconnected"} | Rooms:{" "}
           {rooms.length}
         </div>
 
-        {isLoading ? (
-          <p style={{ color: "#777", padding: "20px", textAlign: "center" }}>
+        {isRoomsLoading ? (
+          <p style={{ color: "black", padding: "20px", textAlign: "center" }}>
             Loading rooms...
           </p>
         ) : rooms.length === 0 ? (
-          <p style={{ color: "#777", padding: "20px", textAlign: "center" }}>
+          <p style={{ color: "black", padding: "20px", textAlign: "center" }}>
             Tidak ada chat room.
             <br />
             {!isConnected && "Menunggu koneksi..."}
@@ -396,9 +429,9 @@ const ChatPage: React.FC = () => {
                 }
               }}
             >
-              <strong>{room.store_name || room.buyer_name}</strong>
+              <strong style={{ color: "black" }}>{room.store_name || room.buyer_name}</strong>
               <br />
-              <small style={{ color: "#888" }}>
+              <small style={{ color: "black" }}>
                 {room.last_message_at
                   ? new Date(room.last_message_at).toLocaleString("id-ID", {
                       day: "2-digit",
@@ -432,11 +465,11 @@ const ChatPage: React.FC = () => {
         >
           {selectedRoom ? (
             <>
-              <h3 style={{ margin: 0 }}>
+              <h3 style={{ margin: 0, color: "black" }}>
                 {selectedRoom.store_name || selectedRoom.buyer_name}
               </h3>
               {otherUserTyping && (
-                <small style={{ color: "#4a63ff" }}>sedang mengetik...</small>
+                <small style={{ color: "black" }}>sedang mengetik...</small>
               )}
             </>
           ) : (
@@ -444,7 +477,7 @@ const ChatPage: React.FC = () => {
           )}
         </div>
 
-        {/* Messages */}
+        {/* Messages */} 
         <div
           style={{
             flexGrow: 1,
@@ -456,50 +489,62 @@ const ChatPage: React.FC = () => {
           }}
         >
           {!selectedRoom && (
-            <p style={{ color: "#777", margin: "auto", textAlign: "center" }}>
+            <p style={{ color: "black", margin: "auto", textAlign: "center" }}>
               Pilih room chat dari sidebar untuk memulai percakapan
             </p>
           )}
 
-          {selectedRoom && messages.length === 0 && (
-            <p style={{ color: "#777", margin: "auto", textAlign: "center" }}>
+          {selectedRoom && isMessagesLoading && (
+            <p style={{ color: "black", margin: "auto", textAlign: "center" }}>
+              Memuat pesan...
+            </p>
+          )}
+
+          {selectedRoom && !isMessagesLoading && messages.length === 0 && (
+            <p style={{ color: "black", margin: "auto", textAlign: "center" }}>
               Belum ada pesan. Mulai percakapan sekarang!
             </p>
           )}
 
           {selectedRoom &&
-            messages.map((msg, idx) => (
-              <div
-                key={idx}
-                style={{
-                  alignSelf:
-                    msg.sender_id === "me" ? "flex-end" : "flex-start",
-                  background: msg.sender_id === "me" ? "#d1ffd6" : "#fff",
-                  padding: "10px 12px",
-                  borderRadius: "10px",
-                  maxWidth: "60%",
-                  border: "1px solid #ddd",
-                  wordWrap: "break-word",
-                }}
-              >
-                <div>{msg.content}</div>
-                {msg.created_at && (
-                  <small
-                    style={{
-                      display: "block",
-                      marginTop: "4px",
-                      color: "#888",
-                      fontSize: "11px",
-                    }}
-                  >
-                    {new Date(msg.created_at).toLocaleTimeString("id-ID", {
-                      hour: "2-digit",
-                      minute: "2-digit",
-                    })}
-                  </small>
-                )}
-              </div>
-            ))}
+            !isMessagesLoading &&
+            messages.map((msg, idx) => {
+              const isMe = myUserId !== null && msg.sender_id === myUserId;
+
+              return (
+                <div
+                  key={msg.message_id ?? idx}
+                  style={{
+                    alignSelf: isMe ? "flex-end" : "flex-start",
+                    background: isMe ? "#d1ffd6" : "#fff",
+                    padding: "10px 12px",
+                    borderRadius: "10px",
+                    maxWidth: "60%",
+                    border: "1px solid #ddd",
+                    wordWrap: "break-word",
+                    color: "black",
+                  }}
+                >
+                  <div style={{ color: "black" }}>{msg.content}</div>
+                  {msg.created_at && (
+                    <small
+                      style={{
+                        display: "block",
+                        marginTop: "4px",
+                        color: "#888",
+                        fontSize: "11px",
+                      }}
+                    >
+                      {new Date(msg.created_at).toLocaleTimeString("id-ID", {
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}
+                    </small>
+                  )}
+                </div>
+              );
+            })}
+
 
           <div ref={messageEndRef} />
         </div>
@@ -527,6 +572,8 @@ const ChatPage: React.FC = () => {
                 borderRadius: "6px",
                 outline: "none",
                 opacity: !isConnected ? 0.6 : 1,
+                background:"white",
+                color:"black"   
               }}
             />
             <button
