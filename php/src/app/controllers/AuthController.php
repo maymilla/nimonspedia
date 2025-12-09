@@ -41,15 +41,12 @@ class AuthController extends BaseController {
     private function handleLogin() {
 
         // ambil data dari form POST
-        $username = $_POST['username'];
-        $email = $_POST['email'];
-        $password = $_POST['password'];
+        $identifier = trim($_POST['identifier'] ?? '');
+        $password = $_POST['password'] ?? '';
 
-
-        // cek apakah user ada         
-        if (!$this->userModel->isUsernameExists($username)) {
+        if ($identifier === '' || $password === '') {
             $this->render('auth/login', [
-                'notification' => 'Username tidak valid',
+                'notification' => 'Email/username atau password tidak boleh kosong',
                 'notification_type' => 'error',
                 'title' => 'Login - Nimonspedia',
                 'hideNavbar' => true
@@ -57,18 +54,40 @@ class AuthController extends BaseController {
             exit();
         }
 
-        // ambil data user dari model
-        $user = $this->userModel->getUserByUsername($username);
+        $user = filter_var($identifier, FILTER_VALIDATE_EMAIL)
+            ? $this->userModel->getUserByEmail($identifier)
+            : $this->userModel->getUserByUsername($identifier);
+
+        if (!$user) {
+            $this->render('auth/login', [
+                'notification' => 'Email atau username tidak valid',
+                'notification_type' => 'error',
+                'title' => 'Login - Nimonspedia',
+                'hideNavbar' => true
+            ]);
+            exit();
+        }
+
         $username = $user['name'];
+        $email = $user['email'];
         $realPassword = $user['password'];
-        $realEmail = $user['email'];
         $userid = $user['user_id'];
         $role = $user['role'];
-        
-        // cek apakah password dan email benar
-        if (!isset($user) || !password_verify($password, $realPassword) || $email !== $realEmail) {
+
+        if ($role === 'ADMIN') {
             $this->render('auth/login', [
-                'notification' => 'Email atau password tidak valid',
+                'notification' => 'Silakan gunakan halaman login admin untuk masuk.',
+                'notification_type' => 'error',
+                'title' => 'Login - Nimonspedia',
+                'hideNavbar' => true
+            ]);
+            exit();
+        }
+        
+        // cek apakah password benar
+        if (!password_verify($password, $realPassword)) {
+            $this->render('auth/login', [
+                'notification' => 'Email/username atau password tidak valid',
                 'notification_type' => 'error',
                 'title' => 'Login - Nimonspedia',
                 'hideNavbar' => true

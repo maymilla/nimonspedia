@@ -36,6 +36,14 @@ class UserModel {
         return $stmt->fetch();
     }
 
+    public function getUserByEmail($email) {
+        $stmt = $this->db->query(
+            'SELECT * FROM "User" WHERE email = ?',
+            [$email]
+        );
+        return $stmt->fetch();
+    }
+
     public function getAvatarPathByUserId($userId) {
         $stmt = $this->db->query(
             'SELECT user_logo_path FROM "User" WHERE user_id = ?',
