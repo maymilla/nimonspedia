@@ -41,59 +41,58 @@
             </div>
             <a href="/seller/products/create" class="pm-button-add-product">Add Product</a>
         </div>
-        <table class="pm-content-table" id="pm-table">
-            <thead>
-                <tr>
-                    <th>Thumbnail</th>
-                    <th>Nama Produk</th>
-                    <th>Kategori</th>
-                    <th>Harga</th>
-                    <th>Stok</th>
-                    <th>Status</th>
-                    <th>Aksi</th>
-                </tr>
-            </thead>
-            <tbody id="pm-table-body">
-                <?php
-                // Loop data ke tabel
-                foreach ($products as $item) {
-                    $priceFormatted = "Rp" . number_format($item['price'], 0, ',', '.');
-                    $productId = $item['product_id'];
-                    switch ($item['stock']) {
-                        case ($item['stock'] > 10):
-                            $status = "<span class='pm-status-in-stock'>Tersedia</span>";
-                            break;
-                        case ($item['stock'] > 0):
-                            $status = "<span class='pm-status-low-stock'>Stok Menipis</span>";
-                            break;
-                        default:
-                            $status = "<span class='pm-status-out-of-stock'>Stok Habis</span>";
-                            break;
+        <div class="pm-table-wrapper">
+            <table class="pm-content-table" id="pm-table">
+                <thead>
+                    <tr>
+                        <th>Thumbnail</th>
+                        <th>Nama Produk</th>
+                        <th>Kategori</th>
+                        <th>Harga</th>
+                        <th>Stok</th>
+                        <th>Status</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="pm-table-body">
+                    <?php
+                    // Loop data ke tabel
+                    foreach ($products as $item) {
+                        $priceFormatted = "Rp" . number_format($item['price'], 0, ',', '.');
+                        $productId = $item['product_id'];
+                        switch ($item['stock']) {
+                            case ($item['stock'] > 10):
+                                $status = "<span class='pm-status-in-stock'>Tersedia</span>";
+                                break;
+                            case ($item['stock'] > 0):
+                                $status = "<span class='pm-status-low-stock'>Stok Menipis</span>";
+                                break;
+                            default:
+                                $status = "<span class='pm-status-out-of-stock'>Stok Habis</span>";
+                                break;
+                        }
+                        echo "<tr>";
+                        echo "<td><img src='/public/assets/images/products/{$item['main_image_path']}' alt='thumb' width='60' height='60'></td>";
+                        echo "<td>{$item['product_name']}</td>";
+                        echo "<td>{$item['category_name']}</td>";
+                        echo "<td>{$priceFormatted}</td>";
+                        echo "<td>{$item['stock']}</td>";
+                        echo "<td>{$status}</td>";
+                        echo "<td class='pm-actions'>
+                            <form action='/seller/products/{$productId}/edit' method='GET' class='pm-button-edit'>
+                                <button type='submit' class='pm-action-btn pm-action-edit'>Ubah</button>
+                            </form>
+                            <form action='/productmanagement/delete' method='POST' class='pm-button-delete pm-delete-form'>
+                                <input type='hidden' name='product_id' value='{$productId}'/>
+                                <button type='button' class='pm-action-btn pm-action-delete pm-delete-trigger'>Hapus</button>
+                            </form>
+                            </td>";
+                        echo "</tr>";
                     }
-                    echo "<tr>";
-                    // echo "<td><img src='{$item[0]}' alt='thumb' width='60' height='60'></td>";
-                    echo "<td><img src='/public/assets/images/products/{$item['main_image_path']}' alt='thumb' width='60' height='60'></td>";
-                    echo "<td>{$item['product_name']}</td>";
-                    echo "<td>{$item['category_name']}</td>";
-                    echo "<td>{$priceFormatted}</td>";
-                    echo "<td>{$item['stock']}</td>";
-                    echo "<td>{$status}</td>";
-                    echo "<td>
-                        <form action='/seller/products/{$productId}/edit' method='GET' class='pm-button-edit'>
-                            <input type='image' src='/public/assets/images/icons/edit-icon.png' alt='Edit' width='20' height='20'/>
-                        </form>
-                        <form action='/productmanagement/delete' method='POST' class='pm-button-delete' id='pm-button-delete'>
-                            <input type='hidden' name='product_id' value='{$productId}'/>
-                            <button type='button' id='pm-button-delete-icon' onclick='confirmDelete(event)'>
-                                <img src='/public/assets/images/icons/delete-icon.png' alt='Delete' width='20' height='20'/>
-                            </button>
-                        </form>
-                        </td>";
-                    echo "</tr>";
-                }
-                ?>
-            </tbody>
-        </table>
+                    ?>
+                </tbody>
+            </table>
+        </div>
         <div class="pm-pagination">
             <!-- kosongan, diisi pake JS -->
         </div>
@@ -293,35 +292,38 @@
     });
 
 
-    // MODAL 
-    const pmDeleteBtn = document.getElementById('pm-button-delete-icon');
+    // MODAL delete handling for multiple rows
     const pmConfirmModal = document.getElementById('pm-modal-bg');
     const pmCancelBtn = document.getElementById('pm-cancelBtn');
     const pmConfirmBtn = document.getElementById('pm-confirmBtn');
-    const deleteForm = document.getElementById('pm-button-delete');
+    const deleteButtons = document.querySelectorAll('.pm-delete-trigger');
+    let activeDeleteForm = null;
 
-    // console.log(pmConfirmModal);
-    // console.log(pmDeleteBtn);
-    // console.log(pmCancelBtn);
-    // console.log(pmConfirmBtn);
-    // console.log(deleteForm);
-
-    pmDeleteBtn.addEventListener("click", () => {
-        pmConfirmModal.style.display = "flex";
+    deleteButtons.forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            activeDeleteForm = btn.closest('form');
+            pmConfirmModal.style.display = 'flex';
+        });
     });
 
-    pmCancelBtn.addEventListener("click", function() {
-        pmConfirmModal.style.display = "none";
+    pmCancelBtn.addEventListener('click', function() {
+        pmConfirmModal.style.display = 'none';
+        activeDeleteForm = null;
     });
 
-    pmConfirmBtn.addEventListener("click", function() {
-        deleteForm.submit();
+    pmConfirmBtn.addEventListener('click', function() {
+        if (activeDeleteForm) {
+            activeDeleteForm.submit();
+            activeDeleteForm = null;
+        }
     });
 
-    window.addEventListener("click", (event) => {
-    if (event.target === pmConfirmModal) {
-        pmConfirmModal.style.display = "none";
-    }
+    window.addEventListener('click', (event) => {
+        if (event.target === pmConfirmModal) {
+            pmConfirmModal.style.display = 'none';
+            activeDeleteForm = null;
+        }
     });
 
 
