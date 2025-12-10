@@ -6,6 +6,12 @@ export interface ChatRoomBase {
   store_id: number;
   buyer_id: number;
   last_message_at: string | null;
+
+  // Optional fields – backend bisa kirim ini nanti
+  last_message_preview?: string | null;
+  unread_count?: number;
+  store_logo_url?: string | null;
+  buyer_avatar_url?: string | null;
 }
 
 export interface SellerChatRoom extends ChatRoomBase {
@@ -32,77 +38,168 @@ export interface ChatMessage {
   created_at: string;
 }
 
+const PAGE_SIZE = 50;
+
+// Util: format waktu relatif di sidebar
+const formatRelativeTime = (iso: string | null) => {
+  if (!iso) return "";
+  const date = new Date(iso);
+  const now = new Date();
+
+  const diffMs = now.getTime() - date.getTime();
+  const diffMinutes = Math.floor(diffMs / (1000 * 60));
+  const diffHours = Math.floor(diffMinutes / 60);
+  const diffDays = Math.floor(diffHours / 24);
+
+  if (diffMinutes < 1) return "Baru saja";
+  if (diffMinutes < 60) return `${diffMinutes} menit lalu`;
+  if (diffHours < 24) return `${diffHours} jam lalu`;
+  if (diffDays === 1) return "Kemarin";
+
+  // Kalau tahun sama → "12 Jan", kalau beda → "12 Jan 2025"
+  const sameYear = now.getFullYear() === date.getFullYear();
+  return date.toLocaleDateString("id-ID", {
+    day: "2-digit",
+    month: "short",
+    ...(sameYear ? {} : { year: "numeric" }),
+  });
+};
+
+// Util: truncate preview
+const truncate = (text: string | null | undefined, max: number) => {
+  if (!text) return "";
+  return text.length > max ? text.slice(0, max) + "…" : text;
+};
 
 const ChatPage: React.FC = () => {
-  const { isConnected, sendMessage, joinChatRoom, getChatRooms,
-     onChatRooms, getMessages, sendTyping, onNewMessage, onChatJoined, 
-     onReadUpdate, onTyping, onChatError, onSavedMessages, onSessionUser } = useWebSocket();
+  const {
+    isConnected,
+    sendMessage,
+    joinChatRoom,
+    getChatRooms,
+    onChatRooms,
+    getMessages,
+    sendTyping,
+    onNewMessage,
+    onChatJoined,
+    onReadUpdate,
+    onTyping,
+    onChatError,
+    onSavedMessages,
+    onSessionUser,
+  } = useWebSocket();
 
+  // === STATE ===
   const [rooms, setRooms] = useState<ChatRoom[]>([]);
   const [selectedRoom, setSelectedRoom] = useState<ChatRoom | null>(null);
+
+  // semua pesan di room aktif
+  const [allMessages, setAllMessages] = useState<ChatMessage[]>([]);
+  // pesan yang ditampilkan (window terakhir)
   const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+
   const [input, setInput] = useState("");
   const [isTyping, setIsTyping] = useState(false);
+
   const [otherUserTyping, setOtherUserTyping] = useState(false);
+  const [typingLabel, setTypingLabel] = useState<string | null>(null);
+
   const [error, setError] = useState<string | null>(null);
   const [isRoomsLoading, setIsRoomsLoading] = useState(true);
-  
   const [isMessagesLoading, setIsMessagesLoading] = useState(false);
+  const [isLoadingOlder, setIsLoadingOlder] = useState(false);
+
   const [myUserId, setMyUserId] = useState<number | null>(null);
-  
+
+  const [searchTerm, setSearchTerm] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+
+  // TODO: kalau mau bedain buyer/seller dengan bener,
+  // isi ini dari backend (misal dari session:user)
+  const [isBuyer] = useState<boolean>(true);
+
   const messageEndRef = useRef<HTMLDivElement>(null);
+  const messagesContainerRef = useRef<HTMLDivElement>(null);
   const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const typingIndicatorTimeoutRef = useRef<ReturnType<
+    typeof setTimeout
+  > | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const autoOpenedRef = useRef(false);
 
   const params = new URLSearchParams(window.location.search);
   const initialStore = params.get("store_id");
   const initialBuyer = params.get("buyer_id");
 
-
+  // === SESSION USER ===
   useEffect(() => {
-    const off = onSessionUser((data) => {
+    const off = onSessionUser((data: { userId: number }) => {
       console.log("Session user ID:", data.userId);
       setMyUserId(data.userId);
     });
     return off;
   }, [onSessionUser]);
 
+  // === AUTO SCROLL BOTTOM SAAT PESAN BARU (bukan saat load older) ===
   const scrollToBottom = () => {
     messageEndRef.current?.scrollIntoView({ behavior: "smooth" });
   };
 
+  const prevMessagesLengthRef = useRef(0);
+
   useEffect(() => {
-    scrollToBottom();
-  }, [messages]);
+    if (!isLoadingOlder && messages.length > prevMessagesLengthRef.current) {
+      scrollToBottom();
+    }
+    prevMessagesLengthRef.current = messages.length;
+  }, [messages, isLoadingOlder]);
 
-  // const fetchChatRooms = useCallback(() => {
-  //   if (!isConnected) {
-  //     console.log(" Cannot fetch rooms: not connected");
-  //     return;
-  //   }
+    // === OPEN ROOM (klik di sidebar) ===
+  const openRoom = useCallback((room: ChatRoom) => {
+    console.log("Opening room:", room);
+    setSelectedRoom(room);
+    setAllMessages([]);
+    setMessages([]);
+    setVisibleCount(PAGE_SIZE);
+    setOtherUserTyping(false);
 
-  //   console.log("Manually requesting chat rooms...");
-  //   setIsRoomsLoading(true);
-  //   getChatRooms()
-  // }, [isConnected, getChatRooms]);
+    // clear unread count utk room ini
+    setRooms((prev) =>
+      prev.map((r) =>
+        r.store_id === room.store_id && r.buyer_id === room.buyer_id
+          ? { ...r, unread_count: 0 }
+          : r
+      )
+    );
+  }, []);
 
+  // === AMBIL ROOMS SAAT CONNECT ===
   useEffect(() => {
     if (!isConnected) return;
 
     console.log("Connected! Fetching chat rooms...");
-    console.log("Requesting chat rooms...");
-
     // eslint-disable-next-line
     setIsRoomsLoading(true);
     getChatRooms();
-  }, [isConnected, getChatRooms ]);
+  }, [isConnected, getChatRooms]);
 
+  // === FORMAT MESSAGES WINDOW DARI allMessages ===
+  const computeVisibleMessages = useCallback(
+    (all: ChatMessage[], count: number) => {
+      const safeCount = Math.min(count, all.length);
+      const start = Math.max(0, all.length - safeCount);
+      return all.slice(start);
+    },
+    []
+  );
+
+  // === FETCH MESSAGES UNTUK ROOM AKTIF ===
   const fetchMessages = useCallback(() => {
     if (!isConnected) {
       console.log("❌ Cannot fetch rooms: not connected");
       return;
     }
-
     if (!selectedRoom) {
       console.log("❌ Cannot fetch messages: no room selected");
       return;
@@ -110,14 +207,42 @@ const ChatPage: React.FC = () => {
 
     console.log("📤 Manually requesting chat messages...");
     setIsMessagesLoading(true);
-    getMessages(selectedRoom.store_id, selectedRoom.buyer_id)
+    setVisibleCount(PAGE_SIZE);
+    getMessages(selectedRoom.store_id, selectedRoom.buyer_id);
   }, [isConnected, getMessages, selectedRoom]);
 
+  // === HANDLE CHAT ROOMS ===
   const handleChatRooms = useCallback((roomsData: ChatRoom[]) => {
     console.log("Received chat rooms:", roomsData);
-    setRooms(roomsData || []);
+
+    // Sort by last_message_at descending
+    const sorted = [...(roomsData || [])].sort((a, b) => {
+      const ta = a.last_message_at ? new Date(a.last_message_at).getTime() : 0;
+      const tb = b.last_message_at ? new Date(b.last_message_at).getTime() : 0;
+      return tb - ta;
+    });
+
+    setRooms(sorted);
     setIsRoomsLoading(false);
-  }, []);
+
+    if (
+      !autoOpenedRef.current &&
+      initialStore &&
+      initialBuyer
+    ) {
+      const room = roomsData.find(
+        (r) =>
+          String(r.store_id) === String(initialStore) &&
+          String(r.buyer_id) === String(initialBuyer)
+      );
+
+      if (room) {
+        console.log("🔍 Auto-opening room from URL (handleChatRooms):", room);
+        openRoom(room);
+        autoOpenedRef.current = true; // tandai biar ga diulang
+      }
+    }
+  }, [initialBuyer, initialStore, openRoom]);
 
   const handleChatError = useCallback((errorData: { message: string }) => {
     console.error("Chat error:", errorData);
@@ -125,27 +250,100 @@ const ChatPage: React.FC = () => {
     setTimeout(() => setError(null), 5000);
   }, []);
 
-  const handleNewMessage = useCallback((data: ChatMessage) => {
-    console.log("New message received:", data);
+  // === PESAN BARU VIA WEBSOCKET ===
+  const handleNewMessage = useCallback(
+    (data: ChatMessage) => {
+      console.log("New message received:", data);
 
-    const newMsg: ChatMessage = {
-      message_id: data.message_id,
-      store_id: data.store_id,
-      buyer_id: data.buyer_id,
-      sender_id: data.sender_id,
-      content: data.content,
-      message_type: data.message_type,
-      created_at: data.created_at || new Date().toISOString(),
-    };
+      const newMsg: ChatMessage = {
+        message_id: data.message_id,
+        store_id: data.store_id,
+        buyer_id: data.buyer_id,
+        sender_id: data.sender_id,
+        content: data.content,
+        message_type: data.message_type,
+        product_id: data.product_id,
+        is_read: data.is_read,
+        created_at: data.created_at || new Date().toISOString(),
+      };
+
+      // 1. Simpan di allMessages
+      setAllMessages((prevAll) => [...prevAll, newMsg]);
+
+      // 2. Tambah ke daftar messages yang keliatan sekarang
+      setMessages((prevMsgs) => [...prevMsgs, newMsg]);
+
+      // 3. Update rooms: last_message_at, preview, unread_count, sort
+      setRooms((prevRooms) => {
+        const updated = prevRooms.map((room) => {
+          if (
+            room.store_id === data.store_id &&
+            room.buyer_id === data.buyer_id
+          ) {
+            const isIncoming =
+              myUserId !== null && data.sender_id !== myUserId;
+            const isActive =
+              selectedRoom &&
+              selectedRoom.store_id === room.store_id &&
+              selectedRoom.buyer_id === room.buyer_id;
+
+            return {
+              ...room,
+              last_message_at: newMsg.created_at,
+              last_message_preview:
+                newMsg.message_type === "text"
+                  ? newMsg.content
+                  : "[Gambar]",
+              unread_count:
+                isIncoming && !isActive
+                  ? (room.unread_count || 0) + 1
+                  : room.unread_count,
+            };
+          }
+          return room;
+        });
+
+        return [...updated].sort((a, b) => {
+          const ta = a.last_message_at
+            ? new Date(a.last_message_at).getTime()
+            : 0;
+          const tb = b.last_message_at
+            ? new Date(b.last_message_at).getTime()
+            : 0;
+          return tb - ta;
+        });
+      });
+    },
+    [myUserId, selectedRoom]  
+  );
 
 
-    setMessages((prev) => [...prev, newMsg]);
-  }, []);
+  const handleTyping = useCallback(
+    (data: { userId: number; isTyping: boolean }) => {
+      console.log("Typing indicator:", data);
+      if (!selectedRoom) return;
 
-  const handleTyping = useCallback((data: { userId: number; isTyping: boolean }) => {
-    console.log("Typing indicator:", data);
-    setOtherUserTyping(data.isTyping);
-  }, []);
+      const otherName =
+        selectedRoom.store_name || selectedRoom.buyer_name || "Pengguna";
+
+      if (data.isTyping) {
+        setOtherUserTyping(true);
+        setTypingLabel(`${otherName} sedang mengetik…`);
+
+        if (typingIndicatorTimeoutRef.current) {
+          clearTimeout(typingIndicatorTimeoutRef.current);
+        }
+        typingIndicatorTimeoutRef.current = setTimeout(() => {
+          setOtherUserTyping(false);
+          setTypingLabel(null);
+        }, 3000);
+      } else {
+        setOtherUserTyping(false);
+        setTypingLabel(null);
+      }
+    },
+    [selectedRoom]
+  );
 
   const handleJoined = useCallback((data: { userId: number }) => {
     console.log("User joined:", data);
@@ -155,6 +353,7 @@ const ChatPage: React.FC = () => {
     console.log("Read update:", data);
   }, []);
 
+  // === LISTENER GLOBAL (rooms, error) ===
   useEffect(() => {
     if (!isConnected) return;
 
@@ -170,34 +369,55 @@ const ChatPage: React.FC = () => {
     };
   }, [isConnected, onChatRooms, onChatError, handleChatRooms, handleChatError]);
 
-
+  // === LISTENER PER ROOM ===
   useEffect(() => {
     if (!isConnected || !selectedRoom) return;
 
     console.log("Setting up room-specific listeners for:", selectedRoom);
 
     // eslint-disable-next-line
+    setAllMessages([]);
     setMessages([]);
     setOtherUserTyping(false);
 
     const offSaved = onSavedMessages((savedMessages: ChatMessage[]) => {
-      const mapped: ChatMessage[] = savedMessages.map((m) => ({
-        message_id: m.message_id,
-        store_id: m.store_id,
-        buyer_id: m.buyer_id,
-        sender_id: m.sender_id,
-        content: m.content,
-        message_type: m.message_type,
-        created_at: m.created_at,
-      }));
+      // Asumsi backend kirim paling lama → terbaru (kalau belum, kita sort dulu)
+      const sorted = [...savedMessages].sort((a, b) => {
+        const ta = new Date(a.created_at).getTime();
+        const tb = new Date(b.created_at).getTime();
+        return ta - tb;
+      });
 
-      console.log("Setting saved messages:", mapped);
-      setMessages(mapped);
+      setAllMessages(sorted);
+
+      const initialCount = Math.min(PAGE_SIZE, sorted.length);
+      setVisibleCount(initialCount);
+      setMessages(computeVisibleMessages(sorted, initialCount));
+
+      // Update preview untuk room ini
+      const last = sorted[sorted.length - 1];
+      if (last) {
+        setRooms((prevRooms) =>
+          prevRooms.map((room) =>
+            room.store_id === selectedRoom.store_id &&
+            room.buyer_id === selectedRoom.buyer_id
+              ? {
+                  ...room,
+                  last_message_at: last.created_at,
+                  last_message_preview:
+                    last.message_type === "text"
+                      ? last.content
+                      : "[Gambar]",
+                }
+              : room
+          )
+        );
+      }
+
       setIsMessagesLoading(false);
     });
 
     const offNew = onNewMessage(handleNewMessage);
-
     const offTyping = onTyping(handleTyping);
     const offJoined = onChatJoined(handleJoined);
     const offRead = onReadUpdate(handleReadUpdate);
@@ -225,47 +445,41 @@ const ChatPage: React.FC = () => {
     handleJoined,
     handleReadUpdate,
     joinChatRoom,
-    getMessages,
     handleNewMessage,
     fetchMessages,
-    myUserId
+    computeVisibleMessages,
   ]);
 
-  // Auto-scroll when messages change
+  // // === AUTO-OPEN ROOM DARI QUERY PARAM ===
+  // useEffect(() => {
+  //   if (!isConnected) return;
+  //   if (!initialStore || !initialBuyer) return;
+  //   if (rooms.length === 0) return;
+  //   if (autoOpenedRef.current) return;
+
+  //   const room = rooms.find(
+  //     (r) =>
+  //       String(r.store_id) === String(initialStore) &&
+  //       String(r.buyer_id) === String(initialBuyer)
+  //   );
+
+  //   if (room) {
+  //     console.log("🔍 Auto-opening room from URL:", room);
+  //      // eslint-disable-next-line
+  //     openRoom(room);
+  //     autoOpenedRef.current = true;
+  //   }
+  // }, [rooms, isConnected, initialStore, initialBuyer]);
+
+  // === SEARCH DEBOUNCE 300ms ===
   useEffect(() => {
-    scrollToBottom();
-  }, [messages]);
+    const t = setTimeout(() => {
+      setDebouncedSearch(searchTerm.trim().toLowerCase());
+    }, 300);
+    return () => clearTimeout(t);
+  }, [searchTerm]);
 
-  const openRoom = useCallback(
-    (room: ChatRoom) => {
-      console.log("Opening room:", room);
-      setSelectedRoom(room);
-      setMessages([]);
-      setOtherUserTyping(false);
-    },
-    []
-  );
-
-  useEffect(() => {
-    if (!isConnected) return;
-    if (!initialStore || !initialBuyer) return;
-    if (rooms.length === 0) return;
-
-    // Cari room yang sesuai
-    const room = rooms.find(
-      (r) =>
-        String(r.store_id) === String(initialStore) &&
-        String(r.buyer_id) === String(initialBuyer)
-    );
-
-    if (room) {
-      console.log("🔍 Auto-opening room from URL:", room);
-      // eslint-disable-next-line
-      openRoom(room);
-    }
-  }, [rooms, isConnected, initialStore, initialBuyer, openRoom]);
-
-
+  // === INPUT TEXT ===
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
     setInput(value);
@@ -290,7 +504,7 @@ const ChatPage: React.FC = () => {
   };
 
   const handleSend = () => {
-    if (!input.trim() || !selectedRoom || !isConnected) return;
+    if (!input.trim() || !selectedRoom || !isConnected || !myUserId) return;
 
     console.log("Sending message:", input);
 
@@ -299,11 +513,12 @@ const ChatPage: React.FC = () => {
       sendTyping(selectedRoom.store_id, selectedRoom.buyer_id, false);
     }
 
-    const newLocalMessage: ChatMessage = {
-      message_id: 0,  // Temporary ID
+    // Optimistic message (sementara)
+    const optimisticMsg: ChatMessage = {
+      message_id: Date.now(), // temporary
       store_id: selectedRoom.store_id,
       buyer_id: selectedRoom.buyer_id,
-      sender_id: myUserId || 0,
+      sender_id: myUserId,
       content: input,
       message_type: "text",
       product_id: null,
@@ -311,10 +526,13 @@ const ChatPage: React.FC = () => {
       created_at: new Date().toISOString(),
     };
 
-    setMessages((prev) => [...prev, newLocalMessage]);
+    setAllMessages((prevAll) => {
+      const newAll = [...prevAll, optimisticMsg];
+      setMessages(computeVisibleMessages(newAll, visibleCount));
+      return newAll;
+    });
 
     sendMessage(selectedRoom.store_id, selectedRoom.buyer_id, input);
-
     setInput("");
   };
 
@@ -325,6 +543,7 @@ const ChatPage: React.FC = () => {
     }
   };
 
+  // === UPLOAD GAMBAR ===
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file || !selectedRoom || !isConnected) return;
@@ -335,8 +554,6 @@ const ChatPage: React.FC = () => {
       formData.append("store_id", String(selectedRoom.store_id));
       formData.append("buyer_id", String(selectedRoom.buyer_id));
 
-      // sesuaikan base URL: kalau nginx sudah proxy /api ke node,
-      // ini cukup "/api/chat/upload-image"
       const res = await fetch("/api/chat/upload-image", {
         method: "POST",
         body: formData,
@@ -350,19 +567,42 @@ const ChatPage: React.FC = () => {
         return;
       }
 
-      // Tidak wajib update state di sini, karena WebSocket akan kirim
-      // chat:new_message dengan message_type = "image".
-      // Tapi kalau mau optimistik, bisa parse response:
-      const { message } = await res.json();
-      setMessages(prev => [...prev, message]);
-      
-
+      // WebSocket akan kirim chat:new_message → kita ga perlu update manual
       e.target.value = "";
     } catch (err) {
       console.error("Upload image error:", err);
       setError("Gagal upload gambar");
     }
   };
+
+  // === SCROLL ATAS → LOAD OLDER (frontend only, pakai allMessages) ===
+  const handleMessagesScroll = (e: React.UIEvent<HTMLDivElement>) => {
+    const el = e.currentTarget;
+    if (el.scrollTop === 0 && allMessages.length > visibleCount && !isLoadingOlder) {
+      setIsLoadingOlder(true);
+      setTimeout(() => {
+        setVisibleCount((prev) => {
+          const newCount = Math.min(prev + PAGE_SIZE, allMessages.length);
+          setMessages(computeVisibleMessages(allMessages, newCount));
+          return newCount;
+        });
+        setIsLoadingOlder(false);
+      }, 200); // simulasi loading sebentar
+    }
+  };
+
+  // === FILTER + SORT ROOMS UNTUK SIDEBAR ===
+  const filteredRooms = rooms
+    .filter((room) => {
+      if (!debouncedSearch) return true;
+      const name = (room.store_name || room.buyer_name || "").toLowerCase();
+      return name.includes(debouncedSearch);
+    })
+    .sort((a, b) => {
+      const ta = a.last_message_at ? new Date(a.last_message_at).getTime() : 0;
+      const tb = b.last_message_at ? new Date(b.last_message_at).getTime() : 0;
+      return tb - ta;
+    });
 
   return (
     <div style={{ display: "flex", height: "100vh", background: "#f6f6f6" }}>
@@ -406,26 +646,65 @@ const ChatPage: React.FC = () => {
         </div>
       )}
 
-      {/* Sidebar */}
+      {/* SIDEBAR */}
       <div
         style={{
-          width: "280px",
+          width: "320px",
           background: "#fff",
           borderRight: "1px solid #ddd",
           padding: "10px",
           overflowY: "auto",
           marginTop: !isConnected ? "40px" : "0",
+          display: "flex",
+          flexDirection: "column",
         }}
       >
+        {/* Header + Chat Baru */}
         <div
           style={{
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
-            marginBottom: "15px",
+            marginBottom: "10px",
           }}
         >
-          <h3 style={{ margin: 0, color: "black" }}>Chat Rooms</h3>
+          <h3 style={{ margin: 0, color: "black" }}>Chat</h3>
+          {isBuyer && (
+            <button
+              type="button"
+              style={{
+                padding: "6px 10px",
+                borderRadius: "6px",
+                border: "1px solid #4a63ff",
+                background: "#4a63ff",
+                color: "#fff",
+                fontSize: "12px",
+                cursor: "pointer",
+              }}
+              // TODO: buka modal "Chat Baru"
+              onClick={() => alert("TODO: Modal 'Chat Baru' belum dihubungkan")}
+            >
+              Chat Baru
+            </button>
+          )}
+        </div>
+
+        {/* Search Box */}
+        <div style={{ marginBottom: "10px" }}>
+          <input
+            type="text"
+            placeholder="Cari toko / pembeli..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            style={{
+              width: "100%",
+              padding: "8px 10px",
+              borderRadius: "6px",
+              border: "1px solid #ccc",
+              fontSize: "13px",
+              background: "#f9f9f9",
+            }}
+          />
         </div>
 
         {/* Debug info */}
@@ -434,7 +713,7 @@ const ChatPage: React.FC = () => {
             fontSize: "11px",
             color: "#888",
             marginBottom: "10px",
-            padding: "8px",
+            padding: "6px 8px",
             background: "#f9f9f9",
             borderRadius: "4px",
           }}
@@ -443,73 +722,160 @@ const ChatPage: React.FC = () => {
           {rooms.length}
         </div>
 
-        {isRoomsLoading ? (
-          <p style={{ color: "black", padding: "20px", textAlign: "center" }}>
-            Loading rooms...
-          </p>
-        ) : rooms.length === 0 ? (
-          <p style={{ color: "black", padding: "20px", textAlign: "center" }}>
-            Tidak ada chat room.
-            <br />
-            {!isConnected && "Menunggu koneksi..."}
-          </p>
-        ) : (
-          rooms.map((room) => (
+        {/* Room List / Empty State */}
+        <div style={{ flexGrow: 1 }}>
+          {isRoomsLoading ? (
+            <p
+              style={{ color: "black", padding: "20px", textAlign: "center" }}
+            >
+              Loading rooms...
+            </p>
+          ) : filteredRooms.length === 0 ? (
             <div
-              key={`${room.store_id}-${room.buyer_id}`}
-              onClick={() => openRoom(room)}
               style={{
-                padding: "12px",
-                marginBottom: "6px",
-                borderRadius: "6px",
-                background:
-                  selectedRoom?.store_id === room.store_id &&
-                  selectedRoom?.buyer_id === room.buyer_id
-                    ? "#e8ecff"
-                    : "#f9f9f9",
-                cursor: "pointer",
-                border: "1px solid #ddd",
-                transition: "background 0.2s",
-              }}
-              onMouseEnter={(e) => {
-                if (
-                  !(
-                    selectedRoom?.store_id === room.store_id &&
-                    selectedRoom?.buyer_id === room.buyer_id
-                  )
-                ) {
-                  e.currentTarget.style.background = "#f0f0f0";
-                }
-              }}
-              onMouseLeave={(e) => {
-                if (
-                  !(
-                    selectedRoom?.store_id === room.store_id &&
-                    selectedRoom?.buyer_id === room.buyer_id
-                  )
-                ) {
-                  e.currentTarget.style.background = "#f9f9f9";
-                }
+                padding: "20px",
+                textAlign: "center",
+                color: "#555",
               }}
             >
-              <strong style={{ color: "black" }}>{room.store_name || room.buyer_name}</strong>
-              <br />
-              <small style={{ color: "black" }}>
-                {room.last_message_at
-                  ? new Date(room.last_message_at).toLocaleString("id-ID", {
-                      day: "2-digit",
-                      month: "short",
-                      hour: "2-digit",
-                      minute: "2-digit",
-                    })
-                  : "Belum ada chat"}
-              </small>
+              <p style={{ marginBottom: "8px" }}>Belum ada percakapan.</p>
+              {isBuyer && (
+                <button
+                  type="button"
+                  style={{
+                    padding: "8px 14px",
+                    borderRadius: "6px",
+                    border: "none",
+                    background: "#4a63ff",
+                    color: "#fff",
+                    fontSize: "13px",
+                    cursor: "pointer",
+                  }}
+                  onClick={() =>
+                    alert("TODO: Mulai Chat – buka modal pilih toko")
+                  }
+                >
+                  Mulai Chat
+                </button>
+              )}
             </div>
-          ))
-        )}
+          ) : (
+            filteredRooms.map((room) => {
+              const isActive =
+                selectedRoom?.store_id === room.store_id &&
+                selectedRoom?.buyer_id === room.buyer_id;
+
+              const name = room.store_name || room.buyer_name || "Unknown";
+              const timeLabel = formatRelativeTime(room.last_message_at);
+              const preview = truncate(room.last_message_preview, 50);
+
+              return (
+                <div
+                  key={`${room.store_id}-${room.buyer_id}`}
+                  onClick={() => openRoom(room)}
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    padding: "10px",
+                    marginBottom: "6px",
+                    borderRadius: "8px",
+                    background: isActive ? "#e8ecff" : "#f9f9f9",
+                    cursor: "pointer",
+                    border: isActive ? "1px solid #4a63ff" : "1px solid #ddd",
+                    transition: "background 0.2s, border 0.2s",
+                  }}
+                >
+                  {/* Avatar placeholder (logo toko / avatar buyer) */}
+                  <div
+                    style={{
+                      width: 40,
+                      height: 40,
+                      borderRadius: "50%",
+                      background: "#ddd",
+                      marginRight: 10,
+                      overflow: "hidden",
+                      flexShrink: 0,
+                    }}
+                  >
+                    {/* TODO: pakai <img src={room.store_logo_url} ...> kalau sudah ada */}
+                  </div>
+
+                  {/* Text */}
+                  <div style={{ flexGrow: 1, minWidth: 0 }}>
+                    <div
+                      style={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        marginBottom: 4,
+                      }}
+                    >
+                      <strong
+                        style={{
+                          color: "black",
+                          fontSize: "14px",
+                          whiteSpace: "nowrap",
+                          overflow: "hidden",
+                          textOverflow: "ellipsis",
+                          marginRight: 8,
+                        }}
+                      >
+                        {name}
+                      </strong>
+                      <span
+                        style={{
+                          fontSize: "11px",
+                          color: "#888",
+                          flexShrink: 0,
+                        }}
+                      >
+                        {timeLabel}
+                      </span>
+                    </div>
+                    <div
+                      style={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                      }}
+                    >
+                      <span
+                        style={{
+                          fontSize: "12px",
+                          color: "#666",
+                          whiteSpace: "nowrap",
+                          overflow: "hidden",
+                          textOverflow: "ellipsis",
+                          marginRight: 8,
+                        }}
+                      >
+                        {preview || "Belum ada pesan"}
+                      </span>
+
+                      {room.unread_count && room.unread_count > 0 && (
+                        <span
+                          style={{
+                            minWidth: 18,
+                            padding: "2px 6px",
+                            borderRadius: "999px",
+                            background: "#ff4d4f",
+                            color: "#fff",
+                            fontSize: "11px",
+                            textAlign: "center",
+                          }}
+                        >
+                          {room.unread_count}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
       </div>
 
-      {/* Chat Window */}
+      {/* MAIN PANEL */}
       <div
         style={{
           flexGrow: 1,
@@ -521,19 +887,34 @@ const ChatPage: React.FC = () => {
         {/* Header */}
         <div
           style={{
-            padding: "15px",
+            padding: "12px 16px",
             borderBottom: "1px solid #ddd",
             background: "#fff",
+            display: "flex",
+            alignItems: "center",
+            gap: 10,
           }}
         >
           {selectedRoom ? (
             <>
-              <h3 style={{ margin: 0, color: "black" }}>
-                {selectedRoom.store_name || selectedRoom.buyer_name}
-              </h3>
-              {otherUserTyping && (
-                <small style={{ color: "black" }}>sedang mengetik...</small>
-              )}
+              {/* Avatar header (optional) */}
+              <div
+                style={{
+                  width: 36,
+                  height: 36,
+                  borderRadius: "50%",
+                  background: "#ddd",
+                  flexShrink: 0,
+                }}
+              />
+              <div style={{ display: "flex", flexDirection: "column" }}>
+                <h3 style={{ margin: 0, color: "black", fontSize: 16 }}>
+                  {selectedRoom.store_name || selectedRoom.buyer_name}
+                </h3>
+                {typingLabel && (
+                  <small style={{ color: "#4a63ff" }}>{typingLabel}</small>
+                )}
+              </div>
             </>
           ) : (
             <h3 style={{ margin: 0 }}>Pilih chat room</h3>
@@ -542,13 +923,16 @@ const ChatPage: React.FC = () => {
 
         {/* Messages */} 
         <div
+          ref={messagesContainerRef}
+          onScroll={handleMessagesScroll}
           style={{
             flexGrow: 1,
-            padding: "20px",
+            padding: "16px",
             overflowY: "auto",
             display: "flex",
             flexDirection: "column",
             gap: "10px",
+            background: "#eef0f3",
           }}
         >
           {!selectedRoom && (
@@ -558,71 +942,130 @@ const ChatPage: React.FC = () => {
           )}
 
           {selectedRoom && isMessagesLoading && (
-            <p style={{ color: "black", margin: "auto", textAlign: "center" }}>
-              Memuat pesan...
-            </p>
-          )}
-
-          {selectedRoom && !isMessagesLoading && messages.length === 0 && (
-            <p style={{ color: "black", margin: "auto", textAlign: "center" }}>
-              Belum ada pesan. Mulai percakapan sekarang!
-            </p>
+            <div style={{ width: "100%" }}>
+              {/* Skeleton 3 bubble */}
+              {[0, 1, 2].map((i) => (
+                <div
+                  key={i}
+                  style={{
+                    marginBottom: 10,
+                    display: "flex",
+                    justifyContent: i % 2 === 0 ? "flex-start" : "flex-end",
+                  }}
+                >
+                  <div
+                    style={{
+                      width: "60%",
+                      height: 40,
+                      borderRadius: 10,
+                      background:
+                        "linear-gradient(90deg, #e0e0e0 25%, #f0f0f0 50%, #e0e0e0 75%)",
+                      backgroundSize: "200% 100%",
+                      animation: "loading-pulse 1.4s ease infinite",
+                    }}
+                  />
+                </div>
+              ))}
+            </div>
           )}
 
           {selectedRoom &&
             !isMessagesLoading &&
-            messages.map((msg, idx: number) => {
+            messages.length === 0 && (
+              <p
+                style={{ color: "black", margin: "auto", textAlign: "center" }}
+              >
+                Belum ada pesan. Mulai percakapan sekarang!
+              </p>
+            )}
+
+          {selectedRoom &&
+            !isMessagesLoading &&
+            messages.map((msg) => {
               const isMe = myUserId !== null && msg.sender_id === myUserId;
+              const statusIcon =
+                isMe && msg.is_read !== undefined
+                  ? msg.is_read
+                    ? "✓✓"
+                    : "✓"
+                  : "";
 
               return (
                 <div
-                  key={msg.message_id ?? idx}
+                  key={msg.message_id}
                   style={{
                     alignSelf: isMe ? "flex-end" : "flex-start",
-                    background: isMe ? "#d1ffd6" : "#fff",
-                    padding: "10px 12px",
-                    borderRadius: "10px",
-                    maxWidth: "60%",
-                    border: "1px solid #ddd",
-                    wordWrap: "break-word",
-                    color: "black",
+                    maxWidth: "65%",
+                    display: "flex",
+                    flexDirection: "column",
+                    alignItems: isMe ? "flex-end" : "flex-start",
                   }}
                 >
-                  {msg.message_type === "text" && (
-                    <div>{msg.content}</div>
-                  )}
+                  <div
+                    style={{
+                      background: isMe ? "#4a63ff" : "#ffffff",
+                      color: isMe ? "#fff" : "#000",
+                      padding: "8px 12px",
+                      borderRadius: 14,
+                      border: isMe ? "none" : "1px solid #ddd",
+                      wordWrap: "break-word",
+                    }}
+                  >
+                    {msg.message_type === "text" && <div>{msg.content}</div>}
 
-                  {msg.message_type === "image" && (
-                    <img
-                      src={msg.content}
-                      alt="image message"
-                      style={{
-                        maxWidth: "200px",
-                        borderRadius: "8px",
-                        display: "block"
-                      }}
-                    />
-                  )}
-
+                    {msg.message_type === "image" && (
+                      <img
+                        src={msg.content}
+                        alt="image message"
+                        style={{
+                          maxWidth: "220px",
+                          borderRadius: "8px",
+                          display: "block",
+                        }}
+                      />
+                    )}
+                  </div>
                   {msg.created_at && (
                     <small
                       style={{
-                        display: "block",
-                        marginTop: "4px",
-                        color: "#888",
-                        fontSize: "11px",
-                        textAlign: isMe ? "right" : "left",
+                        marginTop: 4,
+                        color: "#666",
+                        fontSize: 11,
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 4,
                       }}
                     >
-                      {new Date(msg.created_at).toLocaleTimeString("id-ID", {
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      })}
+                      {statusIcon && <span>{statusIcon}</span>}
+                      <span>
+                        {new Date(msg.created_at).toLocaleTimeString("id-ID", {
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}
+                      </span>
                     </small>
                   )}
                 </div>
               );
             })}
+
+          {selectedRoom && otherUserTyping && (
+            <div
+              style={{
+                alignSelf: "flex-start",
+                background: "#ffffff",
+                color: "#000",
+                padding: "8px 12px",
+                borderRadius: 14,
+                border: "1px solid #ddd",
+                maxWidth: "50%",
+                wordWrap: "break-word",
+                fontStyle: "italic",
+              }}
+            >
+              Sedang mengetik...
+            </div>
+          )}
 
           <div ref={messageEndRef} />
         </div>
@@ -632,9 +1075,11 @@ const ChatPage: React.FC = () => {
           <div
             style={{
               display: "flex",
-              padding: "12px",
+              padding: "10px 12px",
               borderTop: "1px solid #ddd",
               background: "#fff",
+              alignItems: "center",
+              gap: 8,
             }}
           >
             <input
@@ -645,7 +1090,16 @@ const ChatPage: React.FC = () => {
               ref={fileInputRef}
             />
 
-            <button onClick={() => fileInputRef.current?.click()}>
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              style={{
+                border: "none",
+                background: "transparent",
+                fontSize: 20,
+                cursor: "pointer",
+              }}
+            >
               📎
             </button>
 
@@ -657,32 +1111,32 @@ const ChatPage: React.FC = () => {
               disabled={!isConnected}
               style={{
                 flexGrow: 1,
-                padding: "10px",
+                padding: "8px 10px",
                 border: "1px solid #ccc",
-                borderRadius: "6px",
+                borderRadius: "16px",
                 outline: "none",
                 opacity: !isConnected ? 0.6 : 1,
-                background:"white",
-                color:"black"   
+                background: "white",
+                color: "black",
+                fontSize: 14,
               }}
             />
             <button
               onClick={handleSend}
               disabled={!input.trim() || !isConnected}
               style={{
-                marginLeft: "10px",
-                padding: "10px 16px",
-                borderRadius: "6px",
+                padding: "8px 14px",
+                borderRadius: "16px",
                 border: "none",
                 background:
                   input.trim() && isConnected ? "#4a63ff" : "#ccc",
                 color: "white",
                 cursor:
                   input.trim() && isConnected ? "pointer" : "not-allowed",
-                transition: "background 0.2s",
+                fontSize: 14,
               }}
             >
-              Send
+              Kirim
             </button>
           </div>
         )}
