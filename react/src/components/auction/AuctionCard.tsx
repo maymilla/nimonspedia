@@ -39,96 +39,45 @@ export default function AuctionCard({ auction }: AuctionCardProps) {
 
   const getStatusBadge = () => {
     const badges = {
-      scheduled: { text: 'AKAN DATANG', color: 'white', bgColor: 'var(--info)' },
-      active: { text: 'LIVE', color: 'white', bgColor: 'var(--danger)' },
-      ended: { text: 'BERAKHIR', color: 'white', bgColor: 'var(--neutral-600)' },
-      cancelled: { text: 'DIBATALKAN', color: 'white', bgColor: 'var(--neutral-600)' },
+      scheduled: 'AKAN DATANG',
+      active: 'LIVE',
+      ended: 'BERAKHIR',
+      cancelled: 'DIBATALKAN',
     };
-    const badge = badges[auction.status];
+    
     return (
-      <div 
-        style={{
-          position: 'absolute',
-          top: '12px',
-          left: '12px',
-          backgroundColor: badge.bgColor,
-          color: badge.color,
-          padding: '6px 12px',
-          borderRadius: '6px',
-          fontSize: '0.75rem',
-          fontWeight: '700',
-          display: 'flex',
-          alignItems: 'center',
-          gap: '6px',
-          zIndex: 10,
-        }}
-      >
-        {auction.status === 'active' && (
-          <span style={{
-            width: '8px',
-            height: '8px',
-            borderRadius: '50%',
-            backgroundColor: 'white',
-            display: 'inline-block',
-          }}></span>
-        )}
-        {badge.text}
+      <div className={`auction-card__status-badge auction-card__status-badge--${auction.status}`}>
+        {auction.status === 'active' && <span className="auction-card__status-indicator"></span>}
+        {badges[auction.status]}
       </div>
     );
   };
 
   return (
-    <div
-      onClick={handleClick}
-      className="auction-card cursor-pointer"
-    >
-      <div style={{ position: 'relative', overflow: 'hidden' }}>
+    <div onClick={handleClick} className="auction-card cursor-pointer">
+      <div className="auction-card__image-container">
         <img
           src={auction.product_image || '/placeholder-product.png'}
           alt={auction.product_name}
-          style={{ width: '100%', height: '220px', objectFit: 'cover', display: 'block' }}
+          className="auction-card__image"
         />
         
-        {/* Status Badge - Top Left */}
         {getStatusBadge()}
         
-        {/* Countdown Timer Overlay - Bottom Left for Active Auctions */}
-        {auction.status === 'active' && auction.end_time && (
-          <div style={{
-            position: 'absolute',
-            bottom: '12px',
-            left: '12px',
-            backgroundColor: 'var(--danger)',
-            color: 'white',
-            padding: '8px 12px',
-            borderRadius: '6px',
-            fontSize: '0.875rem',
-            fontWeight: '700',
-            zIndex: 10,
-          }}>
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
-              <span style={{ fontSize: '0.65rem', marginBottom: '2px' }}>Berakhir dalam</span>
-              <CountdownTimer endTime={auction.end_time} />
-            </div>
+        {auction.status === 'active' && (
+          <div className="auction-card__overlay auction-card__overlay--active">
+            {Number(auction.bidders_count || 0) === 0 ? (
+              <span>Mulai bid pertama</span>
+            ) : (
+              <span>Lelang sedang berlangsung</span>
+            )}
           </div>
         )}
         
-        {/* Scheduled Timer Overlay */}
         {auction.status === 'scheduled' && (
-          <div style={{
-            position: 'absolute',
-            bottom: '12px',
-            left: '12px',
-            backgroundColor: 'var(--info)',
-            color: 'white',
-            padding: '8px 12px',
-            borderRadius: '6px',
-            fontSize: '0.875rem',
-            fontWeight: '700',
-            zIndex: 10,
-          }}>
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
-              <span style={{ fontSize: '0.65rem', marginBottom: '2px' }}>Dimulai dalam</span>
+          <div className="auction-card__overlay auction-card__overlay--scheduled">
+            <div className="auction-card__timer-wrapper">
+              <span className="auction-card__timer-label">Dimulai dalam</span>
               <CountdownTimer endTime={auction.start_time} variant="scheduled" />
             </div>
           </div>

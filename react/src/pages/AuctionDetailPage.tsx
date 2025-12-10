@@ -114,9 +114,14 @@ export default function AuctionDetailPage() {
   };
 
   const handleNewBid = (data: any) => {
-    // Update current price
+    // Update current price and set end_time for countdown (NOW + 15 seconds)
     if (auction) {
-      setAuction({ ...auction, current_price: data.bid_amount });
+      const newEndTime = new Date(Date.now() + (data.new_countdown || 15000)).toISOString();
+      setAuction({ 
+        ...auction, 
+        current_price: data.bid_amount,
+        end_time: newEndTime
+      });
     }
 
     // Add bid to history (optimistic update)
@@ -269,39 +274,24 @@ export default function AuctionDetailPage() {
   }
 
   return (
-    <div className="auction-detail-page" style={{ padding: '32px 24px' }}>
-      {/* WebSocket Connection Status - Top Banner */}
+    <div className="auction-detail-page">
       {!isConnected && auction?.status === 'active' && (
-        <div style={{
-          position: 'fixed',
-          top: 0,
-          left: 0,
-          right: 0,
-          backgroundColor: 'var(--warning-light)',
-          borderBottom: '1px solid var(--warning)',
-          padding: '8px 16px',
-          textAlign: 'center',
-          fontSize: '0.875rem',
-          color: 'var(--warning-dark)',
-          zIndex: 1000
-        }}>
+        <div className="auction-detail__connection-banner">
           Koneksi real-time terputus. Mencoba menghubungkan kembali...
         </div>
       )}
 
-      {/* Breadcrumb */}
-      <nav className="mb-6 text-sm text-gray-600">
-        <button onClick={() => navigate('/auction')} className="hover:text-green-600">
+      <nav className="auction-detail__breadcrumb">
+        <button onClick={() => navigate('/auction')} className="auction-detail__breadcrumb-link">
           Daftar Lelang
         </button>
         <span className="mx-2">/</span>
         <span>{auction.product_name}</span>
       </nav>
 
-      {/* Status Banner */}
       {auction.status === 'ended' && (
-        <div className="bg-gray-100 border border-gray-300 rounded-lg p-4 mb-6">
-          <h3 className="font-semibold text-lg mb-2">Lelang Telah Berakhir</h3>
+        <div className="auction-detail__status-banner auction-detail__status-banner--ended">
+          <h3 className="auction-detail__banner-title">Lelang Telah Berakhir</h3>
           {auction.winner_id ? (
             <p>
               Pemenang: <span className="font-semibold">{auction.winner_name}</span> dengan bid{' '}
@@ -316,23 +306,21 @@ export default function AuctionDetailPage() {
       )}
 
       {auction.status === 'cancelled' && (
-        <div className="bg-red-100 border border-red-300 rounded-lg p-4 mb-6">
-          <h3 className="font-semibold text-lg text-red-700">Lelang Dibatalkan</h3>
+        <div className="auction-detail__status-banner auction-detail__status-banner--cancelled">
+          <h3 className="auction-detail__banner-title auction-detail__banner-title--cancelled">Lelang Dibatalkan</h3>
           <p className="text-gray-700">Lelang ini telah dibatalkan oleh penjual</p>
         </div>
       )}
 
-      {/* Main Content Grid - 3 Columns */}
-      <div style={{ display: 'flex', gap: '24px', marginBottom: '24px', width: '100%' }}>
-        {/* Left Column - Product Info (25% width) */}
-        <div style={{ flex: '0 0 25%', minWidth: '280px' }}>
-          <div className="bg-white border rounded-lg p-4">
+      <div className="auction-detail__content-grid">
+        <div className="auction-detail__column-left">
+          <div className="auction-detail__info-box">
             <img
               src={auction.product_image || '/placeholder-product.png'}
               alt={auction.product_name}
-              style={{ width: '100%', height: '400px', objectFit: 'cover', borderRadius: '8px', marginBottom: '16px' }}
+              className="auction-detail__product-image"
             />
-            <h1 className="text-2xl font-bold mb-2">{auction.product_name}</h1>
+            <h1 className="auction-detail__product-title">{auction.product_name}</h1>
             <a
               href={`/store/${auction.store_id}`}
               className="text-blue-600 hover:underline mb-3 inline-block"
@@ -353,73 +341,59 @@ export default function AuctionDetailPage() {
           </div>
         </div>
 
-        {/* Middle Column - Auction Info & Bid Section (45% width) */}
-        <div style={{ flex: '0 0 45%', minWidth: '380px' }}>
-          <div className="bg-white border rounded-lg p-4">
-            {/* Auction Information Header */}
-            <div className="mb-4 pb-4 border-b">
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '16px' }}>
-                <h2 className="font-bold text-2xl">Informasi Lelang</h2>
+        <div className="auction-detail__column-middle">
+          <div className="auction-detail__info-box">
+            <div className="auction-detail__info-header">
+              <div className="auction-detail__info-title-row">
+                <h2 className="auction-detail__info-title">Informasi Lelang</h2>
                 
-                {/* Countdown Badge - Top Right */}
-                {auction.status === 'active' && auction.end_time && (
-                  <div style={{ 
-                    backgroundColor: 'var(--danger)', 
-                    color: 'white', 
-                    padding: '8px 16px', 
-                    borderRadius: '6px',
-                    fontSize: '0.875rem',
-                    fontWeight: 600
-                  }}>
-                    Berakhir dalam <CountdownTimer endTime={auction.end_time} onExpire={fetchAuctionDetail} />
+                {auction.status === 'active' && (
+                  <div className={`auction-detail__status-badge ${auction.end_time ? 'auction-detail__status-badge--active-bidding' : 'auction-detail__status-badge--active'}`}>
+                    {auction.end_time ? (
+                      <>Berakhir dalam <CountdownTimer endTime={auction.end_time} onExpire={fetchAuctionDetail} /></>
+                    ) : (
+                      <CountdownTimer noBids={true} />
+                    )}
                   </div>
                 )}
 
                 {auction.status === 'scheduled' && (
-                  <div style={{ 
-                    backgroundColor: 'var(--info)', 
-                    color: 'white', 
-                    padding: '8px 16px', 
-                    borderRadius: '6px',
-                    fontSize: '0.875rem',
-                    fontWeight: 600
-                  }}>
+                  <div className="auction-detail__status-badge auction-detail__status-badge--scheduled">
                     Dimulai dalam <CountdownTimer endTime={auction.start_time} variant="scheduled" />
                   </div>
                 )}
               </div>
               
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '16px' }}>
+              <div className="auction-detail__info-grid">
                 <div>
-                  <p className="text-sm text-gray-600 mb-1">Harga Awal</p>
-                  <p className="font-semibold text-lg">{formatPrice(auction.starting_price)}</p>
+                  <p className="auction-detail__info-item-label">Harga Awal</p>
+                  <p className="auction-detail__info-item-value">{formatPrice(auction.starting_price)}</p>
                 </div>
                 <div>
-                  <p className="text-sm text-gray-600 mb-1">Minimum Kenaikan</p>
-                  <p className="font-semibold text-lg">{formatPrice(auction.min_increment)}</p>
+                  <p className="auction-detail__info-item-label">Minimum Kenaikan</p>
+                  <p className="auction-detail__info-item-value">{formatPrice(auction.min_increment)}</p>
                 </div>
               </div>
 
-              <div className="text-center bg-gray-50 border rounded-lg p-4">
-                <p className="text-sm text-gray-600 mb-1">Harga Tertinggi Saat Ini</p>
-                <p className="font-bold text-green-600 text-3xl">{formatPrice(auction.current_price)}</p>
+              <div className="auction-detail__current-price-box">
+                <p className="auction-detail__current-price-label">Harga Tertinggi Saat Ini</p>
+                <p className="auction-detail__current-price-value">{formatPrice(auction.current_price)}</p>
               </div>
             </div>
 
-            {/* Bid Form (Buyer Only) */}
             {canBid && user && (
-              <div className="bg-gray-50 border rounded-lg p-4 mb-4">
-                <h3 className="font-bold text-xl mb-4">Pasang Bid Anda</h3>
+              <div className="auction-detail__bid-section">
+                <h3 className="auction-detail__bid-section-title">Pasang Bid Anda</h3>
                 
-                <div className="bg-white rounded-lg p-4 mb-4">
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px' }}>
+                <div className="auction-detail__balance-box">
+                  <div className="auction-detail__balance-grid">
                     <div>
-                      <p className="text-gray-600 text-sm">Saldo Anda:</p>
-                      <p className="text-2xl font-semibold">{formatPrice(user.balance)}</p>
+                      <p className="auction-detail__balance-label">Saldo Anda:</p>
+                      <p className="auction-detail__balance-value auction-detail__balance-value--balance">{formatPrice(user.balance)}</p>
                     </div>
                     <div>
-                      <p className="text-gray-600 text-sm">Minimum Bid:</p>
-                      <p className="text-2xl font-semibold text-blue-600">
+                      <p className="auction-detail__balance-label">Minimum Bid:</p>
+                      <p className="auction-detail__balance-value auction-detail__balance-value--minimum">
                         {formatPrice(auction.current_price + auction.min_increment)}
                       </p>
                     </div>
@@ -436,14 +410,13 @@ export default function AuctionDetailPage() {
               </div>
             )}
 
-            {/* Seller Actions */}
             {isSeller && (
               <div>
-                <h3 className="font-bold text-xl mb-4">Kontrol Lelang</h3>
+                <h3 className="auction-detail__seller-actions-title">Kontrol Lelang</h3>
                 {canCancel && (
                   <button
                     onClick={handleCancelAuction}
-                    className="w-full py-3 px-4 bg-red-600 text-white rounded-lg hover:bg-red-700 mb-3 font-semibold"
+                    className="auction-detail__seller-button auction-detail__seller-button--cancel"
                   >
                     Batalkan Lelang
                   </button>
@@ -451,23 +424,22 @@ export default function AuctionDetailPage() {
                 {canEnd && (
                   <button
                     onClick={handleEndAuction}
-                    className="w-full py-3 px-4 bg-orange-600 text-white rounded-lg hover:bg-orange-700 font-semibold"
+                    className="auction-detail__seller-button auction-detail__seller-button--end"
                   >
                     Hentikan Lelang
                   </button>
                 )}
                 {!canCancel && !canEnd && auction.status === 'active' && (
-                  <p className="text-gray-600 text-sm">
+                  <p className="auction-detail__seller-info">
                     Lelang sedang berjalan. Anda dapat mengakhiri lelang kapan saja.
                   </p>
                 )}
               </div>
             )}
 
-            {/* Not Buyer Message */}
             {!isBuyer && !isSeller && auction.status === 'active' && (
-              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                <p className="text-sm text-blue-800 text-center">
+              <div className="auction-detail__login-prompt">
+                <p className="auction-detail__login-prompt-text">
                   Anda harus login sebagai pembeli untuk melakukan bid
                 </p>
               </div>
@@ -476,8 +448,7 @@ export default function AuctionDetailPage() {
           </div>
         </div>
 
-        {/* Right Column - Bid History (flexible width) */}
-        <div style={{ flex: '1', minWidth: '250px' }}>
+        <div className="auction-detail__column-right">
           <BidHistory
             bids={bids}
             currentUserId={user?.user_id}

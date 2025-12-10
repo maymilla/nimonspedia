@@ -1,14 +1,16 @@
 import { useEffect, useState } from 'react';
 
 interface CountdownTimerProps {
-  endTime: string;
+  endTime?: string | null;
   variant?: 'active' | 'scheduled';
   onExpire?: () => void;
+  noBids?: boolean; // For active auctions with no bids yet
 }
 
 export default function CountdownTimer({
   endTime,
   onExpire,
+  noBids = false,
 }: CountdownTimerProps) {
   const [timeLeft, setTimeLeft] = useState<{
     days: number;
@@ -19,6 +21,8 @@ export default function CountdownTimer({
   }>({ days: 0, hours: 0, minutes: 0, seconds: 0, total: 0 });
 
   useEffect(() => {
+    if (!endTime || noBids) return;
+
     const calculateTimeLeft = () => {
       const endTimestamp = new Date(endTime).getTime();
       const now = Date.now();
@@ -42,7 +46,12 @@ export default function CountdownTimer({
     const interval = setInterval(calculateTimeLeft, 1000);
 
     return () => clearInterval(interval);
-  }, [endTime, onExpire]);
+  }, [endTime, onExpire, noBids]);
+
+  // Show "Mulai bid pertama" for active auctions with no bids
+  if (noBids) {
+    return <span style={{ fontWeight: 600 }}>Mulai bid pertama</span>;
+  }
 
   const formatTime = () => {
     const parts = [];
