@@ -4,6 +4,9 @@ import cors from 'cors';
 import dotenv from 'dotenv';
 import { initializeWebSocket } from './services/websocket.js';
 import adminRoutes from './routes/admin.js';
+import chatRoutes from './routes/chatRoutes.js';
+import { fileURLToPath } from "url";
+import path from "path";
 
 // Load environment variables
 dotenv.config();
@@ -11,6 +14,16 @@ dotenv.config();
 const app = express();
 const server = createServer(app);
 const PORT = process.env.NODE_PORT || 3001;
+
+// static untuk file upload
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+app.use(
+  "/uploads/chat",
+  express.static(path.join(process.cwd(), "uploads", "chat"))
+);
+
 
 // Middleware
 app.use(cors({
@@ -33,6 +46,9 @@ app.get('/health', (req, res) => {
 
 // API Routes
 app.use('/admin', adminRoutes);
+
+
+app.use("/chat", chatRoutes);
 
 // Webhook routes (for payment, etc.)
 app.post('/webhook/payment', (req, res) => {

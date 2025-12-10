@@ -7,9 +7,12 @@ services:
     container_name: nimonspedia_nginx
     ports:
       - "8080:80"
+      - "3001:3001"
     volumes:
       - ./php/src/public:/var/www/html/public:ro
       - uploads-data:/var/www/html/public/uploads
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
     depends_on:
       - php
       - node
@@ -54,6 +57,7 @@ services:
       - "3001"
     volumes:
       - ./node/src:/app/src
+      - ./node/uploads:/app/uploads
     depends_on:
       - db
       - redis

@@ -175,7 +175,7 @@ export const initializeWebSocket = (server) => {
           ORDER BY created_at ASC`,
           [store_id, buyer_id]
         );
-        console.log("📤 Loaded messages:", result.rows);
+        // console.log("📤 Loaded messages:", result.rows);
 
         socket.emit("chat:saved_messages", result.rows);  
       } catch (error) {
@@ -187,7 +187,7 @@ export const initializeWebSocket = (server) => {
     socket.on("chat:message", async ({ store_id, buyer_id, message }) => {
       console.log("\n[WS] === chat:new_message RECEIVED ===");
       console.log("[WS] From user:", socket.userId, "role:", socket.userRole);
-      console.log("[WS] Payload:", { store_id, buyer_id, message });
+      // console.log("[WS] Payload:", { store_id, buyer_id, message });
 
       try {
         const featureResult = await pool.query(
@@ -275,6 +275,7 @@ export const initializeWebSocket = (server) => {
           store_id: insertedMessage.store_id,
           buyer_id: insertedMessage.buyer_id,
           sender_id: insertedMessage.sender_id,
+          message_type: insertedMessage.message_type,
           content: insertedMessage.content,
           created_at: insertedMessage.created_at,
         });

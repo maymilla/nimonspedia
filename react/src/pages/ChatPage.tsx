@@ -550,11 +550,12 @@ const ChatPage: React.FC = () => {
 
     try {
       const formData = new FormData();
-      formData.append("image", file);
       formData.append("store_id", String(selectedRoom.store_id));
       formData.append("buyer_id", String(selectedRoom.buyer_id));
+      formData.append("sender_id", String(myUserId));
+      formData.append("image", file);
 
-      const res = await fetch("/api/chat/upload-image", {
+      const res = await fetch("/api/node/chat/upload-image", {
         method: "POST",
         body: formData,
         credentials: "include",
