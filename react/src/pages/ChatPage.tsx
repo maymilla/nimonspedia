@@ -6,8 +6,6 @@ export interface ChatRoomBase {
   store_id: number;
   buyer_id: number;
   last_message_at: string | null;
-
-  // Optional fields – backend bisa kirim ini nanti
   last_message_preview?: string | null;
   unread_count?: number;
   store_logo_url?: string | null;
@@ -40,7 +38,6 @@ export interface ChatMessage {
 
 const PAGE_SIZE = 50;
 
-// Util: format waktu relatif di sidebar
 const formatRelativeTime = (iso: string | null) => {
   if (!iso) return "";
   const date = new Date(iso);
@@ -56,7 +53,6 @@ const formatRelativeTime = (iso: string | null) => {
   if (diffHours < 24) return `${diffHours} jam lalu`;
   if (diffDays === 1) return "Kemarin";
 
-  // Kalau tahun sama → "12 Jan", kalau beda → "12 Jan 2025"
   const sameYear = now.getFullYear() === date.getFullYear();
   return date.toLocaleDateString("id-ID", {
     day: "2-digit",
@@ -65,7 +61,6 @@ const formatRelativeTime = (iso: string | null) => {
   });
 };
 
-// Util: truncate preview
 const truncate = (text: string | null | undefined, max: number) => {
   if (!text) return "";
   return text.length > max ? text.slice(0, max) + "…" : text;
@@ -89,7 +84,6 @@ const ChatPage: React.FC = () => {
     onSessionUser,
   } = useWebSocket();
 
-  // === STATE ===
   const [rooms, setRooms] = useState<ChatRoom[]>([]);
   const [selectedRoom, setSelectedRoom] = useState<ChatRoom | null>(null);
 
@@ -115,8 +109,7 @@ const ChatPage: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
 
-  // TODO: kalau mau bedain buyer/seller dengan bener,
-  // isi ini dari backend (misal dari session:user)
+  // TODO
   const [isBuyer] = useState<boolean>(true);
 
   const messageEndRef = useRef<HTMLDivElement>(null);
@@ -132,7 +125,6 @@ const ChatPage: React.FC = () => {
   const initialStore = params.get("store_id");
   const initialBuyer = params.get("buyer_id");
 
-  // === SESSION USER ===
   useEffect(() => {
     const off = onSessionUser((data: { userId: number }) => {
       console.log("Session user ID:", data.userId);
@@ -141,7 +133,6 @@ const ChatPage: React.FC = () => {
     return off;
   }, [onSessionUser]);
 
-  // === AUTO SCROLL BOTTOM SAAT PESAN BARU (bukan saat load older) ===
   const scrollToBottom = () => {
     messageEndRef.current?.scrollIntoView({ behavior: "smooth" });
   };
@@ -155,7 +146,6 @@ const ChatPage: React.FC = () => {
     prevMessagesLengthRef.current = messages.length;
   }, [messages, isLoadingOlder]);
 
-    // === OPEN ROOM (klik di sidebar) ===
   const openRoom = useCallback((room: ChatRoom) => {
     console.log("Opening room:", room);
     setSelectedRoom(room);
@@ -164,7 +154,6 @@ const ChatPage: React.FC = () => {
     setVisibleCount(PAGE_SIZE);
     setOtherUserTyping(false);
 
-    // clear unread count utk room ini
     setRooms((prev) =>
       prev.map((r) =>
         r.store_id === room.store_id && r.buyer_id === room.buyer_id
@@ -174,7 +163,6 @@ const ChatPage: React.FC = () => {
     );
   }, []);
 
-  // === AMBIL ROOMS SAAT CONNECT ===
   useEffect(() => {
     if (!isConnected) return;
 
@@ -184,7 +172,6 @@ const ChatPage: React.FC = () => {
     getChatRooms();
   }, [isConnected, getChatRooms]);
 
-  // === FORMAT MESSAGES WINDOW DARI allMessages ===
   const computeVisibleMessages = useCallback(
     (all: ChatMessage[], count: number) => {
       const safeCount = Math.min(count, all.length);
@@ -194,7 +181,6 @@ const ChatPage: React.FC = () => {
     []
   );
 
-  // === FETCH MESSAGES UNTUK ROOM AKTIF ===
   const fetchMessages = useCallback(() => {
     if (!isConnected) {
       console.log("❌ Cannot fetch rooms: not connected");
@@ -211,11 +197,9 @@ const ChatPage: React.FC = () => {
     getMessages(selectedRoom.store_id, selectedRoom.buyer_id);
   }, [isConnected, getMessages, selectedRoom]);
 
-  // === HANDLE CHAT ROOMS ===
   const handleChatRooms = useCallback((roomsData: ChatRoom[]) => {
     console.log("Received chat rooms:", roomsData);
 
-    // Sort by last_message_at descending
     const sorted = [...(roomsData || [])].sort((a, b) => {
       const ta = a.last_message_at ? new Date(a.last_message_at).getTime() : 0;
       const tb = b.last_message_at ? new Date(b.last_message_at).getTime() : 0;
@@ -239,7 +223,7 @@ const ChatPage: React.FC = () => {
       if (room) {
         console.log("🔍 Auto-opening room from URL (handleChatRooms):", room);
         openRoom(room);
-        autoOpenedRef.current = true; // tandai biar ga diulang
+        autoOpenedRef.current = true; 
       }
     }
   }, [initialBuyer, initialStore, openRoom]);
@@ -250,16 +234,15 @@ const ChatPage: React.FC = () => {
     setTimeout(() => setError(null), 5000);
   }, []);
 
-  // === PESAN BARU VIA WEBSOCKET ===
   const handleNewMessage = useCallback(
     (data: ChatMessage) => {
       console.log("New message received:", data);
 
       const newMsg: ChatMessage = {
-        message_id: data.message_id,
-        store_id: data.store_id,
-        buyer_id: data.buyer_id,
-        sender_id: data.sender_id,
+        message_id: Number(data.message_id),
+        store_id: Number(data.store_id),
+        buyer_id: Number(data.buyer_id),
+        sender_id: Number(data.sender_id),
         content: data.content,
         message_type: data.message_type,
         product_id: data.product_id,
@@ -267,13 +250,10 @@ const ChatPage: React.FC = () => {
         created_at: data.created_at || new Date().toISOString(),
       };
 
-      // 1. Simpan di allMessages
       setAllMessages((prevAll) => [...prevAll, newMsg]);
 
-      // 2. Tambah ke daftar messages yang keliatan sekarang
       setMessages((prevMsgs) => [...prevMsgs, newMsg]);
 
-      // 3. Update rooms: last_message_at, preview, unread_count, sort
       setRooms((prevRooms) => {
         const updated = prevRooms.map((room) => {
           if (
@@ -369,7 +349,6 @@ const ChatPage: React.FC = () => {
     };
   }, [isConnected, onChatRooms, onChatError, handleChatRooms, handleChatError]);
 
-  // === LISTENER PER ROOM ===
   useEffect(() => {
     if (!isConnected || !selectedRoom) return;
 
@@ -381,7 +360,6 @@ const ChatPage: React.FC = () => {
     setOtherUserTyping(false);
 
     const offSaved = onSavedMessages((savedMessages: ChatMessage[]) => {
-      // Asumsi backend kirim paling lama → terbaru (kalau belum, kita sort dulu)
       const sorted = [...savedMessages].sort((a, b) => {
         const ta = new Date(a.created_at).getTime();
         const tb = new Date(b.created_at).getTime();
@@ -450,28 +428,6 @@ const ChatPage: React.FC = () => {
     computeVisibleMessages,
   ]);
 
-  // // === AUTO-OPEN ROOM DARI QUERY PARAM ===
-  // useEffect(() => {
-  //   if (!isConnected) return;
-  //   if (!initialStore || !initialBuyer) return;
-  //   if (rooms.length === 0) return;
-  //   if (autoOpenedRef.current) return;
-
-  //   const room = rooms.find(
-  //     (r) =>
-  //       String(r.store_id) === String(initialStore) &&
-  //       String(r.buyer_id) === String(initialBuyer)
-  //   );
-
-  //   if (room) {
-  //     console.log("🔍 Auto-opening room from URL:", room);
-  //      // eslint-disable-next-line
-  //     openRoom(room);
-  //     autoOpenedRef.current = true;
-  //   }
-  // }, [rooms, isConnected, initialStore, initialBuyer]);
-
-  // === SEARCH DEBOUNCE 300ms ===
   useEffect(() => {
     const t = setTimeout(() => {
       setDebouncedSearch(searchTerm.trim().toLowerCase());
@@ -479,7 +435,6 @@ const ChatPage: React.FC = () => {
     return () => clearTimeout(t);
   }, [searchTerm]);
 
-  // === INPUT TEXT ===
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
     setInput(value);
@@ -543,7 +498,6 @@ const ChatPage: React.FC = () => {
     }
   };
 
-  // === UPLOAD GAMBAR ===
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file || !selectedRoom || !isConnected) return;
@@ -576,7 +530,6 @@ const ChatPage: React.FC = () => {
     }
   };
 
-  // === SCROLL ATAS → LOAD OLDER (frontend only, pakai allMessages) ===
   const handleMessagesScroll = (e: React.UIEvent<HTMLDivElement>) => {
     const el = e.currentTarget;
     if (el.scrollTop === 0 && allMessages.length > visibleCount && !isLoadingOlder) {
@@ -588,11 +541,10 @@ const ChatPage: React.FC = () => {
           return newCount;
         });
         setIsLoadingOlder(false);
-      }, 200); // simulasi loading sebentar
+      }, 200); // wait sedikit
     }
   };
 
-  // === FILTER + SORT ROOMS UNTUK SIDEBAR ===
   const filteredRooms = rooms
     .filter((room) => {
       if (!debouncedSearch) return true;
@@ -798,7 +750,7 @@ const ChatPage: React.FC = () => {
                       flexShrink: 0,
                     }}
                   >
-                    {/* TODO: pakai <img src={room.store_logo_url} ...> kalau sudah ada */}
+                    {/* TODO: pakai logo store */}
                   </div>
 
                   {/* Text */}
@@ -898,7 +850,7 @@ const ChatPage: React.FC = () => {
         >
           {selectedRoom ? (
             <>
-              {/* Avatar header (optional) */}
+              {/* Avatar header */}
               <div
                 style={{
                   width: 36,
