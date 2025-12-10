@@ -85,7 +85,7 @@ export const useWebSocket = () => {
     (store_id: number, buyer_id: number, message: string) => {
       const socket = getSocket();
       if (!socket.connected) {
-        console.error("❌ Cannot send message: socket not connected");
+        console.error("Cannot send message: socket not connected");
         return;
       }
 
@@ -96,6 +96,29 @@ export const useWebSocket = () => {
     },
     []
   );
+
+  const sendProductMessage = useCallback(
+  (store_id: number, buyer_id: number, product_id: number) => {
+    const socket = getSocket();
+    if (!socket.connected) {
+      console.error("Cannot send product message: socket not connected");
+      return;
+    }
+
+    console.log(
+      `Sending product message: store=${store_id}, buyer=${buyer_id}, product=${product_id}`
+    );
+    socket.emit("chat:message", {
+      store_id,
+      buyer_id,
+      message: null,
+      message_type: "product",
+      product_id,
+    });
+  },
+  []
+);
+
 
   const sendTyping = useCallback(
     (store_id: number, buyer_id: number, isTyping: boolean) => {
@@ -218,5 +241,5 @@ export const useWebSocket = () => {
     []
   );
 
-  return { isConnected, socket, sendMessage, joinChatRoom, getChatRooms, onChatRooms, getMessages, sendTyping, onNewMessage, onChatJoined, onReadUpdate, onTyping, onChatError, onSavedMessages, onSessionUser, sendRead  };
+  return { isConnected, socket, sendMessage, sendProductMessage, joinChatRoom, getChatRooms, onChatRooms, getMessages, sendTyping, onNewMessage, onChatJoined, onReadUpdate, onTyping, onChatError, onSavedMessages, onSessionUser, sendRead  };
 };

@@ -30,7 +30,7 @@ export interface ChatMessage {
   buyer_id: number;
   sender_id: number;
   content: string;
-  message_type: "text" | "image";
+  message_type: "text" | "image" | "product";
   product_id?: number | null;
   is_read?: boolean;
   created_at: string;
@@ -70,6 +70,7 @@ const ChatPage: React.FC = () => {
   const {
     isConnected,
     sendMessage,
+    sendProductMessage,
     joinChatRoom,
     getChatRooms,
     onChatRooms,
@@ -109,6 +110,8 @@ const ChatPage: React.FC = () => {
 
   const [searchTerm, setSearchTerm] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [productSent, setProductSent] = useState(false);
+
 
   // TODO
   const [isBuyer] = useState<boolean>(true);
@@ -126,6 +129,10 @@ const ChatPage: React.FC = () => {
   const params = new URLSearchParams(window.location.search);
   const initialStore = params.get("store_id");
   const initialBuyer = params.get("buyer_id");
+  const initialProductId = params.get("product_id");
+  const initialProductName = params.get("product_name");
+  const initialProductImage = params.get("product_image");
+  const initialProductPrice = params.get("product_price");
 
   useEffect(() => {
     const off = onSessionUser((data: { userId: number }) => {
@@ -155,6 +162,7 @@ const ChatPage: React.FC = () => {
     setMessages([]);
     setVisibleCount(PAGE_SIZE);
     setOtherUserTyping(false);
+    setProductSent(false);
 
     setRooms((prev) =>
       prev.map((r) =>
@@ -505,7 +513,27 @@ const ChatPage: React.FC = () => {
       sendTyping(selectedRoom.store_id, selectedRoom.buyer_id, false);
     }
 
-    // Optimistic message (sementara)
+    // kalau chat dibuka dari halaman produk & produk belum dikirim, kirim dulu ---
+    const isRoomFromProduct =
+      initialStore &&
+      initialBuyer &&
+      initialProductId &&
+      String(selectedRoom.store_id) === initialStore &&
+      String(selectedRoom.buyer_id) === initialBuyer;
+
+    if (isRoomFromProduct && !productSent) {
+      console.log("Sending product first before text message");
+
+      sendProductMessage(
+        selectedRoom.store_id,
+        selectedRoom.buyer_id,
+        Number(initialProductId)
+      );
+
+      setProductSent(true);;
+    }
+
+    // kirim pesan text + optimistic UI ---
     const optimisticMsg: ChatMessage = {
       message_id: Date.now(), // temporary
       store_id: selectedRoom.store_id,
@@ -527,6 +555,7 @@ const ChatPage: React.FC = () => {
     sendMessage(selectedRoom.store_id, selectedRoom.buyer_id, input);
     setInput("");
   };
+
 
   const handleKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "Enter" && !e.shiftKey) {
@@ -593,6 +622,22 @@ const ChatPage: React.FC = () => {
       const tb = b.last_message_at ? new Date(b.last_message_at).getTime() : 0;
       return tb - ta;
     });
+
+  const shouldShowProductPreview =
+    !!selectedRoom &&
+    !!initialStore &&
+    !!initialBuyer &&
+    !!initialProductId &&
+    String(selectedRoom.store_id) === initialStore &&
+    String(selectedRoom.buyer_id) === initialBuyer &&
+    !productSent && // ⬅️ pakai state, bukan ref
+    !messages.some(
+      (m) =>
+        m.message_type === "product" &&
+        m.product_id === Number(initialProductId)
+    );
+
+
 
   return (
     <div style={{ display: "flex", height: "100vh", background: "#f6f6f6" }}>
@@ -925,6 +970,7 @@ const ChatPage: React.FC = () => {
             background: "#eef0f3",
           }}
         >
+          
           {!selectedRoom && (
             <p style={{ color: "black", margin: "auto", textAlign: "center" }}>
               Pilih room chat dari sidebar untuk memulai percakapan
@@ -969,6 +1015,78 @@ const ChatPage: React.FC = () => {
               </p>
             )}
 
+            {selectedRoom && shouldShowProductPreview && (
+              <div
+                style={{
+                  alignSelf: "flex-start",
+                  maxWidth: "70%",
+                  display: "flex",
+                  flexDirection: "column",
+                }}
+              >
+                <div
+                  style={{
+                    background: "#ffffff",
+                    borderRadius: 14,
+                    border: "1px solid #ddd",
+                    padding: "10px 12px",
+                    display: "flex",
+                    gap: 10,
+                  }}
+                >
+                  {initialProductImage && (
+                    <img
+                      src={initialProductImage}
+                      alt={initialProductName || "Produk"}
+                      style={{
+                        width: 56,
+                        height: 56,
+                        borderRadius: 8,
+                        objectFit: "cover",
+                        flexShrink: 0,
+                      }}
+                    />
+                  )}
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div
+                      style={{
+                        fontSize: 13,
+                        fontWeight: 600,
+                        color: "#000",
+                        marginBottom: 4,
+                      }}
+                    >
+                      {initialProductName || `Produk #${initialProductId}`}
+                    </div>
+                    {initialProductPrice && (
+                      <div
+                        style={{
+                          fontSize: 13,
+                          color: "#4a63ff",
+                          marginBottom: 4,
+                        }}
+                      >
+                        Rp {Number(initialProductPrice).toLocaleString("id-ID")}
+                      </div>
+                    )}
+                    <div style={{ fontSize: 12, color: "#666" }}>
+                      Produk yang kamu tanyakan
+                    </div>
+                  </div>
+                </div>
+                <small
+                  style={{
+                    marginTop: 4,
+                    color: "#999",
+                    fontSize: 11,
+                  }}
+                >
+                  Produk akan ikut terkirim bersama pesan pertama kamu
+                </small>
+              </div>
+            )}
+
+
           {selectedRoom &&
             !isMessagesLoading &&
             messages.map((msg) => {
@@ -976,6 +1094,61 @@ const ChatPage: React.FC = () => {
               const isRead = !!msg.is_read; 
               const statusIcon = isMe ? (isRead ? "✓✓" : "✓") : "";
 
+              if (msg.message_type === "product") {
+                return (
+                  <div
+                    key={msg.message_id}
+                    style={{
+                      alignSelf: "flex-start",
+                      maxWidth: "70%",
+                      display: "flex",
+                      flexDirection: "column",
+                    }}
+                  >
+                    <div
+                      style={{
+                        background: "#ffffff",
+                        borderRadius: 14,
+                        border: "1px solid #ddd",
+                        padding: "10px 12px",
+                      }}
+                    >
+                      <div
+                        style={{
+                          fontSize: 12,
+                          color: "#666",
+                          marginBottom: 4,
+                        }}
+                      >
+                        Produk yang dibicarakan
+                      </div>
+                      <div
+                        style={{
+                          fontSize: 13,
+                          fontWeight: 600,
+                          color: "#000",
+                        }}
+                      >
+                        Produk #{msg.product_id}
+                      </div>
+                    </div>
+                    {msg.created_at && (
+                      <small
+                        style={{
+                          marginTop: 4,
+                          color: "#666",
+                          fontSize: 11,
+                        }}
+                      >
+                        {new Date(msg.created_at).toLocaleTimeString("id-ID", {
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}
+                      </small>
+                    )}
+                  </div>
+                );
+              }
 
               return (
                 <div
