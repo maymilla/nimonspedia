@@ -250,16 +250,13 @@ export const initializeWebSocket = (server) => {
           );
         }
 
-        const msgType = message_type || (product_id ? "product" : "text");
-        const content = msgType === "text" ? message : (message || null);
-
         console.log("[WS] Inserting message into Chat_Messages...");
         const resultInsert = await pool.query(
           `INSERT INTO Chat_Messages
             (store_id, buyer_id, sender_id, message_type, content, product_id)
           VALUES ($1, $2, $3, $4, $5, $6)
           RETURNING message_id, store_id, buyer_id, sender_id, message_type, content, product_id, is_read, created_at`,
-          [store_id, buyer_id, socket.userId, msgType, content, product_id || null]
+          [store_id, buyer_id, socket.userId, "text", message, null]
         );
 
         const insertedMessage = resultInsert.rows[0];
