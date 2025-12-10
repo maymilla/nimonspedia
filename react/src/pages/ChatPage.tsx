@@ -82,6 +82,7 @@ const ChatPage: React.FC = () => {
     onChatError,
     onSavedMessages,
     onSessionUser,
+    sendRead,
   } = useWebSocket();
 
   const [rooms, setRooms] = useState<ChatRoom[]>([]);
@@ -120,6 +121,7 @@ const ChatPage: React.FC = () => {
   > | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const autoOpenedRef = useRef(false);
+  const lastReadRef = useRef<string | null>(null);
 
   const params = new URLSearchParams(window.location.search);
   const initialStore = params.get("store_id");
@@ -183,15 +185,15 @@ const ChatPage: React.FC = () => {
 
   const fetchMessages = useCallback(() => {
     if (!isConnected) {
-      console.log("❌ Cannot fetch rooms: not connected");
+      console.log("Cannot fetch rooms: not connected");
       return;
     }
     if (!selectedRoom) {
-      console.log("❌ Cannot fetch messages: no room selected");
+      console.log("annot fetch messages: no room selected");
       return;
     }
 
-    console.log("📤 Manually requesting chat messages...");
+    console.log("Manually requesting chat messages...");
     setIsMessagesLoading(true);
     setVisibleCount(PAGE_SIZE);
     getMessages(selectedRoom.store_id, selectedRoom.buyer_id);
@@ -329,11 +331,38 @@ const ChatPage: React.FC = () => {
     console.log("User joined:", data);
   }, []);
 
-  const handleReadUpdate = useCallback((data: { userId: number }) => {
-    console.log("Read update:", data);
-  }, []);
+  const handleReadUpdate = useCallback(
+    (data: { store_id: number; buyer_id: number; reader_id: number }) => {
+      console.log("Read update:", data);
+      if (!selectedRoom || !myUserId) return;
 
-  // === LISTENER GLOBAL (rooms, error) ===
+      // pastikan event ini untuk room yang lagi kebuka
+      if (
+        data.store_id !== selectedRoom.store_id ||
+        data.buyer_id !== selectedRoom.buyer_id
+      ) {
+        return;
+      }
+
+      // kalau yang baca adalah kita sendiri, yaudah
+      if (data.reader_id === myUserId) return;
+
+      // update semua pesan yang dikirim oleh kita di allMessages dan messages
+      setAllMessages((prevAll) =>
+        prevAll.map((msg) =>
+          msg.sender_id === myUserId ? { ...msg, is_read: true } : msg
+        )
+      );
+
+      setMessages((prevMsgs) =>
+        prevMsgs.map((msg) =>
+          msg.sender_id === myUserId ? { ...msg, is_read: true } : msg
+        )
+      );
+    },
+    [selectedRoom, myUserId]  
+  );
+
   useEffect(() => {
     if (!isConnected) return;
 
@@ -412,20 +441,9 @@ const ChatPage: React.FC = () => {
       offRead();
     };
   }, [
-    isConnected,
-    selectedRoom,
-    onSavedMessages,
-    onNewMessage,
-    onTyping,
-    onChatJoined,
-    onReadUpdate,
-    handleTyping,
-    handleJoined,
-    handleReadUpdate,
-    joinChatRoom,
-    handleNewMessage,
-    fetchMessages,
-    computeVisibleMessages,
+    isConnected, selectedRoom,onSavedMessages, onNewMessage,
+    onTyping, onChatJoined, onReadUpdate, handleTyping, handleJoined, handleReadUpdate, 
+    joinChatRoom, handleNewMessage, fetchMessages, computeVisibleMessages,
   ]);
 
   useEffect(() => {
@@ -434,6 +452,25 @@ const ChatPage: React.FC = () => {
     }, 300);
     return () => clearTimeout(t);
   }, [searchTerm]);
+
+  useEffect(() => {
+    if (!selectedRoom || !isConnected || !myUserId) return;
+    if (!messages.length) return;
+
+    const lastMsg = messages[messages.length - 1];
+
+    // kalau pesan terakhir dari kita sendiri, ga usah kirim read
+    if (lastMsg.sender_id === myUserId) return;
+
+    const key = `${selectedRoom.store_id}:${selectedRoom.buyer_id}:${lastMsg.message_id}`;
+
+    // kalau sudah pernah kirim read untuk message terakhir ini, jangan kirim lagi
+    if (lastReadRef.current === key) return;
+
+    lastReadRef.current = key;
+    sendRead(selectedRoom.store_id, selectedRoom.buyer_id);
+  }, [messages, selectedRoom, isConnected, myUserId, sendRead]);
+
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
@@ -936,12 +973,9 @@ const ChatPage: React.FC = () => {
             !isMessagesLoading &&
             messages.map((msg) => {
               const isMe = myUserId !== null && msg.sender_id === myUserId;
-              const statusIcon =
-                isMe && msg.is_read !== undefined
-                  ? msg.is_read
-                    ? "✓✓"
-                    : "✓"
-                  : "";
+              const isRead = !!msg.is_read; 
+              const statusIcon = isMe ? (isRead ? "✓✓" : "✓") : "";
+
 
               return (
                 <div
@@ -989,7 +1023,15 @@ const ChatPage: React.FC = () => {
                         gap: 4,
                       }}
                     >
-                      {statusIcon && <span>{statusIcon}</span>}
+                      {statusIcon && (
+                        <span
+                          style={{
+                            color: isRead ? "#6ceaeaff" : "#b4b4b4ff",
+                          }}
+                        >
+                          {statusIcon}
+                        </span>
+                      )}
                       <span>
                         {new Date(msg.created_at).toLocaleTimeString("id-ID", {
                           hour: "2-digit",

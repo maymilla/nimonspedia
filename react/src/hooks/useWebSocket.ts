@@ -153,6 +153,17 @@ export const useWebSocket = () => {
     []
   );
 
+  const sendRead = useCallback((store_id: number, buyer_id: number) => {
+    const socket = getSocket();
+    if (!socket.connected) {
+      console.error("Cannot send read update: socket not connected");
+      return;
+    }
+
+    console.log(`Sending read update: store=${store_id}, buyer=${buyer_id}`);
+    socket.emit("chat:read", { store_id, buyer_id });
+  }, []);
+
 
   const onChatJoined = useCallback(
     (callback: (data: { userId: number }) => void) => {
@@ -167,16 +178,21 @@ export const useWebSocket = () => {
   );
 
   const onReadUpdate = useCallback(
-    (callback: (data: { userId: number }) => void) => {
+    (handler: (data: { store_id: number; buyer_id: number; reader_id: number }) => void) => {
       const socket = getSocket();
-      socket.on("chat:read_update", callback);
+
+      const fn = (data: { store_id: number; buyer_id: number; reader_id: number }) =>
+        handler(data);
+
+      socket.on("chat:read_update", fn);
 
       return () => {
-        socket.off("chat:read_update", callback);
+        socket.off("chat:read_update", fn);
       };
     },
-    []
+    [] 
   );
+
 
   const onTyping = useCallback(
     (callback: (data: { userId: number; isTyping: boolean }) => void) => {
@@ -202,5 +218,5 @@ export const useWebSocket = () => {
     []
   );
 
-  return { isConnected, socket, sendMessage, joinChatRoom, getChatRooms, onChatRooms, getMessages, sendTyping, onNewMessage, onChatJoined, onReadUpdate, onTyping, onChatError, onSavedMessages, onSessionUser  };
+  return { isConnected, socket, sendMessage, joinChatRoom, getChatRooms, onChatRooms, getMessages, sendTyping, onNewMessage, onChatJoined, onReadUpdate, onTyping, onChatError, onSavedMessages, onSessionUser, sendRead  };
 };

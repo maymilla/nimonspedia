@@ -169,7 +169,7 @@ export const initializeWebSocket = (server) => {
           }
         }
         const result = await pool.query(
-          `SELECT message_id, store_id, buyer_id, sender_id, message_type, content, product_id, created_at
+          `SELECT message_id, store_id, buyer_id, sender_id, message_type, content, product_id, is_read, created_at
           FROM Chat_Messages
           WHERE store_id = $1 AND buyer_id = $2
           ORDER BY created_at ASC`,
@@ -255,7 +255,7 @@ export const initializeWebSocket = (server) => {
           `INSERT INTO Chat_Messages
             (store_id, buyer_id, sender_id, message_type, content, product_id)
           VALUES ($1, $2, $3, $4, $5, $6)
-          RETURNING message_id, store_id, buyer_id, sender_id, message_type, content, product_id, created_at`,
+          RETURNING message_id, store_id, buyer_id, sender_id, message_type, content, product_id, is_read, created_at`,
           [store_id, buyer_id, socket.userId, "text", message, null]
         );
 
@@ -298,10 +298,30 @@ export const initializeWebSocket = (server) => {
       socket.to(room).emit("chat:joined", { userId: socket.userId });
     });
 
-    socket.on('chat:read', ({store_id, buyer_id}) => {
+    socket.on('chat:read', async ({ store_id, buyer_id }) => {
       const room = `chat:${store_id}:${buyer_id}`;
-      socket.to(room).emit("chat:read_update", { userId: socket.userId });
+
+      try {
+        await pool.query(
+          `UPDATE Chat_Messages
+          SET is_read = TRUE
+          WHERE store_id = $1
+            AND buyer_id = $2
+            AND sender_id <> $3
+            AND is_read = FALSE`,
+          [store_id, buyer_id, socket.userId]
+        );
+
+        io.to(room).emit("chat:read_update", {
+          store_id,
+          buyer_id,
+          reader_id: socket.userId,
+        });
+      } catch (err) {
+        console.error("[WS] Error in chat:read:", err);
+      }
     });
+
 
     // Auction event handlers
     socket.on('auction:join', (data) => {
