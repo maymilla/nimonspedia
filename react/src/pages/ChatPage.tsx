@@ -204,7 +204,7 @@ const ChatPage: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
 
-  const [isBuyer] = useState<boolean>(true);
+  const [isBuyer, setIsBuyer] = useState<boolean>(false);
 
   const [isProductModalOpen, setIsProductModalOpen] = useState(false);
   const [products, setProducts] = useState<ProductDetail[]>([]);
@@ -297,9 +297,10 @@ const ChatPage: React.FC = () => {
   };
 
   useEffect(() => {
-    const off = onSessionUser((data: { userId: number }) => {
+    const off = onSessionUser((data: { userId: number; role: "BUYER" | "SELLER" | "ADMIN" }) => {
       console.log("Session user ID:", data.userId);
       setMyUserId(data.userId);
+      setIsBuyer(data.role === "BUYER");
     });
     return off;
   }, [onSessionUser]);
@@ -556,39 +557,33 @@ const ChatPage: React.FC = () => {
 
     console.log("Setting up room-specific listeners for:", selectedRoom);
 
-    // eslint-disable-next-line
     setAllMessages([]);
     setMessages([]);
     setOtherUserTyping(false);
 
     const offSaved = onSavedMessages((savedMessages: ChatMessage[]) => {
-      const sorted = [...savedMessages].sort((a, b) => {
-        const ta = new Date(a.created_at).getTime();
-        const tb = new Date(b.created_at).getTime();
-        return ta - tb;
+      const sorted = [...savedMessages].sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime());
+
+      setAllMessages(prev => {
+        if (prev.length > 0 && sorted.length === 0) return prev;
+        return sorted;
       });
 
-      setAllMessages(sorted);
+      if (sorted.length === 0) {
+        setIsMessagesLoading(false);
+        return;
+      }
 
       const initialCount = Math.min(PAGE_SIZE, sorted.length);
       setVisibleCount(initialCount);
       setMessages(computeVisibleMessages(sorted, initialCount));
 
-      // Update preview untuk room ini
       const last = sorted[sorted.length - 1];
-      if (last) {
-        setRooms((prevRooms) =>
-          prevRooms.map((room) =>
-            room.store_id === selectedRoom.store_id &&
-            room.buyer_id === selectedRoom.buyer_id
-              ? {
-                  ...room,
-                  last_message_at: last.created_at,
-                  last_message_preview:
-                    last.message_type === "text"
-                      ? last.content
-                      : "[Gambar]",
-                }
+      if (last && selectedRoom) {
+        setRooms(prevRooms =>
+          prevRooms.map(room =>
+            room.store_id === selectedRoom.store_id && room.buyer_id === selectedRoom.buyer_id
+              ? { ...room, last_message_at: last.created_at, last_message_preview: last.message_type === "text" ? last.content : "[Media]" }
               : room
           )
         );

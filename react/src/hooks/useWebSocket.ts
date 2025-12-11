@@ -134,7 +134,7 @@ export const useWebSocket = () => {
   );
 
   const onSessionUser = useCallback(
-    (callback: (data: { userId: number }) => void) => {
+    (callback: (data: { userId: number; role: "BUYER" | "SELLER" | "ADMIN"  }) => void) => {
       const socket = getSocket();
       socket.on("session:user", callback);
 

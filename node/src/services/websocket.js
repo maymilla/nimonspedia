@@ -69,7 +69,7 @@ export const initializeWebSocket = (server) => {
     console.log(` User connected: ${socket.userId} (${socket.userRole})`);
     console.log("[WS] Connected on namespace:", socket.nsp.name);
 
-    socket.emit("session:user", { userId: socket.userId });
+    socket.emit("session:user", { userId: socket.userId, role: socket.userRole });
 
     // // Join user to their personal room
     // socket.join(`user:${socket.userId}`);
