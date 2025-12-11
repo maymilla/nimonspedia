@@ -807,15 +807,6 @@ ul {
   gap: 18px;
 }
 
-.profile-notif-intro {
-  font-size: 14px;
-  color: #4b5563;
-  background: #eef6ef;
-  border: 1px solid #d7ead8;
-  padding: 10px 14px;
-  border-radius: 10px;
-}
-
 .profile-push-subscription {
   display: flex;
   flex-direction: column;

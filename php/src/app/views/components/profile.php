@@ -95,11 +95,6 @@
     <div class="profile-confirm-toggle">
         <div id="edit-password-title" class="profile-edit-title">Notification Settings</div>
         <form action="/profile/notifications" method="POST" class="profile-notif-toggle-form" id="notification-form">
-            <div class="profile-notif-intro">
-                Kelola preferensi notifikasi kamu untuk fitur utama. 
-                <span id="push-status-indicator" style="display: inline-block; margin-left: 8px;"></span>
-            </div>
-
             <div class="profile-notif-grid">
                 <div class="profile-notif-toggle-description">
                     <div class="profile-notif-text">
@@ -201,114 +196,69 @@
     // SMART PUSH NOTIFICATION MANAGEMENT
     // ============================================
 
-    const pushStatusIndicator = document.getElementById('push-status-indicator');
     const notificationForm = document.getElementById('notification-form');
     const savePrefBtn = document.getElementById('save-preferences-btn');
-    const notifSelects = document.querySelectorAll('.profile-notif-select');
     
     let currentSubscription = null;
 
-    // Convert VAPID public key from base64 to Uint8Array
+    // Utility: Convert VAPID key
     function urlBase64ToUint8Array(base64String) {
         const padding = '='.repeat((4 - base64String.length % 4) % 4);
-        const base64 = (base64String + padding)
-            .replace(/\-/g, '+')
-            .replace(/_/g, '/');
-        
+        const base64 = (base64String + padding).replace(/\-/g, '+').replace(/_/g, '/');
         const rawData = window.atob(base64);
         const outputArray = new Uint8Array(rawData.length);
-        
         for (let i = 0; i < rawData.length; ++i) {
             outputArray[i] = rawData.charCodeAt(i);
         }
         return outputArray;
     }
 
-    // Check subscription status on page load
-    async function checkSubscriptionStatus() {
+    // Check if any notification is enabled
+    function isAnyNotificationEnabled() {
+        return Array.from(notifSelects).some(select => select.value === 'enabled');
+    }
+
+    // Check current subscription status
+    async function checkCurrentSubscription() {
         try {
-            // Check if browser supports notifications
-            if (!('Notification' in window)) {
-                pushStatusText.textContent = '❌ Browser tidak mendukung notifikasi';
-                pushStatusText.style.color = '#dc3545';
-                return;
-            }
-
-            // Check if service worker is supported
-            if (!('serviceWorker' in navigator)) {
-                pushStatusText.textContent = '❌ Browser tidak mendukung Service Worker';
-                pushStatusText.style.color = '#dc3545';
-                return;
-            }
-
-            // Check permission
-            if (Notification.permission === 'denied') {
-                pushStatusText.textContent = '🔕 Notifikasi diblokir di browser';
-                pushStatusText.style.color = '#dc3545';
-                return;
-            }
-
-            // Get service worker registration
-            const registration = await navigator.serviceWorker.ready;
-            const subscription = await registration.pushManager.getSubscription();
-
-            if (subscription) {
-                pushStatusText.textContent = '✅ Push notification aktif';
-                pushStatusText.style.color = '#28a745';
-                disablePushBtn.style.display = 'inline-block';
-                enablePushBtn.style.display = 'none';
-            } else {
-                pushStatusText.textContent = '🔔 Push notification belum aktif';
-                pushStatusText.style.color = '#ffc107';
-                enablePushBtn.style.display = 'inline-block';
-                disablePushBtn.style.display = 'none';
+            if ('serviceWorker' in navigator) {
+                const registration = await navigator.serviceWorker.ready;
+                currentSubscription = await registration.pushManager.getSubscription();
             }
         } catch (error) {
             console.error('Error checking subscription:', error);
-            pushStatusText.textContent = '⚠️ Error memeriksa status';
-            pushStatusText.style.color = '#dc3545';
         }
     }
 
-    // Enable push notifications
-    async function enablePushNotifications() {
+    // Subscribe to push notifications
+    async function subscribeToPush() {
         try {
-            enablePushBtn.disabled = true;
-            pushStatusText.textContent = '⏳ Mengaktifkan...';
-
             // Request permission
             const permission = await Notification.requestPermission();
-            
             if (permission !== 'granted') {
-                pushStatusText.textContent = '❌ Izin notifikasi ditolak';
-                pushStatusText.style.color = '#dc3545';
-                enablePushBtn.disabled = false;
-                return;
+                alert('Izin notifikasi browser diperlukan untuk menerima update.');
+                return false;
             }
 
-            // Get VAPID public key from Node.js API
+            // Get VAPID key
             const vapidResponse = await fetch('/api/node/push/vapid-public-key');
-            if (!vapidResponse.ok) {
-                throw new Error('Failed to get VAPID key');
-            }
+            if (!vapidResponse.ok) throw new Error('Failed to get VAPID key');
             const { publicKey } = await vapidResponse.json();
 
-            // Register service worker if not already registered
+            // Register service worker
             const registration = await navigator.serviceWorker.register('/service-worker.js', { scope: '/' });
             await navigator.serviceWorker.ready;
 
-            // Subscribe to push manager
+            // Subscribe
             const subscription = await registration.pushManager.subscribe({
                 userVisibleOnly: true,
                 applicationServerKey: urlBase64ToUint8Array(publicKey)
             });
 
-            // Send subscription to Node.js backend
-            const subscribeResponse = await fetch('/api/node/push/subscribe', {
+            // Save to backend
+            const response = await fetch('/api/node/push/subscribe', {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
+                headers: { 'Content-Type': 'application/json' },
                 credentials: 'include',
                 body: JSON.stringify({
                     endpoint: subscription.endpoint,
@@ -319,70 +269,68 @@
                 })
             });
 
-            if (!subscribeResponse.ok) {
-                throw new Error('Failed to save subscription');
-            }
-
-            pushStatusText.textContent = '✅ Push notification berhasil diaktifkan!';
-            pushStatusText.style.color = '#28a745';
-            disablePushBtn.style.display = 'inline-block';
-            enablePushBtn.style.display = 'none';
-            enablePushBtn.disabled = false;
-
+            if (!response.ok) throw new Error('Failed to save subscription');
+            
+            currentSubscription = subscription;
+            return true;
         } catch (error) {
-            console.error('Error enabling push:', error);
-            pushStatusText.textContent = '❌ Gagal mengaktifkan: ' + error.message;
-            pushStatusText.style.color = '#dc3545';
-            enablePushBtn.disabled = false;
+            console.error('Error subscribing to push:', error);
+            alert('Gagal mengaktifkan push notification: ' + error.message);
+            return false;
         }
     }
 
-    // Disable push notifications
-    async function disablePushNotifications() {
+    // Unsubscribe from push notifications
+    async function unsubscribeFromPush() {
         try {
-            disablePushBtn.disabled = true;
-            pushStatusText.textContent = '⏳ Menonaktifkan...';
-
-            const registration = await navigator.serviceWorker.ready;
-            const subscription = await registration.pushManager.getSubscription();
-
-            if (subscription) {
-                // Unsubscribe from push manager
-                await subscription.unsubscribe();
-
-                // Remove from Node.js backend
+            if (currentSubscription) {
+                await currentSubscription.unsubscribe();
+                
                 await fetch('/api/node/push/unsubscribe', {
                     method: 'DELETE',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
+                    headers: { 'Content-Type': 'application/json' },
                     credentials: 'include',
-                    body: JSON.stringify({
-                        endpoint: subscription.endpoint
-                    })
+                    body: JSON.stringify({ endpoint: currentSubscription.endpoint })
                 });
+                
+                currentSubscription = null;
             }
-
-            pushStatusText.textContent = '🔕 Push notification dinonaktifkan';
-            pushStatusText.style.color = '#ffc107';
-            enablePushBtn.style.display = 'inline-block';
-            disablePushBtn.style.display = 'none';
-            disablePushBtn.disabled = false;
-
+            return true;
         } catch (error) {
-            console.error('Error disabling push:', error);
-            pushStatusText.textContent = '❌ Gagal menonaktifkan: ' + error.message;
-            pushStatusText.style.color = '#dc3545';
-            disablePushBtn.disabled = false;
+            console.error('Error unsubscribing:', error);
+            return false;
         }
     }
 
-    // Event listeners
-    enablePushBtn.addEventListener('click', enablePushNotifications);
-    disablePushBtn.addEventListener('click', disablePushNotifications);
+    // Handle form submission
+    notificationForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        const anyEnabled = isAnyNotificationEnabled();
+        
+        // Auto-handle push subscription based on preferences
+        if (anyEnabled && !currentSubscription) {
+            savePrefBtn.disabled = true;
+            savePrefBtn.textContent = 'Mengaktifkan Push...';
+            
+            const subscribed = await subscribeToPush();
+            if (!subscribed) {
+                savePrefBtn.disabled = false;
+                savePrefBtn.textContent = 'Simpan Preferensi';
+                return; // Don't submit if subscription failed
+            }
+        } else if (!anyEnabled && currentSubscription) {
+            // All disabled, unsubscribe
+            await unsubscribeFromPush();
+        }
+        
+        // Submit the form
+        savePrefBtn.textContent = 'Menyimpan...';
+        notificationForm.submit();
+    });
 
-    // Check status on page load
-    checkSubscriptionStatus();
+    // Initialize - check current subscription on page load
+    checkCurrentSubscription();
 
 </script>
 
