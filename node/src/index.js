@@ -5,6 +5,7 @@ import dotenv from 'dotenv';
 import { initializeWebSocket } from './services/websocket.js';
 import adminRoutes from './routes/admin.js';
 import chatRoutes from './routes/chatRoutes.js';
+import productRoutes from './routes/productRoutes.js';
 import { fileURLToPath } from "url";
 import path from "path";
 
@@ -47,8 +48,9 @@ app.get('/health', (req, res) => {
 // API Routes
 app.use('/admin', adminRoutes);
 
-
 app.use("/chat", chatRoutes);
+
+app.use('/products', productRoutes);
 
 // Webhook routes (for payment, etc.)
 app.post('/webhook/payment', (req, res) => {

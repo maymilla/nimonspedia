@@ -30,11 +30,27 @@ export interface ChatMessage {
   buyer_id: number;
   sender_id: number;
   content: string;
-  message_type: "text" | "image";
+  message_type: "text" | "image" | "item_preview";
   product_id?: number | null;
   is_read?: boolean;
   created_at: string;
 }
+
+type ProductDetail = {
+  product_id: number;
+  store_id: number;
+  product_name: string;
+  description?: string | null;
+  price: number;
+  stock?: number;
+  main_image_path: string | null;
+  created_at?: string;
+  updated_at?: string;
+  deleted_at?: string | null;
+};
+
+// simple cache biar nggak fetch berulang
+const productCache = new Map<number, ProductDetail>();
 
 const PAGE_SIZE = 50;
 
@@ -66,23 +82,96 @@ const truncate = (text: string | null | undefined, max: number) => {
   return text.length > max ? text.slice(0, max) + "…" : text;
 };
 
+const currencyIDR = (n: number | null | undefined) => `Rp ${(Number(n || 0)).toLocaleString("id-ID")}`;
+
+const fallbackProductImg =
+  "data:image/svg+xml;utf8," +
+  encodeURIComponent(
+    `<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><rect width='100%' height='100%' fill='#f3f4f6'/><text x='50%' y='50%' font-family='Arial' font-size='14' fill='#9ca3af' text-anchor='middle' dominant-baseline='middle'>No Image</text></svg>`
+  );
+
+const ItemPreviewBubble: React.FC<{ productId: number; align: "left" | "right" }> = ({ productId }) => {
+  const [loading, setLoading] = useState(!productCache.has(productId));
+  const [error, setError] = useState<string | null>(null);
+  const [prod, setProd] = useState<ProductDetail | null>(productCache.get(productId) || null);
+
+  useEffect(() => {
+    console.log("DEBUG PROD STATE:", prod);
+  }, [prod]);
+
+  useEffect(() => {
+    let isMounted = true;
+    const go = async () => {
+      if (productCache.has(productId)) { 
+        setProd(productCache.get(productId)!); 
+        setLoading(false); 
+        return; 
+      }
+      try {
+        setLoading(true);
+        const res = await fetch(`/api/node/products/${productId}`, { credentials: "include" });
+        if (!res.ok) throw new Error("Gagal memuat produk");
+        const data = await res.json();
+        console.log("DEBUGGG Fetched product", productId, data);
+        const detailRaw = (data as { product?: ProductDetail }).product ?? data;
+        const detail: ProductDetail = Array.isArray(detailRaw) ? detailRaw[0] : detailRaw;
+        productCache.set(productId, detail);
+        if (isMounted) { setProd(detail); setError(null); }
+      } catch (e: unknown) { if (isMounted) setError((e as Error).message || "Gagal memuat produk"); }
+      finally { if (isMounted) setLoading(false); }
+    };
+    go();
+    return () => { isMounted = false; };
+  }, [productId]);
+
+  const baseCardStyle: React.CSSProperties = { background: "#ffffff", borderRadius: 14, border: "1px solid #e5e7eb", padding: 10, display: "flex", gap: 10, maxWidth: 320, boxShadow: "0 1px 0 rgba(0,0,0,0.02)" };
+
+  if (loading) {
+    return (
+      <div style={baseCardStyle}>
+        <div style={{ width: 64, height: 64, borderRadius: 8, background: "linear-gradient(90deg,#eee 25%,#f6f6f6 50%,#eee 75%)", backgroundSize: "200% 100%", animation: "loading-pulse 1.4s ease infinite", flexShrink: 0 }} />
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{ height: 14, width: "70%", borderRadius: 6, marginBottom: 6, background: "linear-gradient(90deg,#eee 25%,#f6f6f6 50%,#eee 75%)", backgroundSize: "200% 100%", animation: "loading-pulse 1.4s ease infinite" }} />
+          <div style={{ height: 12, width: "40%", borderRadius: 6, background: "linear-gradient(90deg,#eee 25%,#f6f6f6 50%,#eee 75%)", backgroundSize: "200% 100%", animation: "loading-pulse 1.4s ease infinite" }} />
+        </div>
+      </div>
+    );
+  }
+
+  if (error || !prod) {
+    return (
+      <div style={{ ...baseCardStyle, justifyContent: "center" }}>
+        <span style={{ color: "#ef4444", fontSize: 13 }}>{error || "Produk tidak ditemukan"}</span>
+      </div>
+    );
+  }
+
+  const imgSrc = prod.main_image_path || fallbackProductImg;
+
+  return (
+    <div style={baseCardStyle}>
+      <div style={{ width: 64, height: 64, borderRadius: 8, overflow: "hidden", background: "#f3f4f6", flexShrink: 0 }}>
+        <img
+          src={imgSrc}
+          alt={prod.product_name}
+          style={{ width: "100%", height: "100%", objectFit: "cover" }}
+          onError={(e) => { (e.currentTarget as HTMLImageElement).src = fallbackProductImg; }}
+        />
+      </div>
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <div title={prod.product_name} style={{ fontSize: 13, fontWeight: 700, color: "#111827", marginBottom: 4, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{prod.product_name}</div>
+        <div style={{ fontSize: 13, color: "#4a63ff", marginBottom: 6 }}>{currencyIDR(prod.price)}</div>
+      </div>
+    </div>
+  );
+};
+
+
 const ChatPage: React.FC = () => {
   const {
-    isConnected,
-    sendMessage,
-    joinChatRoom,
-    getChatRooms,
-    onChatRooms,
-    getMessages,
-    sendTyping,
-    onNewMessage,
-    onChatJoined,
-    onReadUpdate,
-    onTyping,
-    onChatError,
-    onSavedMessages,
-    onSessionUser,
-    sendRead,
+    isConnected, sendMessage, joinChatRoom, getChatRooms, onChatRooms,
+    getMessages, sendTyping, onNewMessage, onChatJoined, onReadUpdate, onTyping,
+    onChatError, onSavedMessages, onSessionUser, sendRead, sendProductMessage
   } = useWebSocket();
 
   const [rooms, setRooms] = useState<ChatRoom[]>([]);
@@ -112,6 +201,9 @@ const ChatPage: React.FC = () => {
 
   // TODO
   const [isBuyer] = useState<boolean>(true);
+  const [isProductModalOpen, setIsProductModalOpen] = useState(false);
+  const [products, setProducts] = useState<ProductDetail[]>([]);
+  const [isProductsLoading, setIsProductsLoading] = useState(false);
 
   const messageEndRef = useRef<HTMLDivElement>(null);
   const messagesContainerRef = useRef<HTMLDivElement>(null);
@@ -126,6 +218,25 @@ const ChatPage: React.FC = () => {
   const params = new URLSearchParams(window.location.search);
   const initialStore = params.get("store_id");
   const initialBuyer = params.get("buyer_id");
+
+  const openProductModal = async () => {
+    if (!selectedRoom) return;
+    setIsProductModalOpen(true);
+    if (products.length) return; 
+
+    try {
+      setIsProductsLoading(true);
+      const res = await fetch(`/api/node/products/store/${selectedRoom.store_id}`,);
+      if (!res.ok) throw new Error("Gagal memuat produk");
+      const data = await res.json();
+      console.log("DEBUGGG Fetched products for store", selectedRoom.store_id, data);
+      setProducts(Array.isArray(data) ? data : data.products || []);
+    } catch (e: unknown) {
+      setError((e as Error).message || "Gagal memuat produk");
+    } finally {
+      setIsProductsLoading(false);
+    }
+  };
 
   useEffect(() => {
     const off = onSessionUser((data: { userId: number }) => {
@@ -155,6 +266,8 @@ const ChatPage: React.FC = () => {
     setMessages([]);
     setVisibleCount(PAGE_SIZE);
     setOtherUserTyping(false);
+    setProducts([]);        
+    setIsProductModalOpen(false); 
 
     setRooms((prev) =>
       prev.map((r) =>
@@ -275,6 +388,8 @@ const ChatPage: React.FC = () => {
               last_message_preview:
                 newMsg.message_type === "text"
                   ? newMsg.content
+                  : newMsg.message_type === "item_preview"
+                  ? "[Item]"
                   : "[Gambar]",
               unread_count:
                 isIncoming && !isActive
@@ -527,6 +642,32 @@ const ChatPage: React.FC = () => {
     sendMessage(selectedRoom.store_id, selectedRoom.buyer_id, input);
     setInput("");
   };
+
+  const sendProduct = (p: ProductDetail) => {
+    if (!selectedRoom || !isConnected || !myUserId) return;
+
+    // 1) Optimistic UI
+    const optimisticProduct: ChatMessage = {
+      message_id: Date.now() * -1, // id sementara negatif
+      store_id: selectedRoom.store_id,
+      buyer_id: selectedRoom.buyer_id,
+      sender_id: myUserId,
+      content: "",
+      message_type: "item_preview",
+      product_id: p.product_id,
+      is_read: false,
+      created_at: new Date().toISOString(),
+    };
+
+    setAllMessages((prevAll) => {
+      const newAll = [...prevAll, optimisticProduct];
+      setMessages(computeVisibleMessages(newAll, visibleCount));
+      return newAll;
+    });
+
+    sendProductMessage(selectedRoom.store_id, selectedRoom.buyer_id, p.product_id);
+  };
+
 
   const handleKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "Enter" && !e.shiftKey) {
@@ -998,6 +1139,14 @@ const ChatPage: React.FC = () => {
                       wordWrap: "break-word",
                     }}
                   >
+                    {msg.message_type === "item_preview" && msg.product_id && 
+                      <ItemPreviewBubble
+                        productId={Number(msg.product_id)}
+                        align={isMe ? "right" : "left"}
+                      />                     
+                    }
+                  
+
                     {msg.message_type === "text" && <div>{msg.content}</div>}
 
                     {msg.message_type === "image" && (
@@ -1098,6 +1247,21 @@ const ChatPage: React.FC = () => {
               📎
             </button>
 
+            <button
+              type="button"
+              onClick={openProductModal}
+              disabled={!isConnected || !selectedRoom}
+              style={{
+                border: "none",
+                background: "transparent",
+                fontSize: 20,
+                cursor: !isConnected || !selectedRoom ? "not-allowed" : "pointer",
+              }}
+              title="Pilih produk"
+            >
+              🛍️
+            </button>
+
             <input
               value={input}
               onChange={handleInputChange}
@@ -1135,6 +1299,118 @@ const ChatPage: React.FC = () => {
             </button>
           </div>
         )}
+
+        {isProductModalOpen && (
+          <div
+            onClick={() => setIsProductModalOpen(false)}
+            style={{
+              position: "fixed",
+              inset: 0,
+              background: "rgba(0,0,0,0.4)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              zIndex: 2000,
+            }}
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              style={{
+                width: 640,
+                maxWidth: "94vw",
+                maxHeight: "80vh",
+                overflow: "auto",
+                background: "#fff",
+                borderRadius: 12,
+                boxShadow: "0 10px 30px rgba(0,0,0,.2)",
+                padding: 16,
+              }}
+            >
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
+                <h3 style={{ margin: 0, color: "#111" }}>Pilih Produk</h3>
+                <button
+                  onClick={() => setIsProductModalOpen(false)}
+                  style={{ border: "none", background: "transparent", fontSize: 18, cursor: "pointer" }}
+                >
+                  ✕
+                </button>
+              </div>
+
+              {isProductsLoading ? (
+                <p style={{ color: "#333" }}>Memuat produk...</p>
+              ) : products.length === 0 ? (
+                <p style={{ color: "#666" }}>Produk belum tersedia.</p>
+              ) : (
+                <div
+                  style={{
+                    display: "grid",
+                    gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))",
+                    gap: 12,
+                  }}
+                >
+                  {products.map((p) => (
+                    <div
+                      key={p.product_id}
+                      style={{
+                        border: "1px solid #e5e5e5",
+                        borderRadius: 10,
+                        padding: 10,
+                        background: "#fafafa",
+                        display: "flex",
+                        flexDirection: "column",
+                        gap: 8,
+                      }}
+                    >
+                      <div
+                        style={{
+                          width: "100%",
+                          aspectRatio: "1 / 1",
+                          background: "#f1f1f1",
+                          borderRadius: 8,
+                          overflow: "hidden",
+                        }}
+                      >
+                        {p.main_image_path ? (
+                          <img
+                            src={p.main_image_path}
+                            alt={p.product_name}
+                            style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                          />
+                        ) : (
+                          <div style={{ width: "100%", height: "100%", display: "grid", placeItems: "center", color: "#aaa" }}>
+                            No Image
+                          </div>
+                        )}
+                      </div>
+                      <div style={{ fontWeight: 600, color: "#111" }}>{p.product_name}</div>
+                      <div style={{ color: "#4a63ff" }}>
+                        Rp {Number(p.price ?? 0).toLocaleString("id-ID")}
+                      </div>
+                      <button
+                        onClick={() => {
+                          sendProduct(p);
+                          setIsProductModalOpen(false);
+                        }}
+                        style={{
+                          marginTop: 4,
+                          border: "none",
+                          background: "#2bad5fff",
+                          color: "#fff",
+                          borderRadius: 8,
+                          padding: "8px 10px",
+                          cursor: "pointer",
+                        }}
+                      >
+                        Kirim produk ini
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
       </div>
     </div>
   );

@@ -86,11 +86,17 @@ export const initializeWebSocket = (server) => {
           console.log(`[WS SERVER] 🛒 Fetching rooms for BUYER...`);
           
           const result = await pool.query(`
-            SELECT cr.store_id, cr.buyer_id, s.store_name, cr.last_message_at
+            SELECT cr.store_id, cr.buyer_id, s.store_name, cr.last_message_at,
+              m.content AS last_message_preview, m.message_type AS last_message_type
             FROM Chat_Room cr
             JOIN Store s ON s.store_id = cr.store_id
-            WHERE cr.buyer_id = $1 
-            ORDER BY cr.last_message_at DESC NULLS LAST, cr.created_at DESC
+            LEFT JOIN LATERAL (
+              SELECT content, message_type FROM Chat_Messages
+              WHERE store_id = cr.store_id AND buyer_id = cr.buyer_id
+              ORDER BY created_at DESC LIMIT 1
+            ) m ON TRUE
+            WHERE cr.buyer_id = $1
+            ORDER BY cr.last_message_at DESC NULLS LAST, cr.created_at DESC;
           `, [socket.userId]);
 
           console.log(`[WS SERVER] Query result rows:`, result.rows.length);
@@ -102,12 +108,18 @@ export const initializeWebSocket = (server) => {
           console.log(`[WS SERVER] Fetching rooms for SELLER...`);
           
           const result = await pool.query(`
-            SELECT cr.store_id, cr.buyer_id, u.name AS buyer_name, cr.last_message_at
+            SELECT cr.store_id, cr.buyer_id, u.name AS buyer_name, cr.last_message_at,
+              m.content AS last_message_preview, m.message_type AS last_message_type
             FROM Chat_Room cr
             JOIN Store st ON st.store_id = cr.store_id
             JOIN "User" u ON u.user_id = cr.buyer_id
+            LEFT JOIN LATERAL (
+              SELECT content, message_type FROM Chat_Messages
+              WHERE store_id = cr.store_id AND buyer_id = cr.buyer_id
+              ORDER BY created_at DESC LIMIT 1
+            ) m ON TRUE
             WHERE st.user_id = $1
-            ORDER BY cr.last_message_at DESC NULLS LAST, cr.created_at DESC
+            ORDER BY cr.last_message_at DESC NULLS LAST, cr.created_at DESC;
           `, [socket.userId]);
 
           console.log(`[WS SERVER] query result rows:`, result.rows.length);
@@ -184,10 +196,10 @@ export const initializeWebSocket = (server) => {
       }
     });
 
-    socket.on("chat:message", async ({ store_id, buyer_id, message }) => {
+    socket.on("chat:message", async ({ store_id, buyer_id, message, message_type, product_id }) => {
       console.log("\n[WS] === chat:new_message RECEIVED ===");
       console.log("[WS] From user:", socket.userId, "role:", socket.userRole);
-      // console.log("[WS] Payload:", { store_id, buyer_id, message });
+      console.log("[WS] Payload:", { store_id, buyer_id, message, message_type, product_id });
 
       try {
         const featureResult = await pool.query(
@@ -250,13 +262,15 @@ export const initializeWebSocket = (server) => {
           );
         }
 
+        const content = message_type === "text" ? message : (message || "");
+
         console.log("[WS] Inserting message into Chat_Messages...");
         const resultInsert = await pool.query(
           `INSERT INTO Chat_Messages
             (store_id, buyer_id, sender_id, message_type, content, product_id)
           VALUES ($1, $2, $3, $4, $5, $6)
           RETURNING message_id, store_id, buyer_id, sender_id, message_type, content, product_id, is_read, created_at`,
-          [store_id, buyer_id, socket.userId, "text", message, null]
+          [store_id, buyer_id, socket.userId, message_type, content, product_id || null]
         );
 
         const insertedMessage = resultInsert.rows[0];
@@ -282,7 +296,7 @@ export const initializeWebSocket = (server) => {
 
         console.log(`[WS] Message from ${socket.userId} in room ${room}: ${message}`);
       } catch (err) {
-        console.error("[WS] 💥 ERROR in chat:message:", err);
+        console.error("[WS] ERROR in chat:message:", err);
         socket.emit("chat:error", { message: "Gagal mengirim pesan." });
       }
     });
