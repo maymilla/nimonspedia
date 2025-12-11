@@ -1,5 +1,6 @@
 import pool from '../config/database.js';
 import { getIO } from '../services/websocket.js';
+import { sendPushNotification, createNotificationPayload } from '../services/push.js';
 
 // Store auction timeouts for 15-second countdown
 const auctionTimeouts = new Map();
@@ -21,7 +22,6 @@ export const getAuctions = async (req, res) => {
         a.current_price,
         a.starting_price,
         a.start_time,
-        a.end_time,
         a.status,
         COUNT(DISTINCT ab.bidder_id) as bidders_count
       FROM Auctions a
@@ -43,8 +43,8 @@ export const getAuctions = async (req, res) => {
       GROUP BY a.auction_id, p.product_id, p.product_name, p.main_image_path, s.store_id, s.store_name
       ORDER BY 
         CASE 
-          WHEN a.status = 'active' THEN a.end_time 
           WHEN a.status = 'scheduled' THEN a.start_time 
+          ELSE a.created_at 
         END ASC
       LIMIT $${params.length + 1} OFFSET $${params.length + 2}
     `;
@@ -450,6 +450,19 @@ export const placeBidViaWebSocket = async (socket, auctionId, bidAmount) => {
         `UPDATE "User" SET balance = balance + $1 WHERE user_id = $2`,
         [refundAmount, refundedUserId]
       );
+
+      // Send outbid notification to previous highest bidder
+      if (refundedUserId !== userId) {
+        const outbidPayload = createNotificationPayload('auction_outbid', {
+          productName: auction.product_name,
+          newBidAmount: Number(bidAmount),
+          auctionId: auction.auction_id
+        });
+
+        sendPushNotification(refundedUserId, outbidPayload, 'auction').catch(err => {
+          console.error('Failed to send outbid notification:', err);
+        });
+      }
     }
 
     // Deduct balance from new bidder
@@ -783,6 +796,29 @@ export const autoEndAuction = async (auctionId) => {
 
     await client.query('COMMIT');
 
+    // Send push notification to winner
+    const winNotification = createNotificationPayload('auction_win', {
+      productName: auction.product_name,
+      winningBid: Number(finalPrice),
+      auctionId: auction.auction_id
+    });
+
+    sendPushNotification(winnerId, winNotification, 'auction').catch(err => {
+      console.error('Failed to send win notification:', err);
+    });
+
+    // Send push notification to seller
+    const orderNotification = createNotificationPayload('order_status', {
+      orderId: orderResult.rows[0].order_id,
+      status: 'approved',
+      statusMessage: `Lelang ${auction.product_name} berhasil! Silakan kirim pesanan.`,
+      isSeller: true
+    });
+
+    sendPushNotification(auction.seller_id, orderNotification, 'order').catch(err => {
+      console.error('Failed to send seller notification:', err);
+    });
+
     // Broadcast
     const io = getIO();
     io.to(`auction:${auctionId}`).emit('auction:ended', {
@@ -817,6 +853,44 @@ export const clearAuctionTimeout = (auctionId) => {
   if (timeout) {
     clearTimeout(timeout);
     auctionTimeouts.delete(parseInt(auctionId));
+  }
+};
+
+// Get auction countdown data (for WebSocket broadcast)
+export const getAuctionCountdown = async (auctionId) => {
+  try {
+    // Check if auction has bids to determine if countdown is active
+    const bidQuery = `
+      SELECT MAX(bid_time) as last_bid_time
+      FROM Auction_Bids
+      WHERE auction_id = $1
+    `;
+    
+    const bidResult = await pool.query(bidQuery, [auctionId]);
+    
+    if (!bidResult.rows[0].last_bid_time) {
+      // No bids yet - no countdown
+      return {
+        has_countdown: false,
+        countdown_ms: null
+      };
+    }
+    
+    // Calculate remaining time
+    const lastBidTime = new Date(bidResult.rows[0].last_bid_time).getTime();
+    const timeSinceLastBid = Date.now() - lastBidTime;
+    const remainingTime = Math.max(0, 15000 - timeSinceLastBid);
+    
+    return {
+      has_countdown: true,
+      countdown_ms: remainingTime
+    };
+  } catch (error) {
+    console.error('Error getting auction countdown:', error);
+    return {
+      has_countdown: false,
+      countdown_ms: null
+    };
   }
 };
 

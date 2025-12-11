@@ -20,7 +20,6 @@ interface AuctionDetail {
   min_increment: number;
   quantity: number;
   start_time: string;
-  end_time?: string;
   status: 'scheduled' | 'active' | 'ended' | 'cancelled';
   winner_id?: number;
   winner_name?: string;
@@ -53,6 +52,7 @@ export default function AuctionDetailPage() {
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [totalBidders, setTotalBidders] = useState(0);
+  const [countdownEndTime, setCountdownEndTime] = useState<string | null>(null);
   
   useEffect(() => {
     if (auctionId) {
@@ -66,6 +66,9 @@ export default function AuctionDetailPage() {
       // Join auction room
       socket().emit('auction:join', { auctionId: parseInt(auctionId) });
 
+      // Listen for countdown state when joining
+      socket().on('auction:countdown', handleCountdownUpdate);
+
       // Listen for new bids
       socket().on('auction:bid', handleNewBid);
 
@@ -77,6 +80,7 @@ export default function AuctionDetailPage() {
       socket().on('auction:bid:error', handleBidError);
 
       return () => {
+        socket().off('auction:countdown', handleCountdownUpdate);
         socket().off('auction:bid', handleNewBid);
         socket().off('auction:ended', handleAuctionEnded);
         socket().off('auction:bid:success', handleBidSuccess);
@@ -113,23 +117,40 @@ export default function AuctionDetailPage() {
     }
   };
 
-  const handleNewBid = (data: any) => {
-    // Update current price and set end_time for countdown (NOW + 15 seconds)
-    if (auction) {
-      const newEndTime = new Date(Date.now() + (data.new_countdown || 15000)).toISOString();
-      setAuction({ 
-        ...auction, 
-        current_price: data.bid_amount,
-        end_time: newEndTime
-      });
+  const handleCountdownUpdate = (data: any) => {
+    // Update countdown based on WebSocket data
+    if (data.has_countdown && data.countdown_ms > 0) {
+      const newEndTime = new Date(Date.now() + data.countdown_ms).toISOString();
+      setCountdownEndTime(newEndTime);
+    } else {
+      setCountdownEndTime(null);
     }
+  };
+
+  const handleNewBid = (data: any) => {
+    console.log('WebSocket bid received:', data);
+    
+    // Update current price using callback to get latest state
+    setAuction((prevAuction) => {
+      if (!prevAuction) return prevAuction;
+      return { 
+        ...prevAuction, 
+        current_price: Number(data.bid_amount),
+        winner_id: data.bidder_id,
+        winner_name: data.bidder_name,
+      };
+    });
+
+    // Reset countdown to 15 seconds
+    const newEndTime = new Date(Date.now() + (data.new_countdown || 15000)).toISOString();
+    setCountdownEndTime(newEndTime);
 
     // Add bid to history (optimistic update)
     const newBid: Bid = {
       bid_id: data.bid_id || Date.now(),
       bidder_id: data.bidder_id,
       bidder_name: data.bidder_name,
-      bid_amount: data.bid_amount,
+      bid_amount: Number(data.bid_amount),
       bid_time: data.bid_time || new Date().toISOString(),
     };
 
@@ -137,19 +158,23 @@ export default function AuctionDetailPage() {
 
     // Update user balance if it was their bid
     if (user && data.bidder_id === user.user_id) {
-      setUser({ ...user, balance: user.balance - data.bid_amount });
+      setUser((prevUser) => {
+        if (!prevUser) return prevUser;
+        return { ...prevUser, balance: Number(prevUser.balance) - Number(data.bid_amount) };
+      });
     }
   };
 
   const handleAuctionEnded = (data: any) => {
-    if (auction) {
-      setAuction({
-        ...auction,
+    setAuction((prevAuction) => {
+      if (!prevAuction) return prevAuction;
+      return {
+        ...prevAuction,
         status: 'ended',
         winner_id: data.winner_id,
         winner_name: data.winner_name,
-      });
-    }
+      };
+    });
   };
 
   const handleBidSuccess = (data: any) => {
@@ -348,9 +373,9 @@ export default function AuctionDetailPage() {
                 <h2 className="auction-detail__info-title">Informasi Lelang</h2>
                 
                 {auction.status === 'active' && (
-                  <div className={`auction-detail__status-badge ${auction.end_time ? 'auction-detail__status-badge--active-bidding' : 'auction-detail__status-badge--active'}`}>
-                    {auction.end_time ? (
-                      <>Berakhir dalam <CountdownTimer endTime={auction.end_time} onExpire={fetchAuctionDetail} /></>
+                  <div className={`auction-detail__status-badge ${countdownEndTime ? 'auction-detail__status-badge--active-bidding' : 'auction-detail__status-badge--active'}`}>
+                    {countdownEndTime ? (
+                      <>Berakhir dalam <CountdownTimer endTime={countdownEndTime} onExpire={fetchAuctionDetail} /></>
                     ) : (
                       <CountdownTimer noBids={true} />
                     )}
@@ -381,7 +406,7 @@ export default function AuctionDetailPage() {
               </div>
             </div>
 
-            {canBid && user && (
+            {canBid && user && auction && (
               <div className="auction-detail__bid-section">
                 <h3 className="auction-detail__bid-section-title">Pasang Bid Anda</h3>
                 

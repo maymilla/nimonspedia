@@ -1,6 +1,6 @@
 import { Server } from 'socket.io';
 import { verifySession } from '../middleware/auth.js';
-import { resetAuctionTimeout } from '../controllers/auctionController.js';
+import { getAuctionCountdown } from '../controllers/auctionController.js';
 
 let io;
 
@@ -46,10 +46,22 @@ export const initializeWebSocket = (server) => {
     socket.join(`user:${socket.userId}`);
 
     // Auction event handlers
-    socket.on('auction:join', (data) => {
+    socket.on('auction:join', async (data) => {
       const { auctionId } = data;
       socket.join(`auction:${auctionId}`);
       console.log(`User ${socket.userId} joined auction ${auctionId}`);
+      
+      // Send current countdown state to the user joining
+      try {
+        const countdownData = await getAuctionCountdown(auctionId);
+        
+        socket.emit('auction:countdown', {
+          auction_id: parseInt(auctionId),
+          ...countdownData
+        });
+      } catch (error) {
+        console.error('Error sending countdown data:', error);
+      }
     });
 
     socket.on('auction:leave', (data) => {

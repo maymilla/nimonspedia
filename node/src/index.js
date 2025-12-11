@@ -7,6 +7,7 @@ import { initializeWebSocket } from './services/websocket.js';
 import { initializeActiveAuctionTimeouts } from './controllers/auctionController.js';
 import adminRoutes from './routes/admin.js';
 import auctionRoutes from './routes/auction.js';
+import pushRoutes from './routes/push.js';
 
 // Load environment variables
 dotenv.config();
@@ -38,6 +39,7 @@ app.get('/health', (req, res) => {
 // API Routes
 app.use('/admin', adminRoutes);
 app.use('/auctions', auctionRoutes); // Nginx strips /api/node/ → becomes /auctions
+app.use('/push', pushRoutes); // Push notification routes
 
 // Webhook routes (for payment, etc.)
 app.post('/webhook/payment', (req, res) => {

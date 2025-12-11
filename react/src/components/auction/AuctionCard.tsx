@@ -12,7 +12,6 @@ interface AuctionCardProps {
     current_price: number;
     starting_price: number;
     start_time: string;
-    end_time?: string;
     status: 'scheduled' | 'active' | 'ended' | 'cancelled';
     bidders_count?: number;
   };
