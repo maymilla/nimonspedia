@@ -1,4 +1,5 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { useEffect } from 'react';
 import ChatPage from './pages/ChatPage';
 import AuctionListPage from './pages/AuctionListPage';
 import AuctionDetailPage from './pages/AuctionDetailPage';
@@ -8,6 +9,20 @@ import DisabledFeaturePage from './pages/DisabledFeaturePage';
 import './App.css';
 
 function App() {
+  useEffect(() => {
+    // Register service worker for push notifications
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker
+        .register('/service-worker.js', { scope: '/' })
+        .then((registration) => {
+          console.log('✅ Service Worker registered:', registration);
+        })
+        .catch((error) => {
+          console.error('❌ Service Worker registration failed:', error);
+        });
+    }
+  }, []);
+
   return (
     <BrowserRouter>
       <Routes>
@@ -25,8 +40,7 @@ function App() {
         {/* Disabled Feature Page */}
         <Route path="/feature-disabled" element={<DisabledFeaturePage />} />
         
-        {/* Default redirect */}
-        <Route path="/" element={<Navigate to="/products" replace />} />
+        {/* Root path is handled by Nginx redirect to /products */}
       </Routes>
     </BrowserRouter>
   );

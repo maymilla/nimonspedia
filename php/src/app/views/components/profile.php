@@ -94,9 +94,7 @@
     </div>
     <div class="profile-confirm-toggle">
         <div id="edit-password-title" class="profile-edit-title">Notification Settings</div>
-        <form action="/profile/notifications" method="POST" class="profile-notif-toggle-form">
-            <div class="profile-notif-intro">Kelola preferensi notifikasi kamu untuk fitur utama.</div>
-
+        <form action="/profile/notifications" method="POST" class="profile-notif-toggle-form" id="notification-form">
             <div class="profile-notif-grid">
                 <div class="profile-notif-toggle-description">
                     <div class="profile-notif-text">
@@ -132,8 +130,9 @@
                 </div>
             </div>
 
-            <button type="submit" class="profile-edit-button profile-notif-save">Simpan Preferensi</button>
+            <button type="submit" class="profile-edit-button profile-notif-save" id="save-preferences-btn">Simpan Preferensi</button>
         </form>
+        
     </div>
 </div>
 
@@ -193,7 +192,145 @@
     }
     });
 
+    // ============================================
+    // SMART PUSH NOTIFICATION MANAGEMENT
+    // ============================================
 
+    const notificationForm = document.getElementById('notification-form');
+    const savePrefBtn = document.getElementById('save-preferences-btn');
+    
+    let currentSubscription = null;
+
+    // Utility: Convert VAPID key
+    function urlBase64ToUint8Array(base64String) {
+        const padding = '='.repeat((4 - base64String.length % 4) % 4);
+        const base64 = (base64String + padding).replace(/\-/g, '+').replace(/_/g, '/');
+        const rawData = window.atob(base64);
+        const outputArray = new Uint8Array(rawData.length);
+        for (let i = 0; i < rawData.length; ++i) {
+            outputArray[i] = rawData.charCodeAt(i);
+        }
+        return outputArray;
+    }
+
+    // Check if any notification is enabled
+    function isAnyNotificationEnabled() {
+        return Array.from(notifSelects).some(select => select.value === 'enabled');
+    }
+
+    // Check current subscription status
+    async function checkCurrentSubscription() {
+        try {
+            if ('serviceWorker' in navigator) {
+                const registration = await navigator.serviceWorker.ready;
+                currentSubscription = await registration.pushManager.getSubscription();
+            }
+        } catch (error) {
+            console.error('Error checking subscription:', error);
+        }
+    }
+
+    // Subscribe to push notifications
+    async function subscribeToPush() {
+        try {
+            // Request permission
+            const permission = await Notification.requestPermission();
+            if (permission !== 'granted') {
+                alert('Izin notifikasi browser diperlukan untuk menerima update.');
+                return false;
+            }
+
+            // Get VAPID key
+            const vapidResponse = await fetch('/api/node/push/vapid-public-key');
+            if (!vapidResponse.ok) throw new Error('Failed to get VAPID key');
+            const { publicKey } = await vapidResponse.json();
+
+            // Register service worker
+            const registration = await navigator.serviceWorker.register('/service-worker.js', { scope: '/' });
+            await navigator.serviceWorker.ready;
+
+            // Subscribe
+            const subscription = await registration.pushManager.subscribe({
+                userVisibleOnly: true,
+                applicationServerKey: urlBase64ToUint8Array(publicKey)
+            });
+
+            // Save to backend
+            const response = await fetch('/api/node/push/subscribe', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include',
+                body: JSON.stringify({
+                    endpoint: subscription.endpoint,
+                    keys: {
+                        p256dh: btoa(String.fromCharCode(...new Uint8Array(subscription.getKey('p256dh')))),
+                        auth: btoa(String.fromCharCode(...new Uint8Array(subscription.getKey('auth'))))
+                    }
+                })
+            });
+
+            if (!response.ok) throw new Error('Failed to save subscription');
+            
+            currentSubscription = subscription;
+            return true;
+        } catch (error) {
+            console.error('Error subscribing to push:', error);
+            alert('Gagal mengaktifkan push notification: ' + error.message);
+            return false;
+        }
+    }
+
+    // Unsubscribe from push notifications
+    async function unsubscribeFromPush() {
+        try {
+            if (currentSubscription) {
+                await currentSubscription.unsubscribe();
+                
+                await fetch('/api/node/push/unsubscribe', {
+                    method: 'DELETE',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({ endpoint: currentSubscription.endpoint })
+                });
+                
+                currentSubscription = null;
+            }
+            return true;
+        } catch (error) {
+            console.error('Error unsubscribing:', error);
+            return false;
+        }
+    }
+
+    // Handle form submission
+    notificationForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        const anyEnabled = isAnyNotificationEnabled();
+        
+        // Auto-handle push subscription based on preferences
+        if (anyEnabled && !currentSubscription) {
+            savePrefBtn.disabled = true;
+            savePrefBtn.textContent = 'Mengaktifkan Push...';
+            
+            const subscribed = await subscribeToPush();
+            if (!subscribed) {
+                savePrefBtn.disabled = false;
+                savePrefBtn.textContent = 'Simpan Preferensi';
+                return; // Don't submit if subscription failed
+            }
+        } else if (!anyEnabled && currentSubscription) {
+            // All disabled, unsubscribe
+            await unsubscribeFromPush();
+        }
+        
+        // Submit the form
+        savePrefBtn.textContent = 'Menyimpan...';
+        notificationForm.submit();
+    });
+
+    // Initialize - check current subscription on page load
+    checkCurrentSubscription();
 
 </script>
 

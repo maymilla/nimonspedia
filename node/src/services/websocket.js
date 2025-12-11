@@ -1,5 +1,6 @@
 import { Server } from 'socket.io';
 import { verifySession } from '../middleware/auth.js';
+import { getAuctionCountdown } from '../controllers/auctionController.js';
 
 let io;
 
@@ -44,6 +45,48 @@ export const initializeWebSocket = (server) => {
     // Join user to their personal room
     socket.join(`user:${socket.userId}`);
 
+    // Auction event handlers
+    socket.on('auction:join', async (data) => {
+      const { auctionId } = data;
+      socket.join(`auction:${auctionId}`);
+      console.log(`User ${socket.userId} joined auction ${auctionId}`);
+      
+      // Send current countdown state to the user joining
+      try {
+        const countdownData = await getAuctionCountdown(auctionId);
+        
+        socket.emit('auction:countdown', {
+          auction_id: parseInt(auctionId),
+          ...countdownData
+        });
+      } catch (error) {
+        console.error('Error sending countdown data:', error);
+      }
+    });
+
+    socket.on('auction:leave', (data) => {
+      const { auctionId } = data;
+      socket.leave(`auction:${auctionId}`);
+      console.log(`User ${socket.userId} left auction ${auctionId}`);
+    });
+
+    // Handle bid placement via WebSocket
+    socket.on('auction:bid', async (data) => {
+      try {
+        const { auctionId, bidAmount } = data;
+        
+        // Import and call the placeBid controller function
+        const { placeBidViaWebSocket } = await import('../controllers/auctionController.js');
+        
+        await placeBidViaWebSocket(socket, auctionId, bidAmount);
+      } catch (error) {
+        console.error('Error handling bid:', error);
+        socket.emit('auction:bid:error', {
+          message: error.message || 'Failed to place bid',
+        });
+      }
+    });
+
     // Chat event handlers
     socket.on('chat:join', (data) => {
       // TODO: Implement chat room join logic
@@ -58,17 +101,6 @@ export const initializeWebSocket = (server) => {
     socket.on('chat:typing', (data) => {
       // TODO: Implement typing indicator logic
       console.log('Typing:', data);
-    });
-
-    // Auction event handlers
-    socket.on('auction:join', (data) => {
-      // TODO: Implement auction join logic
-      console.log('Auction join:', data);
-    });
-
-    socket.on('auction:bid', (data) => {
-      // TODO: Implement bid logic
-      console.log('Auction bid:', data);
     });
 
     socket.on('disconnect', () => {

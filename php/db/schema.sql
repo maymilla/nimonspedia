@@ -196,8 +196,12 @@ CREATE TABLE User_Feature_Access (
     feature_name feature_name_enum NOT NULL,
     is_enabled BOOLEAN NOT NULL DEFAULT TRUE,
     reason TEXT NULL,
-    updated_at TIMESTAMP NOT NULL DEFAULT now()
+    updated_at TIMESTAMP NOT NULL DEFAULT now(),
+    UNIQUE (user_id, feature_name)
 );
+
+-- For global flags (user_id IS NULL)
+CREATE UNIQUE INDEX idx_global_flags ON User_Feature_Access (feature_name) WHERE user_id IS NULL;
 
 -- Create indexes for better performance
 CREATE INDEX idx_user_email ON "User"(email);

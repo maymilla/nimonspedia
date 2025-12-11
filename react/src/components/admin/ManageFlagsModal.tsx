@@ -83,7 +83,7 @@ export default function ManageFlagsModal({
 
   const handleConfirm = async () => {
     try {
-      await api.put(`/node/admin/users/${user.id}/features`, {
+      await api.admin.updateUserFlag(user.id, {
         checkout: flags.checkout || false,
         chat: flags.chat || false,
         auction: flags.auction || false,

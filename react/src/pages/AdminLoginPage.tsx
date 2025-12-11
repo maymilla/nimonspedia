@@ -16,7 +16,7 @@ export default function AdminLoginPage() {
     setLoading(true);
 
     try {
-      const response = await api.post('/node/admin/login', { email, password });
+      const response = await api.admin.login(email, password);
       if (response.data.token) {
         localStorage.setItem('adminToken', response.data.token);
         navigate('/admin/dashboard');

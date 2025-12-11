@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useApiCall } from "../hooks/useApiCall";
-import { useDebounce } from "../hooks/useDebounce";
+import useDebounce from "../hooks/useDebounce";
 import { useToast, ToastContainer } from "../components/Toast";
 import type { User } from "../types/User";
 // import type { User, UserFlags } from "../types/User"
@@ -65,14 +65,14 @@ export default function AdminDashboardPage() {
 
   const fetchUsers = async () => {
     try {
-      const res = await api.get<User[]>("/node/admin/users");
+      const res = await api.admin.getUsers();
       const allData = res.data;
 
       // Store all users for filtering
       // setAllUsers(allData);
 
       // Apply search and role filters
-      const filtered = allData.filter((u) => {
+      const filtered = allData.filter((u: User) => {
         const matchesSearch =
           u.name.toLowerCase().includes(debouncedSearch.toLowerCase()) ||
           u.email.toLowerCase().includes(debouncedSearch.toLowerCase());
@@ -91,7 +91,7 @@ export default function AdminDashboardPage() {
 
   const fetchGlobalFlags = async () => {
     try {
-      const res = await api.get<GlobalFlags>("/node/admin/features/global");
+      const res = await api.admin.getGlobalFlags();
       setGlobalFlags(res.data);
     } catch {
       showToast("Gagal memuat global flags", "error");
@@ -109,7 +109,7 @@ export default function AdminDashboardPage() {
     reasons: Record<string, string>
   ) => {
     try {
-      await api.put(`/node/admin/users/${userId}/features`, {
+      await api.admin.updateUserFlag(userId, {
         checkout: flags.checkout || false,
         chat: flags.chat || false,
         auction: flags.auction || false,
@@ -130,7 +130,7 @@ export default function AdminDashboardPage() {
     reasons: Record<string, string>
   ) => {
     try {
-      await api.put("/node/admin/features/global", {
+      await api.admin.updateGlobalFlag({
         auctionEnabled: flags.auctionEnabled,
         chatEnabled: flags.chatEnabled,
         checkoutEnabled: flags.checkoutEnabled,

@@ -807,13 +807,47 @@ ul {
   gap: 18px;
 }
 
-.profile-notif-intro {
+.profile-push-subscription {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+  background: #ffffff;
+  border: 1px solid #e7ecf3;
+  border-radius: 12px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+}
+
+.profile-push-status {
+  padding: 12px 16px;
+  background: #f8f9fa;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+}
+
+.profile-push-status span {
   font-size: 14px;
-  color: #4b5563;
-  background: #eef6ef;
-  border: 1px solid #d7ead8;
-  padding: 10px 14px;
+  font-weight: 600;
+}
+
+.profile-push-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.profile-push-actions button {
+  flex: 1;
+  padding: 12px 20px;
   border-radius: 10px;
+  font-weight: 700;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.profile-push-actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 .profile-notif-grid {

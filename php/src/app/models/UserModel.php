@@ -73,13 +73,14 @@ class UserModel {
         $orderVal = $orderEnabled ? 'true' : 'false';
 
         $this->db->query(
-            'UPDATE Push_Preferences
-             SET chat_enabled = ?,
-                 auction_enabled = ?,
-                 order_enabled = ?,
-                 updated_at = now()
-             WHERE user_id = ?',
-            [$chatVal, $auctionVal, $orderVal, $userId]
+            'INSERT INTO Push_Preferences (user_id, chat_enabled, auction_enabled, order_enabled)
+             VALUES (?, ?, ?, ?)
+             ON CONFLICT (user_id) DO UPDATE SET
+                 chat_enabled = EXCLUDED.chat_enabled,
+                 auction_enabled = EXCLUDED.auction_enabled,
+                 order_enabled = EXCLUDED.order_enabled,
+                 updated_at = now()',
+            [$userId, $chatVal, $auctionVal, $orderVal]
         );
     }
 
