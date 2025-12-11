@@ -21,6 +21,7 @@
             <a href="/productmanagement" class="anchor-item" >Product Management  ></a> 
             <a href="/ordermanagement" class="anchor-item" >Order Management  ></a> 
             <a href="/seller/products/create" class="anchor-item" >Add Product  ></a> 
+            <a href="/chat" class="anchor-item">Chat ></a>
         </div>
         <p class="stats-info-title">Quick Stats</p>
         <div class="quick-stats" >
