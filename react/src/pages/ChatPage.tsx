@@ -304,9 +304,16 @@ const ChatPage: React.FC = () => {
     return off;
   }, [onSessionUser]);
 
+  // const scrollToBottom = () => {
+  //   messageEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  // };
+
   const scrollToBottom = () => {
-    messageEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    setTimeout(() => {
+      messageEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    }, 0);
   };
+
 
   const prevMessagesLengthRef = useRef(0);
 
@@ -640,8 +647,10 @@ const ChatPage: React.FC = () => {
 
     if (!selectedRoom || !isConnected) return;
 
-    if (value.length > 0 && !isTyping) {
-      setIsTyping(true);
+    if (value.length > 0) {
+      if (!isTyping) {
+        setIsTyping(true);
+      }
       sendTyping(selectedRoom.store_id, selectedRoom.buyer_id, true);
     }
 
@@ -654,7 +663,7 @@ const ChatPage: React.FC = () => {
       if (selectedRoom && isConnected) {
         sendTyping(selectedRoom.store_id, selectedRoom.buyer_id, false);
       }
-    }, 2000);
+    }, 3000);
   };
 
   const handleSend = () => {
@@ -685,6 +694,8 @@ const ChatPage: React.FC = () => {
       setMessages(computeVisibleMessages(newAll, visibleCount));
       return newAll;
     });
+
+    scrollToBottom();
 
     sendMessage(selectedRoom.store_id, selectedRoom.buyer_id, input);
     setInput("");
