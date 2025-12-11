@@ -41,15 +41,12 @@ class AuthController extends BaseController {
     private function handleLogin() {
 
         // ambil data dari form POST
-        $username = $_POST['username'];
-        $email = $_POST['email'];
-        $password = $_POST['password'];
+        $identifier = trim($_POST['identifier'] ?? '');
+        $password = $_POST['password'] ?? '';
 
-
-        // cek apakah user ada         
-        if (!$this->userModel->isUsernameExists($username)) {
+        if ($identifier === '' || $password === '') {
             $this->render('auth/login', [
-                'notification' => 'Username tidak valid',
+                'notification' => 'Email/username atau password tidak boleh kosong',
                 'notification_type' => 'error',
                 'title' => 'Login - Nimonspedia',
                 'hideNavbar' => true
@@ -57,18 +54,29 @@ class AuthController extends BaseController {
             exit();
         }
 
-        // ambil data user dari model
-        $user = $this->userModel->getUserByUsername($username);
+        $user = filter_var($identifier, FILTER_VALIDATE_EMAIL)
+            ? $this->userModel->getUserByEmail($identifier)
+            : $this->userModel->getUserByUsername($identifier);
+
+        if (!$user) {
+            $this->render('auth/login', [
+                'notification' => 'Email atau username tidak valid',
+                'notification_type' => 'error',
+                'title' => 'Login - Nimonspedia',
+                'hideNavbar' => true
+            ]);
+            exit();
+        }
+
         $username = $user['name'];
+        $email = $user['email'];
         $realPassword = $user['password'];
-        $realEmail = $user['email'];
         $userid = $user['user_id'];
         $role = $user['role'];
-        
-        // Prevent ADMIN from logging in via PHP login
+
         if ($role === 'ADMIN') {
             $this->render('auth/login', [
-                'notification' => 'Please use the Admin Dashboard to login',
+                'notification' => 'Silakan gunakan halaman login admin untuk masuk.',
                 'notification_type' => 'error',
                 'title' => 'Login - Nimonspedia',
                 'hideNavbar' => true
@@ -76,10 +84,10 @@ class AuthController extends BaseController {
             exit();
         }
         
-        // cek apakah password dan email benar
-        if (!isset($user) || !password_verify($password, $realPassword) || $email !== $realEmail) {
+        // cek apakah password benar
+        if (!password_verify($password, $realPassword)) {
             $this->render('auth/login', [
-                'notification' => 'Email atau password tidak valid',
+                'notification' => 'Email/username atau password tidak valid',
                 'notification_type' => 'error',
                 'title' => 'Login - Nimonspedia',
                 'hideNavbar' => true
@@ -171,6 +179,10 @@ class AuthController extends BaseController {
 
         // simpan ke database dan ambil user id nya
         $user_id = $this->userModel->addUser($email, $passwordHashed, $role, $username, $address);
+
+        // initialize defaults for notifications and feature access
+        $this->userModel->createDefaultPushPreferences($user_id);
+        $this->userModel->createDefaultUserFeatureAccess($user_id);
 
         // handle data khusus seller 
         if ($role === 'SELLER') {

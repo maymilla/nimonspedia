@@ -32,31 +32,35 @@ app.use((req, res, next) => {
 });
 
 // Health check endpoint
-app.get('/health', (req, res) => {
-  res.json({ status: 'ok', service: 'nimonspedia-node', timestamp: new Date() });
+app.get("/health", (req, res) => {
+  res.json({
+    status: "ok",
+    service: "nimonspedia-node",
+    timestamp: new Date(),
+  });
 });
 
 // API Routes
 app.use('/admin', adminRoutes);
-app.use('/auctions', auctionRoutes); // Nginx strips /api/node/ → becomes /auctions
+app.use('/auctions', auctionRoutes);
 app.use('/push', pushRoutes); // Push notification routes
 
 // Webhook routes (for payment, etc.)
-app.post('/webhook/payment', (req, res) => {
+app.post("/webhook/payment", (req, res) => {
   // TODO: Implement payment webhook logic
-  console.log('Payment webhook received:', req.body);
-  res.json({ status: 'received' });
+  console.log("Payment webhook received:", req.body);
+  res.json({ status: "received" });
 });
 
 // 404 handler
 app.use((req, res) => {
-  res.status(404).json({ error: 'Not found' });
+  res.status(404).json({ error: "Not found" });
 });
 
 // Error handler
 app.use((err, req, res, next) => {
-  console.error('Error:', err);
-  res.status(500).json({ error: 'Internal server error' });
+  console.error("Error:", err);
+  res.status(500).json({ error: "Internal server error" });
 });
 
 // Initialize WebSocket
@@ -73,10 +77,10 @@ server.listen(PORT, () => {
 });
 
 // Graceful shutdown
-process.on('SIGTERM', () => {
-  console.log('SIGTERM received, shutting down gracefully...');
+process.on("SIGTERM", () => {
+  console.log("SIGTERM received, shutting down gracefully...");
   server.close(() => {
-    console.log('Server closed');
+    console.log("Server closed");
     process.exit(0);
   });
 });
