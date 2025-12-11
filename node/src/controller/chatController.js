@@ -58,3 +58,67 @@ export const uploadChatImage = async (req, res) => {
     return res.status(500).json({ error: "Image upload failed" });
   }
 };
+
+export const getAvailableStoresForChat = async (req, res) => {
+  try {
+    const buyerIdFromUser = req.user?.user_id;
+    const buyerIdFromQuery = req.query.buyer_id;
+    const buyerId = Number(buyerIdFromUser || buyerIdFromQuery);
+
+    if (!buyerId) return res.status(401).json({ error: "Unauthorized" });
+
+    const sql = `
+      SELECT s.store_id, s.store_name, s.store_logo_path
+      FROM Store s
+      WHERE NOT EXISTS (
+        SELECT 1 FROM Chat_Room cr
+        WHERE cr.store_id = s.store_id
+          AND cr.buyer_id = $1
+      )
+      ORDER BY s.store_name ASC
+    `;
+    const result = await pool.query(sql, [buyerId]);
+    res.json({ stores: result.rows });
+  } catch (err) {
+    console.error("Error getAvailableStoresForChat:", err);
+    res.status(500).json({ error: "Failed to fetch stores" });
+  }
+};
+
+
+export const createOrGetChatRoom = async (req, res) => {
+  try {
+    const { store_id, buyer_id } = req.body;
+
+    if (!buyer_id) return res.status(401).json({ error: "Unauthorized" });
+
+    if (!store_id) return res.status(400).json({ error: "store_id is required" });
+
+    const storeRes = await pool.query(
+      `SELECT store_id, store_name FROM Store WHERE store_id = $1`,
+      [store_id]
+    );
+    if (!storeRes.rows[0]) return res.status(404).json({ error: "Store not found" });
+
+    await pool.query(
+      `INSERT INTO Chat_Room (store_id, buyer_id, last_message_at)
+       VALUES ($1, $2, NULL)
+       ON CONFLICT (store_id, buyer_id)
+       DO UPDATE SET updated_at = NOW()`,
+      [store_id, buyer_id]
+    );
+
+    const roomRes = await pool.query(
+      `SELECT cr.store_id, cr.buyer_id, cr.last_message_at, s.store_name
+       FROM Chat_Room cr
+       JOIN Store s ON s.store_id = cr.store_id
+       WHERE cr.store_id = $1 AND cr.buyer_id = $2`,
+      [store_id, buyer_id]
+    );
+
+    res.json({ room: roomRes.rows[0] });
+  } catch (err) {
+    console.error("Error createOrGetChatRoom:", err);
+    res.status(500).json({ error: "Failed to create chat room" });
+  }
+};

@@ -2,7 +2,7 @@ import express from "express";
 import multer from "multer";
 import path from "path";
 import { ensureChatUploadPath } from "../utils/file.js";
-import { uploadChatImage } from "../controller/chatController.js";
+import { uploadChatImage, getAvailableStoresForChat, createOrGetChatRoom } from "../controller/chatController.js";
 
 const router = express.Router();
 
@@ -25,5 +25,7 @@ const storage = multer.diskStorage({
 const upload = multer({ storage });
 
 router.post("/upload-image", upload.single("image"), uploadChatImage);
+router.get("/available-stores", getAvailableStoresForChat);
+router.post("/rooms", express.json(), createOrGetChatRoom);
 
 export default router;

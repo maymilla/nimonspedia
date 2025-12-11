@@ -49,7 +49,12 @@ type ProductDetail = {
   deleted_at?: string | null;
 };
 
-// simple cache biar nggak fetch berulang
+type StoreCandidate = { 
+  store_id: number; 
+  store_name: string; 
+  store_logo_path?: string | null;
+};
+
 const productCache = new Map<number, ProductDetail>();
 
 const PAGE_SIZE = 50;
@@ -199,11 +204,16 @@ const ChatPage: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
 
-  // TODO
   const [isBuyer] = useState<boolean>(true);
+
   const [isProductModalOpen, setIsProductModalOpen] = useState(false);
   const [products, setProducts] = useState<ProductDetail[]>([]);
   const [isProductsLoading, setIsProductsLoading] = useState(false);
+
+  const [isNewChatModalOpen, setIsNewChatModalOpen] = useState(false);
+  const [availableStores, setAvailableStores] = useState<StoreCandidate[]>([]);
+  const [isNewChatLoading, setIsNewChatLoading] = useState(false);
+
 
   const messageEndRef = useRef<HTMLDivElement>(null);
   const messagesContainerRef = useRef<HTMLDivElement>(null);
@@ -218,6 +228,54 @@ const ChatPage: React.FC = () => {
   const params = new URLSearchParams(window.location.search);
   const initialStore = params.get("store_id");
   const initialBuyer = params.get("buyer_id");
+
+  const openNewChatModal = async () => {
+    if (!isBuyer) return;
+    setIsNewChatModalOpen(true);
+    try {
+      setIsNewChatLoading(true);
+      const res = await fetch(`/api/node/chat/available-stores?buyer_id=${myUserId}`, { credentials: "include" });
+      if (!res.ok) throw new Error("Gagal memuat daftar toko");
+      const data = await res.json();
+      console.log("DEBUG available stores:", data);
+      setAvailableStores(data.stores || []);
+    } catch (e) {
+      setError((e as Error).message || "Gagal memuat daftar toko");
+    } finally {
+      setIsNewChatLoading(false);
+    }
+  };
+
+  const startChatWithStore = async (store: StoreCandidate) => {
+    try {
+      if (!myUserId) return;
+      const res = await fetch("/api/node/chat/rooms", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ store_id: store.store_id, buyer_id: myUserId }),
+      });
+      if (!res.ok) throw new Error("Gagal membuat room chat");
+      const data = await res.json();
+      const room: ChatRoom = { 
+        store_id: data.room.store_id, 
+        buyer_id: data.room.buyer_id, 
+        store_name: data.room.store_name, 
+        last_message_at: data.room.last_message_at };
+
+      setRooms(prev => {
+        const exists = prev.some(r => r.store_id === room.store_id && r.buyer_id === room.buyer_id);
+        return exists ? prev : [room, ...prev];
+      });
+
+      setIsNewChatModalOpen(false);
+      setAvailableStores([]);
+      openRoom(room);
+    } catch (e) {
+      console.error(e);
+      setError((e as Error).message || "Gagal membuat room chat");
+    }
+  };
 
   const openProductModal = async () => {
     if (!selectedRoom) return;
@@ -803,17 +861,10 @@ const ChatPage: React.FC = () => {
           {isBuyer && (
             <button
               type="button"
-              style={{
-                padding: "6px 10px",
-                borderRadius: "6px",
-                border: "1px solid #4a63ff",
-                background: "#4a63ff",
-                color: "#fff",
-                fontSize: "12px",
-                cursor: "pointer",
+              style={{ padding: "6px 10px", borderRadius: "6px",
+                background: "#2bad5fff", color: "#fff", fontSize: "12px", cursor: "pointer",
               }}
-              // TODO: buka modal "Chat Baru"
-              onClick={() => alert("TODO: Modal 'Chat Baru' belum dihubungkan")}
+              onClick={openNewChatModal}
             >
               Chat Baru
             </button>
@@ -882,9 +933,7 @@ const ChatPage: React.FC = () => {
                     fontSize: "13px",
                     cursor: "pointer",
                   }}
-                  onClick={() =>
-                    alert("TODO: Mulai Chat – buka modal pilih toko")
-                  }
+                  onClick={() => { openNewChatModal();}}
                 >
                   Mulai Chat
                 </button>
@@ -1402,6 +1451,44 @@ const ChatPage: React.FC = () => {
                         }}
                       >
                         Kirim produk ini
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {isNewChatModalOpen && (
+          <div onClick={() => setIsNewChatModalOpen(false)} style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.4)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 2100 }}>
+            <div onClick={e => e.stopPropagation()} style={{ width: 480, maxWidth: "94vw", maxHeight: "80vh", overflow: "auto", background: "#fff", borderRadius: 12, boxShadow: "0 10px 30px rgba(0,0,0,.2)", padding: 16 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
+                <h3 style={{ margin: 0, color: "#111" }}>Mulai Chat Baru</h3>
+                <button onClick={() => setIsNewChatModalOpen(false)} style={{ border: "none", background: "transparent", fontSize: 18, cursor: "pointer" }}>✕</button>
+              </div>
+
+              {isNewChatLoading ? (
+                <p style={{ color: "#333" }}>Memuat daftar toko...</p>
+              ) : availableStores.length === 0 ? (
+                <p style={{ color: "#666" }}>Tidak ada toko yang tersedia untuk chat.</p>
+              ) : (
+                <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                  {availableStores.map(s => (
+                    <div key={s.store_id} style={{ border: "1px solid #e5e5e5", borderRadius: 8, padding: 10, display: "flex", alignItems: "center", justifyContent: "space-between", background: "#fafafa" }}>
+                      <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                        <div style={{ width: 36, height: 36, borderRadius: "50%", background: "#ddd", overflow: "hidden" }}>
+                          {s.store_logo_path ? (
+                            <img src={s.store_logo_path} alt={s.store_name} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                          ) : null}
+                        </div>
+                        <div>
+                          <div style={{ fontWeight: 600, color: "#111" }}>{s.store_name}</div>
+                          <div style={{ fontSize: 12, color: "#6b7280" }}>Belum ada percakapan</div>
+                        </div>
+                      </div>
+                      <button type="button" onClick={() => startChatWithStore(s)} style={{ border: "none", background: "#4a63ff", color: "#fff", borderRadius: 999, padding: "6px 12px", fontSize: 13, cursor: "pointer" }}>
+                        Mulai chat
                       </button>
                     </div>
                   ))}
