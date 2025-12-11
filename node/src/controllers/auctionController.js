@@ -841,17 +841,70 @@ export const autoEndAuction = async (auctionId) => {
 export const resetAuctionTimeout = (auctionId) => {
   clearAuctionTimeout(auctionId);
 
+  // Send "ending soon" notification at 10 seconds remaining
+  const endingSoonTimeout = setTimeout(async () => {
+    try {
+      const auctionQuery = `
+        SELECT a.auction_id, a.product_id, p.product_name, s.user_id as seller_id
+        FROM Auctions a
+        JOIN Product p ON a.product_id = p.product_id
+        JOIN Store s ON p.store_id = s.store_id
+        WHERE a.auction_id = $1 AND a.status = 'active'
+      `;
+      const result = await pool.query(auctionQuery, [auctionId]);
+      
+      if (result.rows.length > 0) {
+        const auction = result.rows[0];
+        
+        // Get all bidders to notify them
+        const biddersQuery = `
+          SELECT DISTINCT bidder_id 
+          FROM Auction_Bids 
+          WHERE auction_id = $1
+        `;
+        const biddersResult = await pool.query(biddersQuery, [auctionId]);
+        
+        const endingSoonNotification = createNotificationPayload('auction_ending_soon', {
+          productName: auction.product_name,
+          timeRemaining: '10 detik',
+          auctionId: auction.auction_id
+        });
+        
+        // Notify all bidders
+        for (const bidder of biddersResult.rows) {
+          sendPushNotification(bidder.bidder_id, endingSoonNotification, 'auction').catch(err => {
+            console.error('Failed to send ending soon notification:', err);
+          });
+        }
+        
+        // Also notify seller
+        sendPushNotification(auction.seller_id, endingSoonNotification, 'auction').catch(err => {
+          console.error('Failed to send ending soon notification to seller:', err);
+        });
+      }
+    } catch (error) {
+      console.error('Error sending ending soon notification:', error);
+    }
+  }, 5000); // 10 seconds before end (at 5 seconds remaining)
+
   const timeout = setTimeout(() => {
     autoEndAuction(auctionId);
   }, 15000); // 15 seconds
 
-  auctionTimeouts.set(parseInt(auctionId), timeout);
+  auctionTimeouts.set(parseInt(auctionId), { endTimeout: timeout, endingSoonTimeout });
 };
 
 export const clearAuctionTimeout = (auctionId) => {
-  const timeout = auctionTimeouts.get(parseInt(auctionId));
-  if (timeout) {
-    clearTimeout(timeout);
+  const timeouts = auctionTimeouts.get(parseInt(auctionId));
+  if (timeouts) {
+    if (typeof timeouts === 'object') {
+      // New format with both timeouts
+      clearTimeout(timeouts.endTimeout);
+      clearTimeout(timeouts.endingSoonTimeout);
+    } else {
+      // Old format (single timeout)
+      clearTimeout(timeouts);
+    }
     auctionTimeouts.delete(parseInt(auctionId));
   }
 };

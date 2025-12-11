@@ -246,3 +246,53 @@ function requireGuest() {
 function isStoreNameValid($storeName) {
     return strlen($storeName) <= 100;
 }
+
+/**
+ * Send push notification via Node.js backend
+ */
+function sendOrderPushNotification($orderId, $buyerId, $sellerId, $status, $productName = '', $totalPrice = 0, $reason = '') {
+    try {
+        // Use Nginx reverse proxy (localhost:8080) instead of direct Node.js access
+        $endpoint = 'http://localhost:8080/api/node/push/send-order-notification';
+        
+        $data = [
+            'order_id' => $orderId,
+            'buyer_id' => $buyerId,
+            'seller_id' => $sellerId,
+            'status' => $status,
+            'product_name' => $productName,
+            'total_price' => $totalPrice,
+            'reason' => $reason
+        ];
+        
+        $options = [
+            'http' => [
+                'header'  => "Content-Type: application/json\r\n",
+                'method'  => 'POST',
+                'content' => json_encode($data),
+                'timeout' => 5,
+                'ignore_errors' => true
+            ]
+        ];
+        
+        $context = stream_context_create($options);
+        $result = @file_get_contents($endpoint, false, $context);
+        
+        if ($result === false) {
+            error_log("Failed to send push notification for order $orderId");
+            return false;
+        }
+        
+        $response = json_decode($result, true);
+        if (isset($response['success']) && $response['success']) {
+            error_log("Push notification sent for order $orderId (status: $status)");
+            return true;
+        }
+        
+        error_log("Push notification failed for order $orderId: " . ($response['error'] ?? 'unknown error'));
+        return false;
+    } catch (Exception $e) {
+        error_log("Exception sending push notification: " . $e->getMessage());
+        return false;
+    }
+}

@@ -200,4 +200,66 @@ router.put('/preferences', requireSession, async (req, res) => {
   }
 });
 
+// Send order status notification (called by PHP backend)
+router.post('/send-order-notification', async (req, res) => {
+  try {
+    const { order_id, buyer_id, seller_id, status, product_name, total_price, reason } = req.body;
+
+    if (!order_id || !buyer_id || !status) {
+      return res.status(400).json({ error: 'Missing required fields' });
+    }
+
+    // Import push service
+    const { sendPushNotification, createNotificationPayload } = await import('../services/push.js');
+
+    // Determine who receives the notification and create appropriate payload
+    let recipientId;
+    let statusMessage;
+    
+    switch (status) {
+      case 'approved':
+        recipientId = buyer_id;
+        statusMessage = `telah disetujui oleh penjual. Pesanan akan segera diproses.`;
+        break;
+      case 'rejected':
+        recipientId = buyer_id;
+        statusMessage = `ditolak oleh penjual. ${reason ? 'Alasan: ' + reason : ''}`;
+        break;
+      case 'on_delivery':
+        recipientId = buyer_id;
+        statusMessage = `sedang dalam pengiriman. Pesanan akan segera sampai.`;
+        break;
+      case 'received':
+        recipientId = seller_id;
+        statusMessage = `telah diterima oleh pembeli.`;
+        break;
+      default:
+        return res.status(400).json({ error: 'Invalid order status' });
+    }
+
+    const payload = createNotificationPayload('order_status', {
+      orderId: order_id,
+      status,
+      statusMessage,
+      productName: product_name,
+      totalPrice: total_price,
+      isSeller: status === 'received' // Only seller gets 'received' notification
+    });
+
+    const result = await sendPushNotification(recipientId, payload, 'order');
+
+    res.json({
+      success: true,
+      message: 'Order notification sent',
+      result
+    });
+  } catch (error) {
+    console.error('Error sending order notification:', error);
+    res.status(500).json({ 
+      error: 'Failed to send order notification',
+      details: error.message 
+    });
+  }
+});
+
 export default router;
