@@ -141,12 +141,12 @@ const api = {
     
     // User management (all require JWT)
     getUsers: (params?: any) => nodeApi.get('/admin/users', { params }),
-    getUserFlags: (userId: number) => nodeApi.get(`/admin/users/${userId}/flags`),
-    updateUserFlag: (userId: number, data: any) => nodeApi.put(`/admin/users/${userId}/flags`, data),
+    getUserFlags: (userId: number) => nodeApi.get(`/admin/users/${userId}/features`),
+    updateUserFlag: (userId: number, data: any) => nodeApi.put(`/admin/users/${userId}/features`, data),
     
     // Global flags (require JWT)
-    getGlobalFlags: () => nodeApi.get('/admin/global-flags'),
-    updateGlobalFlag: (data: any) => nodeApi.put('/admin/global-flags', data),
+    getGlobalFlags: () => nodeApi.get('/admin/features/global'),
+    updateGlobalFlag: (data: any) => nodeApi.put('/admin/features/global', data),
   },
 
   // Push Notification APIs (Node.js) - uses session auth
