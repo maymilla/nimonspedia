@@ -191,7 +191,6 @@ const ChatPage: React.FC = () => {
   const [input, setInput] = useState("");
   const [isTyping, setIsTyping] = useState(false);
 
-  const [otherUserTyping, setOtherUserTyping] = useState(false);
   const [typingLabel, setTypingLabel] = useState<string | null>(null);
 
   const [error, setError] = useState<string | null>(null);
@@ -324,7 +323,6 @@ const ChatPage: React.FC = () => {
     setAllMessages([]);
     setMessages([]);
     setVisibleCount(PAGE_SIZE);
-    setOtherUserTyping(false);
     setProducts([]);        
     setIsProductModalOpen(false); 
 
@@ -483,18 +481,15 @@ const ChatPage: React.FC = () => {
         selectedRoom.store_name || selectedRoom.buyer_name || "Pengguna";
 
       if (data.isTyping) {
-        setOtherUserTyping(true);
         setTypingLabel(`${otherName} sedang mengetik…`);
 
         if (typingIndicatorTimeoutRef.current) {
           clearTimeout(typingIndicatorTimeoutRef.current);
         }
         typingIndicatorTimeoutRef.current = setTimeout(() => {
-          setOtherUserTyping(false);
           setTypingLabel(null);
         }, 3000);
       } else {
-        setOtherUserTyping(false);
         setTypingLabel(null);
       }
     },
@@ -559,7 +554,6 @@ const ChatPage: React.FC = () => {
 
     setAllMessages([]);
     setMessages([]);
-    setOtherUserTyping(false);
 
     const offSaved = onSavedMessages((savedMessages: ChatMessage[]) => {
       const sorted = [...savedMessages].sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime());
@@ -882,21 +876,6 @@ const ChatPage: React.FC = () => {
               background: "#f9f9f9",
             }}
           />
-        </div>
-
-        {/* Debug info */}
-        <div
-          style={{
-            fontSize: "11px",
-            color: "#888",
-            marginBottom: "10px",
-            padding: "6px 8px",
-            background: "#f9f9f9",
-            borderRadius: "4px",
-          }}
-        >
-          Status: {isConnected ? "Connected" : "Disconnected"} | Rooms:{" "}
-          {rooms.length}
         </div>
 
         {/* Room List / Empty State */}
@@ -1236,24 +1215,6 @@ const ChatPage: React.FC = () => {
                 </div>
               );
             })}
-
-          {selectedRoom && otherUserTyping && (
-            <div
-              style={{
-                alignSelf: "flex-start",
-                background: "#ffffff",
-                color: "#000",
-                padding: "8px 12px",
-                borderRadius: 14,
-                border: "1px solid #ddd",
-                maxWidth: "50%",
-                wordWrap: "break-word",
-                fontStyle: "italic",
-              }}
-            >
-              Sedang mengetik...
-            </div>
-          )}
 
           <div ref={messageEndRef} />
         </div>
