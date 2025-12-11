@@ -6,7 +6,6 @@ import AuctionDetailPage from './pages/AuctionDetailPage';
 import AdminLoginPage from './pages/AdminLoginPage';
 import AdminDashboardPage from './pages/AdminDashboardPage';
 import DisabledFeaturePage from './pages/DisabledFeaturePage';
-import NotificationSettingsPage from './pages/NotificationSettingsPage';
 import './App.css';
 
 function App() {
@@ -37,9 +36,6 @@ function App() {
         {/* Admin Routes */}
         <Route path="/admin/login" element={<AdminLoginPage />} />
         <Route path="/admin/dashboard" element={<AdminDashboardPage />} />
-        
-        {/* Settings Routes */}
-        <Route path="/settings/notifications" element={<NotificationSettingsPage />} />
         
         {/* Disabled Feature Page */}
         <Route path="/feature-disabled" element={<DisabledFeaturePage />} />
