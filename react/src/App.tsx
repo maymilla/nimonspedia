@@ -7,6 +7,7 @@ import AdminLoginPage from './pages/AdminLoginPage';
 import AdminDashboardPage from './pages/AdminDashboardPage';
 import DisabledFeaturePage from './pages/DisabledFeaturePage';
 import './App.css';
+import PushNotificationPrompt from './components/PushNotificationPrompt';
 
 function App() {
   useEffect(() => {
@@ -25,6 +26,7 @@ function App() {
 
   return (
     <BrowserRouter>
+      <PushNotificationPrompt />
       <Routes>
         {/* Chat Routes */}
         <Route path="/chat" element={<ChatPage />} />
