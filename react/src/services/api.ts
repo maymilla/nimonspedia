@@ -148,6 +148,15 @@ const api = {
     getGlobalFlags: () => nodeApi.get('/admin/global-flags'),
     updateGlobalFlag: (data: any) => nodeApi.put('/admin/global-flags', data),
   },
+
+  // Push Notification APIs (Node.js) - uses session auth
+  push: {
+    getVapidPublicKey: () => nodeApi.get('/push/vapid-public-key'),
+    subscribe: (data: any) => nodeApi.post('/push/subscribe', data),
+    unsubscribe: (data: any) => nodeApi.delete('/push/unsubscribe', { data }),
+    getPreferences: () => nodeApi.get('/push/preferences'),
+    updatePreferences: (data: any) => nodeApi.put('/push/preferences', data),
+  },
 };
 
 export default api;

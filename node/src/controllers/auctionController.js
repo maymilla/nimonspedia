@@ -377,7 +377,7 @@ export const placeBidViaWebSocket = async (socket, auctionId, bidAmount) => {
 
     // Get auction details with lock
     const auctionQuery = `
-      SELECT a.*, p.store_id, s.user_id as seller_id
+      SELECT a.*, p.store_id, p.product_name, s.user_id as seller_id
       FROM Auctions a
       JOIN Product p ON a.product_id = p.product_id
       JOIN Store s ON p.store_id = s.store_id
