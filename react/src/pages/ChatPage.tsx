@@ -376,9 +376,24 @@ const ChatPage: React.FC = () => {
   const scrollToBottom = () => {
     setTimeout(() => {
       messageEndRef.current?.scrollIntoView({ behavior: "smooth" });
-    }, 0);
+    }, 100);
   };
 
+  // const scrollToBottomSafe = () => {
+  //   requestAnimationFrame(() => {
+  //     containerRef.current?.scrollTo({
+  //       top: containerRef.current.scrollHeight,
+  //       behavior: "smooth",
+  //     });
+
+  //     setTimeout(() => {
+  //       containerRef.current?.scrollTo({
+  //         top: containerRef.current.scrollHeight,
+  //         behavior: "smooth",
+  //       });
+  //     }, 100);
+  //   });
+  // };
 
   const prevMessagesLengthRef = useRef(0);
 
@@ -494,9 +509,12 @@ const ChatPage: React.FC = () => {
         created_at: data.created_at || new Date().toISOString(),
       };
 
-      setAllMessages((prevAll) => [...prevAll, newMsg]);
+      const isActiveRoom = !!selectedRoom && selectedRoom.store_id === newMsg.store_id && selectedRoom.buyer_id === newMsg.buyer_id;
 
-      setMessages((prevMsgs) => [...prevMsgs, newMsg]);
+      if (isActiveRoom) {
+        setAllMessages((prev) => [...prev, newMsg]);
+        setMessages((prev) => [...prev, newMsg]);
+      }
 
       setRooms((prevRooms) => {
         const updated = prevRooms.map((room) => {
@@ -504,13 +522,6 @@ const ChatPage: React.FC = () => {
             room.store_id === data.store_id &&
             room.buyer_id === data.buyer_id
           ) {
-            const isIncoming =
-              myUserId !== null && data.sender_id !== myUserId;
-            const isActive =
-              selectedRoom &&
-              selectedRoom.store_id === room.store_id &&
-              selectedRoom.buyer_id === room.buyer_id;
-
             return {
               ...room,
               last_message_at: newMsg.created_at,
@@ -520,10 +531,7 @@ const ChatPage: React.FC = () => {
                   : newMsg.message_type === "item_preview"
                   ? "[Item]"
                   : "[Gambar]",
-              unread_count:
-                isIncoming && !isActive
-                  ? (room.unread_count || 0) + 1
-                  : room.unread_count,
+              unread_count: room.unread_count
             };
           }
           return room;
@@ -540,14 +548,19 @@ const ChatPage: React.FC = () => {
         });
       });
     },
-    [myUserId, selectedRoom]  
+    [selectedRoom]  
   );
 
 
   const handleTyping = useCallback(
-    (data: { userId: number; isTyping: boolean }) => {
-      console.log("Typing indicator:", data);
+    (data: { userId: number; isTyping: boolean; store_id: number; buyer_id: number }) => {
       if (!selectedRoom) return;
+
+      const isActiveRoom =
+        selectedRoom.store_id === Number(data.store_id) &&
+        selectedRoom.buyer_id === Number(data.buyer_id);
+
+      if (!isActiveRoom) return;
 
       const otherName =
         selectedRoom.store_name || selectedRoom.buyer_name || "Pengguna";
@@ -1229,6 +1242,7 @@ const ChatPage: React.FC = () => {
                     display: "flex",
                     flexDirection: "column",
                     alignItems: isMe ? "flex-end" : "flex-start",
+                    position: "relative"
                   }}
                 >
                   <div
@@ -1239,58 +1253,65 @@ const ChatPage: React.FC = () => {
                       borderRadius: 14,
                       border: isMe ? "none" : "1px solid #ddd",
                       wordWrap: "break-word",
+                      display: isMe ? "inline-grid" : "inline-flex",
+                      flexDirection: isMe ? undefined : "column",
+                      gridTemplateColumns: isMe ? "1fr auto" : undefined,
+                      rowGap: isMe ? 4 : undefined,
+                      columnGap: isMe ? 8 : undefined,
+                      alignItems: isMe ? "end" : undefined,
                     }}
                   >
-                    {msg.message_type === "item_preview" && msg.product_id && 
-                      <ItemPreviewBubble
-                        productId={Number(msg.product_id)}
-                        align={isMe ? "right" : "left"}
-                      />                     
-                    }
-                  
+                    <div style={{ gridColumn: isMe ? "1 / -1" : undefined }}>
+                      {msg.message_type === "item_preview" && msg.product_id && (
+                        <ItemPreviewBubble
+                          productId={Number(msg.product_id)}
+                          align={isMe ? "right" : "left"}
+                        />
+                      )}
 
-                    {msg.message_type === "text" && <div>{msg.content}</div>}
+                      {msg.message_type === "text" && <div>{msg.content}</div>}
 
-                    {msg.message_type === "image" && (
-                      <img
-                        src={msg.content}
-                        alt="image message"
+                      {msg.message_type === "image" && (
+                        <img
+                          src={msg.content}
+                          alt="image message"
+                          style={{
+                            maxWidth: "220px",
+                            borderRadius: "8px",
+                            display: "block",
+                          }}
+                        />
+                      )}
+                    </div>
+
+                    {msg.created_at && (
+                      <small
                         style={{
-                          maxWidth: "220px",
-                          borderRadius: "8px",
-                          display: "block",
+                          gridColumn: isMe ? "2" : undefined,
+                          justifySelf: isMe ? "end" : undefined,
+                          marginTop: isMe ? 0 : 4,
+                          color: isMe ? "#dfe3ff" : "#666",
+                          fontSize: 11,
+                          display: "flex",
+                          alignItems: "center",
+                          gap: 4,
+                          whiteSpace: "nowrap",
                         }}
-                      />
+                      >
+                        <span>
+                          {new Date(msg.created_at).toLocaleTimeString("id-ID", {
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          })}
+                        </span>
+                        {statusIcon && (
+                          <span style={{ color: isRead ? "#6ceaeaff" : "#b4b4b4ff" }}>
+                            {statusIcon}
+                          </span>
+                        )}
+                      </small>
                     )}
                   </div>
-                  {msg.created_at && (
-                    <small
-                      style={{
-                        marginTop: 4,
-                        color: "#666",
-                        fontSize: 11,
-                        display: "flex",
-                        alignItems: "center",
-                        gap: 4,
-                      }}
-                    >
-                      {statusIcon && (
-                        <span
-                          style={{
-                            color: isRead ? "#6ceaeaff" : "#b4b4b4ff",
-                          }}
-                        >
-                          {statusIcon}
-                        </span>
-                      )}
-                      <span>
-                        {new Date(msg.created_at).toLocaleTimeString("id-ID", {
-                          hour: "2-digit",
-                          minute: "2-digit",
-                        })}
-                      </span>
-                    </small>
-                  )}
                 </div>
               );
             })}
