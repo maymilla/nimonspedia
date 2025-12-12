@@ -83,6 +83,28 @@
   color: #e65100;
 }
 
+.flag-badge {
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+}
+
+.flag-badge.flag-enabled {
+  background-color: #e7f6ed;
+  color: #14532d;
+  border: 1px solid #b7e2c3;
+}
+
+.flag-badge.flag-disabled {
+  background-color: #fef2f2;
+  color: #b91c1c;
+  border: 1px solid #f5c2c2;
+}
+
 .balance-text {
   font-weight: 600;
   color: #667eea;

@@ -60,6 +60,8 @@
                     foreach ($products as $item) {
                         $priceFormatted = "Rp" . number_format($item['price'], 0, ',', '.');
                         $productId = $item['product_id'];
+                        $inAuction = $item['in_auction'] ?? false;
+                        
                         switch ($item['stock']) {
                             case ($item['stock'] > 10):
                                 $status = "<span class='pm-status-in-stock'>Tersedia</span>";
@@ -71,23 +73,42 @@
                                 $status = "<span class='pm-status-out-of-stock'>Stok Habis</span>";
                                 break;
                         }
+                        
+                        // Add product name with auction badge if in auction
+                        $productNameDisplay = $item['product_name'];
+                        if ($inAuction) {
+                            $productNameDisplay .= " <span class='pm-status-in-auction'>DALAM LELANG</span>";
+                        }
+                        
+                        $editDisabled = $inAuction ? "disabled style='opacity: 0.5; cursor: not-allowed;'" : "";
+                        $deleteDisabled = $inAuction ? "disabled style='opacity: 0.5; cursor: not-allowed;'" : "";
+                        $auctionDisabled = $inAuction ? "disabled style='opacity: 0.5; cursor: not-allowed;'" : "";
+                        
                         echo "<tr>";
                         echo "<td><img src='/public/assets/images/products/{$item['main_image_path']}' alt='thumb' width='60' height='60'></td>";
-                        echo "<td>{$item['product_name']}</td>";
+                        echo "<td>{$productNameDisplay}</td>";
                         echo "<td>{$item['category_name']}</td>";
                         echo "<td>{$priceFormatted}</td>";
                         echo "<td>{$item['stock']}</td>";
                         echo "<td>{$status}</td>";
-                        echo "<td class='pm-actions'>
-                            <form action='/seller/products/{$productId}/edit' method='GET' class='pm-button-edit'>
-                                <button type='submit' class='pm-action-btn pm-action-edit'>Ubah</button>
-                            </form>
-                            <button type='button' class='pm-action-btn pm-action-auction' onclick='openAuctionModal({$productId}, &quot;{$item['product_name']}&quot;, {$item['price']})'>Lelang</button>
-                            <form action='/productmanagement/delete' method='POST' class='pm-button-delete pm-delete-form'>
-                                <input type='hidden' name='product_id' value='{$productId}'/>
-                                <button type='button' class='pm-action-btn pm-action-delete pm-delete-trigger'>Hapus</button>
-                            </form>
-                            </td>";
+                        echo "<td class='pm-actions'>";
+                        
+                        if ($inAuction) {
+                            echo "<button type='button' class='pm-action-btn pm-action-edit' {$editDisabled}>Ubah</button>";
+                            echo "<button type='button' class='pm-action-btn pm-action-auction' {$auctionDisabled}>Lelang</button>";
+                            echo "<button type='button' class='pm-action-btn pm-action-delete' {$deleteDisabled}>Hapus</button>";
+                        } else {
+                            echo "<form action='/seller/products/{$productId}/edit' method='GET' class='pm-button-edit'>
+                                    <button type='submit' class='pm-action-btn pm-action-edit'>Ubah</button>
+                                  </form>";
+                            echo "<button type='button' class='pm-action-btn pm-action-auction' onclick='openAuctionModal({$productId}, &quot;{$item['product_name']}&quot;, {$item['price']})'>Lelang</button>";
+                            echo "<form action='/productmanagement/delete' method='POST' class='pm-button-delete pm-delete-form'>
+                                    <input type='hidden' name='product_id' value='{$productId}'/>
+                                    <button type='button' class='pm-action-btn pm-action-delete pm-delete-trigger'>Hapus</button>
+                                  </form>";
+                        }
+                        
+                        echo "</td>";
                         echo "</tr>";
                     }
                     ?>
@@ -103,103 +124,68 @@
 <!-- Auction List Section -->
 <div class="pm-container" style="margin-top: 40px;">
     <div class="pm-container-title">
-        Daftar Barang Lelang
+        Lelang Aktif
     </div>
     <div class="pm-container-2">
-        <div class="pm-content-header">
-            <form action="" method="GET" class="pm-search-bar">
-                <button type="submit" class="pm-button-search-product">
-                    <img class="pm-img-search-product" src="/public/assets/images/icons/search-icon.png" alt="Search"/>
-                </button>
-                <input type="text" name="auction_keyword" class="pm-search-input al-search-input" placeholder="Cari nama produk lelang..." value="<?= htmlspecialchars($auctionKeyword) ?>"/>
-                <input type="hidden" name="keyword" value="<?= htmlspecialchars($keyword) ?>"/>
-                <input type="hidden" name="sortby" value="<?= htmlspecialchars($sortby) ?>"/>
-                <input type="hidden" name="filterby" value="<?= htmlspecialchars($filterby) ?>"/>
-                <input type="hidden" name="page" value="<?= htmlspecialchars($page) ?>"/>
-            </form>
-            <span class="pm-label-sort"> Sort By </span>
-            <button class="pm-button-sort" id="al-button-sort" onclick="toggleAuctionDropdownSort()"><?= $auctionSortBy ?></button>
-            <div class="pm-dropdown-sort" id="al-dropdown-sort">
-                <div class="al-dropdown-sort-item">Start Time Terbaru</div>
-                <div class="al-dropdown-sort-item">Start Time Terlama</div>
-                <div class="al-dropdown-sort-item">Starting Price Terendah</div>
-                <div class="al-dropdown-sort-item">Starting Price Tertinggi</div>
-                <div class="al-dropdown-sort-item">Current Price Terendah</div>
-                <div class="al-dropdown-sort-item">Current Price Tertinggi</div>
+        <?php if (empty($currentAuction)): ?>
+            <div style="text-align:center; padding: 40px 20px; color: #999; font-size: 16px;">
+                <div style="font-size: 48px; margin-bottom: 12px;">📭</div>
+                Tidak ada lelang aktif atau dijadwalkan saat ini.
             </div>
-            <span class="pm-label-filter"> Filter By </span>
-            <button class="pm-button-filter" id="al-button-filter" onclick="toggleAuctionDropdownFilter()"><?= $auctionFilterBy ?></button>
-            <div class="pm-dropdown-filter" id="al-dropdown-filter">
-                <div class="al-dropdown-filter-item">All</div>
-                <div class="al-dropdown-filter-item">Scheduled</div>
-                <div class="al-dropdown-filter-item">Active</div>
-                <div class="al-dropdown-filter-item">Ended</div>
-                <div class="al-dropdown-filter-item">Cancelled</div>
+        <?php else:
+            $startingPriceFormatted = "Rp " . number_format($currentAuction['starting_price'], 0, ',', '.');
+            $currentPriceFormatted = "Rp " . number_format($currentAuction['current_price'], 0, ',', '.');
+            $startTimeFormatted = date('d M Y H:i', strtotime($currentAuction['start_time']));
+            $winnerName = $currentAuction['winner_name'] ?? '-';
+            
+            // Status badge styling
+            $statusBadgeClass = '';
+            $statusLabel = ucfirst($currentAuction['status']);
+            switch ($currentAuction['status']) {
+                case 'scheduled':
+                    $statusBadgeClass = 'al-status-scheduled';
+                    $statusLabel = 'Dijadwalkan';
+                    break;
+                case 'active':
+                    $statusBadgeClass = 'al-status-active';
+                    $statusLabel = 'Aktif';
+                    break;
+            }
+        ?>
+            <div style="display: flex; align-items: stretch; gap: 16px; padding: 20px; border: 1px solid #e5e5e5; border-radius: 12px; background: #fafbfc;">
+                <div style="flex-shrink: 0;">
+                    <img src="/public/assets/images/products/<?= $currentAuction['main_image_path'] ?>" alt="thumb" width="100" height="100" style="border-radius: 8px; object-fit: cover; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                </div>
+                <div style="flex: 1; display: flex; flex-direction: column; justify-content: space-between;">
+                    <div>
+                        <h3 style="margin: 0 0 12px 0; font-size: 20px; font-weight: 700; color: #111;"><?= $currentAuction['product_name'] ?></h3>
+                        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 16px;">
+                            <div>
+                                <div style="font-size: 11px; color: #888; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;">Harga Awal</div>
+                                <div style="font-size: 15px; font-weight: 700; color: #333;"><?= $startingPriceFormatted ?></div>
+                            </div>
+                            <div>
+                                <div style="font-size: 11px; color: #888; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;">Harga Saat Ini</div>
+                                <div style="font-size: 15px; font-weight: 700; color: #2bad5f;"><?= $currentPriceFormatted ?></div>
+                            </div>
+                            <div>
+                                <div style="font-size: 11px; color: #888; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;">Tanggal Mulai</div>
+                                <div style="font-size: 15px; font-weight: 700; color: #333;"><?= $startTimeFormatted ?></div>
+                            </div>
+                            <div>
+                                <div style="font-size: 11px; color: #888; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;">Status</div>
+                                <span class="<?= $statusBadgeClass ?>" style="display: inline-block; padding: 6px 12px; border-radius: 6px; font-size: 13px; font-weight: 600;"><?= $statusLabel ?></span>
+                            </div>
+                        </div>
+                    </div>
+                    <?php if ($winnerName !== '-'): ?>
+                        <div style="margin-top: 16px; padding-top: 16px; border-top: 1px solid #e5e5e5;">
+                            <span style="font-size: 13px; color: #666;">Pemenang Sementara: <strong style="color: #111;"><?= $winnerName ?></strong></span>
+                        </div>
+                    <?php endif; ?>
+                </div>
             </div>
-        </div>
-        <div class="pm-table-wrapper">
-            <table class="pm-content-table" id="al-table">
-                <thead>
-                    <tr>
-                        <th>Thumbnail</th>
-                        <th>Nama Barang</th>
-                        <th>Starting Price</th>
-                        <th>Current Price</th>
-                        <th>Start Time</th>
-                        <th>Status</th>
-                        <th>Winner</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php
-                    if (empty($auctions)) {
-                        echo "<tr><td colspan='7' style='text-align:center; padding: 40px;'>Belum ada lelang</td></tr>";
-                    }
-                    foreach ($auctions as $auction) {
-                        $startingPriceFormatted = "Rp " . number_format($auction['starting_price'], 0, ',', '.');
-                        $currentPriceFormatted = "Rp " . number_format($auction['current_price'], 0, ',', '.');
-                        $startTimeFormatted = date('d M Y H:i', strtotime($auction['start_time']));
-                        $winnerName = $auction['winner_name'] ?? '-';
-                        
-                        // Status badge styling
-                        $statusBadgeClass = '';
-                        $statusLabel = ucfirst($auction['status']);
-                        switch ($auction['status']) {
-                            case 'scheduled':
-                                $statusBadgeClass = 'al-status-scheduled';
-                                $statusLabel = 'Dijadwalkan';
-                                break;
-                            case 'active':
-                                $statusBadgeClass = 'al-status-active';
-                                $statusLabel = 'Aktif';
-                                break;
-                            case 'ended':
-                                $statusBadgeClass = 'al-status-ended';
-                                $statusLabel = 'Selesai';
-                                break;
-                            case 'cancelled':
-                                $statusBadgeClass = 'al-status-cancelled';
-                                $statusLabel = 'Dibatalkan';
-                                break;
-                        }
-                        
-                        echo "<tr>";
-                        echo "<td><img src='/public/assets/images/products/{$auction['main_image_path']}' alt='thumb' width='60' height='60'></td>";
-                        echo "<td>{$auction['product_name']}</td>";
-                        echo "<td>{$startingPriceFormatted}</td>";
-                        echo "<td>{$currentPriceFormatted}</td>";
-                        echo "<td>{$startTimeFormatted}</td>";
-                        echo "<td><span class='{$statusBadgeClass}'>{$statusLabel}</span></td>";
-                        echo "<td>{$winnerName}</td>";
-                        echo "</tr>";
-                    }
-                    ?>
-                </tbody>
-            </table>
-        </div>
-        <div class="al-pagination">
-            <!-- kosongan, diisi pake JS -->
-        </div>
+        <?php endif; ?>
     </div>
 </div>
 
@@ -665,235 +651,5 @@
             closeAuctionModal();
         }
     });
-
-    // ====== AUCTION LIST SECTION ======
-    const auctionCount = <?php echo ($auctionCount); ?>;
-    const currentAuctionPage = <?php echo ($auctionPage); ?>;
-    let auctionSortBy = "<?php echo ($auctionSortBy); ?>";
-    let auctionFilterBy = "<?php echo ($auctionFilterBy); ?>";
-    let auctionKeyword = "<?php echo htmlspecialchars($auctionKeyword); ?>";
-    const auctionLimit = 5;
-    const auctionTotalPages = Math.ceil(auctionCount / auctionLimit);
-
-    // Auction table search
-    const auctionSearchInput = document.querySelector('.al-search-input');
-    const auctionTableBody = document.querySelector('#al-table tbody');
-
-    let auctionDebounceTimer;
-    if (auctionSearchInput) {
-        auctionSearchInput.addEventListener('keyup', function () {
-            clearTimeout(auctionDebounceTimer);
-            auctionDebounceTimer = setTimeout(() => {
-                auctionKeyword = auctionSearchInput.value;
-                const url = `/productmanagement/auctions/search?page=1&keyword=${encodeURIComponent(auctionKeyword)}&sortby=${encodeURIComponent(auctionSortBy)}&filterby=${encodeURIComponent(auctionFilterBy)}`;
-
-                fetch(url)
-                    .then(response => response.json())
-                    .then(data => {
-                        if (data.success) {
-                            auctionTableBody.innerHTML = data.html;
-                            updateAuctionPagination(data.total, data.currentPage);
-                        }
-                    })
-                    .catch(error => {
-                        console.error('Auction search error:', error);
-                    });
-            }, 500);
-        });
-    }
-
-    function updateAuctionPagination(total, currentPageNum) {
-        const totalPagesNew = Math.ceil(total / auctionLimit);
-        const alPaginationContainer = document.querySelector('.al-pagination');
-        alPaginationContainer.innerHTML = '';
-
-        const alPrevPage = currentPageNum - 1;
-        const alNextPage = currentPageNum + 1;
-        const alPrevPrevPage = currentPageNum - 2;
-        const alNextNextPage = currentPageNum + 2;
-
-        // Previous button
-        const alPreviousButton = document.createElement('a');
-        alPreviousButton.classList.add('pm-pagination-button-nav');
-        alPreviousButton.textContent = '<<<';
-        alPreviousButton.href = '#';
-        alPreviousButton.onclick = (e) => {
-            e.preventDefault();
-            loadAuctionPage(Math.max(alPrevPage, 1));
-        };
-        alPaginationContainer.appendChild(alPreviousButton);
-
-        // First page
-        if (currentPageNum !== 1) {
-            const alFirstPageButton = document.createElement('a');
-            alFirstPageButton.classList.add('pm-pagination-button');
-            alFirstPageButton.textContent = '1';
-            alFirstPageButton.href = '#';
-            alFirstPageButton.onclick = (e) => {
-                e.preventDefault();
-                loadAuctionPage(1);
-            };
-            alPaginationContainer.appendChild(alFirstPageButton);
-        }
-
-        // Prev prev page or dots
-        if (alPrevPrevPage === 2) {
-            const alPrevPrevPageButton = document.createElement('a');
-            alPrevPrevPageButton.classList.add('pm-pagination-button');
-            alPrevPrevPageButton.textContent = alPrevPrevPage;
-            alPrevPrevPageButton.href = '#';
-            alPrevPrevPageButton.onclick = (e) => {
-                e.preventDefault();
-                loadAuctionPage(alPrevPrevPage);
-            };
-            alPaginationContainer.appendChild(alPrevPrevPageButton);
-        } else if (alPrevPrevPage > 2) {
-            const dotsBefore = document.createElement('span');
-            dotsBefore.classList.add('pm-pagination-dots');
-            dotsBefore.textContent = '...';
-            alPaginationContainer.appendChild(dotsBefore);
-        }
-
-        // Prev page
-        if (alPrevPage > 0 && alPrevPage !== 1) {
-            const alPrevPageButton = document.createElement('a');
-            alPrevPageButton.classList.add('pm-pagination-button');
-            alPrevPageButton.textContent = alPrevPage;
-            alPrevPageButton.href = '#';
-            alPrevPageButton.onclick = (e) => {
-                e.preventDefault();
-                loadAuctionPage(alPrevPage);
-            };
-            alPaginationContainer.appendChild(alPrevPageButton);
-        }
-
-        // Current page
-        const alCurrentPageButton = document.createElement('a');
-        alCurrentPageButton.classList.add('pm-pagination-button', 'active');
-        alCurrentPageButton.textContent = currentPageNum;
-        alCurrentPageButton.href = '#';
-        alPaginationContainer.appendChild(alCurrentPageButton);
-
-        // Next page
-        if (alNextPage <= totalPagesNew && alNextPage !== totalPagesNew) {
-            const alNextPageButton = document.createElement('a');
-            alNextPageButton.classList.add('pm-pagination-button');
-            alNextPageButton.textContent = alNextPage;
-            alNextPageButton.href = '#';
-            alNextPageButton.onclick = (e) => {
-                e.preventDefault();
-                loadAuctionPage(alNextPage);
-            };
-            alPaginationContainer.appendChild(alNextPageButton);
-        }
-
-        // Next next page or dots
-        if (alNextNextPage === totalPagesNew - 1) {
-            const alNextNextPageButton = document.createElement('a');
-            alNextNextPageButton.classList.add('pm-pagination-button');
-            alNextNextPageButton.textContent = alNextNextPage;
-            alNextNextPageButton.href = '#';
-            alNextNextPageButton.onclick = (e) => {
-                e.preventDefault();
-                loadAuctionPage(alNextNextPage);
-            };
-            alPaginationContainer.appendChild(alNextNextPageButton);
-        } else if (alNextNextPage < totalPagesNew - 1) {
-            const dotsAfter = document.createElement('span');
-            dotsAfter.classList.add('pm-pagination-dots');
-            dotsAfter.textContent = '...';
-            alPaginationContainer.appendChild(dotsAfter);
-        }
-
-        // Last page
-        if (currentPageNum !== totalPagesNew) {
-            const alLastPageButton = document.createElement('a');
-            alLastPageButton.classList.add('pm-pagination-button');
-            alLastPageButton.textContent = totalPagesNew;
-            alLastPageButton.href = '#';
-            alLastPageButton.onclick = (e) => {
-                e.preventDefault();
-                loadAuctionPage(totalPagesNew);
-            };
-            alPaginationContainer.appendChild(alLastPageButton);
-        }
-
-        // Next button
-        const alNextButton = document.createElement('a');
-        alNextButton.classList.add('pm-pagination-button-nav');
-        alNextButton.textContent = '>>>';
-        alNextButton.href = '#';
-        alNextButton.onclick = (e) => {
-            e.preventDefault();
-            loadAuctionPage(Math.min(alNextPage, totalPagesNew));
-        };
-        alPaginationContainer.appendChild(alNextButton);
-    }
-
-    function loadAuctionPage(pageNum) {
-        const url = `/productmanagement/auctions/search?page=${pageNum}&keyword=${encodeURIComponent(auctionKeyword)}&sortby=${encodeURIComponent(auctionSortBy)}&filterby=${encodeURIComponent(auctionFilterBy)}`;
-        
-        fetch(url)
-            .then(response => response.json())
-            .then(data => {
-                if (data.success) {
-                    auctionTableBody.innerHTML = data.html;
-                    updateAuctionPagination(data.total, data.currentPage);
-                }
-            })
-            .catch(error => {
-                console.error('Load auction page error:', error);
-            });
-    }
-
-    // Auction sort/filter dropdowns
-    const alButtonSort = document.getElementById('al-button-sort');
-    const alDropdownSort = document.getElementById('al-dropdown-sort');
-    const alButtonFilter = document.getElementById('al-button-filter');
-    const alDropdownFilter = document.getElementById('al-dropdown-filter');
-
-    function toggleAuctionDropdownSort() {
-        alDropdownSort.classList.toggle('active');
-        alDropdownFilter.classList.remove('active');
-    }
-
-    function toggleAuctionDropdownFilter() {
-        alDropdownFilter.classList.toggle('active');
-        alDropdownSort.classList.remove('active');
-    }
-
-    function closeAuctionDropdownSort() {
-        alDropdownSort.classList.remove('active');
-    }
-
-    function closeAuctionDropdownFilter() {
-        alDropdownFilter.classList.remove('active');
-    }
-
-    window.addEventListener('click', function (event) {
-        if (!event.target.matches('#al-button-sort')) {
-            closeAuctionDropdownSort();
-        }
-        if (!event.target.matches('#al-button-filter')) {
-            closeAuctionDropdownFilter();
-        }
-    });
-
-    document.addEventListener('click', function (event) {
-        if (event.target.classList.contains('al-dropdown-sort-item')) {
-            alButtonSort.textContent = event.target.textContent;
-            auctionSortBy = event.target.textContent;
-            closeAuctionDropdownSort();
-            loadAuctionPage(1);
-        }
-
-        if (event.target.classList.contains('al-dropdown-filter-item')) {
-            alButtonFilter.textContent = event.target.textContent;
-            auctionFilterBy = event.target.textContent;
-            closeAuctionDropdownFilter();
-            loadAuctionPage(1);
-        }
-    });
-
 
 </script>

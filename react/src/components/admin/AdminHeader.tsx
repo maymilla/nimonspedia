@@ -1,10 +1,16 @@
-import "../../styles/admin-header.css"
+import "../../styles/admin-header.css";
 
 interface AdminHeaderProps {
-  onLogout: () => void
+  onLogout: () => void;
+  adminName?: string;
+  adminEmail?: string;
 }
 
-export default function AdminHeader({ onLogout }: AdminHeaderProps) {
+export default function AdminHeader({
+  onLogout,
+  adminName = "Admin",
+  adminEmail = "admin@nimonspedia.com",
+}: AdminHeaderProps) {
   return (
     <header className="admin-header">
       <div className="admin-header-left">
@@ -12,10 +18,14 @@ export default function AdminHeader({ onLogout }: AdminHeaderProps) {
       </div>
 
       <div className="admin-header-right">
+        <div className="admin-info">
+          <span className="admin-name">{adminName}</span>
+          <span className="admin-email">{adminEmail}</span>
+        </div>
         <button className="btn btn-logout" onClick={onLogout}>
           Logout
         </button>
       </div>
     </header>
-  )
+  );
 }

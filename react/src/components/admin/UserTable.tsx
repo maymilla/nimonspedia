@@ -1,4 +1,3 @@
-
 import "../../styles/user-table.css";
 import type { User } from "../../types/User";
 
@@ -58,31 +57,66 @@ export default function UserTable({
               <th>Email</th>
               <th>Role</th>
               <th>Balance</th>
+              <th>Feature Flags</th>
               <th>Tanggal Daftar</th>
               <th>Aksi</th>
             </tr>
           </thead>
           <tbody>
-            {paginatedUsers.map((user) => (
-              <tr key={user.id}>
-                <td>#{user.id}</td>
-                <td>{user.name}</td>
-                <td>{user.email}</td>
-                <td>{user.role}</td>
-                <td>Rp {user.balance.toLocaleString()}</td>
-                <td>
-                  {new Date(user.createdAt).toLocaleDateString("id-ID")}
-                </td>
-                <td>
-                  <button
-                    className="btn-flags-change"
-                    onClick={() => onManageFlags(user)}
-                  >
-                    Kelola Flags
-                  </button>
-                </td>
-              </tr>
-            ))}
+            {paginatedUsers.map((user) => {
+              const userFlags = (user.flags as any) || {};
+              const checkoutEnabled = userFlags.checkout_enabled !== false;
+              const chatEnabled = userFlags.chat_enabled !== false;
+              const auctionEnabled = userFlags.auction_enabled !== false;
+
+              return (
+                <tr key={user.id}>
+                  <td>#{user.id}</td>
+                  <td>{user.name}</td>
+                  <td>{user.email}</td>
+                  <td>{user.role}</td>
+                  <td>Rp {user.balance.toLocaleString()}</td>
+                  <td>
+                    <div
+                      style={{ display: "flex", gap: "4px", flexWrap: "wrap" }}
+                    >
+                      <span
+                        className={`flag-badge ${
+                          checkoutEnabled ? "flag-enabled" : "flag-disabled"
+                        }`}
+                      >
+                        Checkout {checkoutEnabled ? "✓" : "✗"}
+                      </span>
+                      <span
+                        className={`flag-badge ${
+                          chatEnabled ? "flag-enabled" : "flag-disabled"
+                        }`}
+                      >
+                        Chat {chatEnabled ? "✓" : "✗"}
+                      </span>
+                      <span
+                        className={`flag-badge ${
+                          auctionEnabled ? "flag-enabled" : "flag-disabled"
+                        }`}
+                      >
+                        Auction {auctionEnabled ? "✓" : "✗"}
+                      </span>
+                    </div>
+                  </td>
+                  <td>
+                    {new Date(user.createdAt).toLocaleDateString("id-ID")}
+                  </td>
+                  <td>
+                    <button
+                      className="btn-flags-change"
+                      onClick={() => onManageFlags(user)}
+                    >
+                      Kelola Flags
+                    </button>
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>

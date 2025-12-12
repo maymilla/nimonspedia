@@ -329,46 +329,6 @@ ul {
   }
 }
 
-/* search bar */
-
-.search-bar {
-  display: flex;
-  align-items: center;
-  position: relative;
-  width: 500px;
-  flex-shrink: 1;
-}
-
-.search-input {
-  padding: 10px 16px 10px 40px;
-  border: 2px solid #e0e0e0;
-  border-radius: 6px;
-  font-size: 14px;
-  background-color: white;
-  transition: all 0.3s ease;
-  outline: none;
-  width: 100%;
-}
-
-.search-input:focus {
-  border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
-}
-
-.search-input::placeholder {
-  color: #999;
-}
-
-.search-icon {
-  position: absolute;
-  left: 14px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 16px;
-  height: 16px;
-  pointer-events: none;
-}
-
 /* login */
 .auth-container {
   width: 100%;
@@ -403,8 +363,8 @@ ul {
   background-color: white;
   border-radius: 12px;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
-  min-width: 400px;
-  width: fit-content;
+  width: 100%;
+  max-width: 400px;
   /* border: 4px solid black; */
 }
 
@@ -1599,6 +1559,21 @@ ul {
   background: #fef2f2;
   color: #b91c1c;
   border-color: #f5c2c2;
+}
+
+.pm-status-in-auction {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 11px;
+  letter-spacing: 0.3px;
+  text-transform: lowercase;
+  border: 1px solid #a78bfa;
+  background: #ede9fe;
+  color: #6d28d9;
+  border-color: #c4b5fd;
+  margin-left: 6px;
 }
 
 /* Auction Status Badges */
