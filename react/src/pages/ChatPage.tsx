@@ -179,7 +179,7 @@ const ChatPage: React.FC = () => {
   useFeatureFlag("chat_enabled");
 
   const {
-    isConnected, sendMessage, joinChatRoom, getChatRooms, onChatRooms,
+    isConnected, sendMessage, joinChatRoom, getChatRooms, onChatRooms, onChatForbidden,
     getMessages, sendTyping, onNewMessage, onChatJoined, onReadUpdate, onTyping, onRoomUpdate,
     onChatError, onSavedMessages, onSessionUser, sendRead, sendProductMessage, onRoomsRefresh
   } = useWebSocket();
@@ -232,6 +232,14 @@ const ChatPage: React.FC = () => {
   const params = new URLSearchParams(window.location.search);
   const initialStore = params.get("store_id");
   const initialBuyer = params.get("buyer_id");
+
+  useEffect(() => {
+    const off = onChatForbidden((d) => {
+      alert(d.message);
+      window.history.back(); 
+    });
+    return off;
+  }, [onChatForbidden]);
 
   useEffect(() => {
     if (!isConnected || !myUserId) return;
