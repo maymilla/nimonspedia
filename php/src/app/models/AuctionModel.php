@@ -97,5 +97,29 @@ class AuctionModel {
         $result = $stmt->fetch();
         return $result['total'];
     }
+
+    public function getActiveAuctionByProductId($productId) {
+        $stmt = $this->db->query(
+            'SELECT * FROM Auctions 
+             WHERE product_id = ? 
+             AND status IN (?, ?) 
+             ORDER BY created_at DESC 
+             LIMIT 1',
+            [$productId, 'active', 'scheduled']
+        );
+        return $stmt->fetch();
+    }
+
+    public function hasActiveAuctionByStoreId($storeId) {
+        $stmt = $this->db->query(
+            'SELECT COUNT(*) as count 
+             FROM Auctions a
+             JOIN Product p ON a.product_id = p.product_id
+             WHERE p.store_id = ? AND a.status = ?',
+            [$storeId, 'active']
+        );
+        $result = $stmt->fetch();
+        return $result['count'] > 0;
+    }
 }
 ?>

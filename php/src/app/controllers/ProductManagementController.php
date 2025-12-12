@@ -275,10 +275,28 @@ class ProductManagementController extends BaseController {
             exit();
         }
 
+        // Check if seller already has an active auction
+        $productModel = new ProductModel();
+        $product = $productModel->getProductById($productId);
+        
+        if (!$product) {
+            $_SESSION['notification'] = 'Produk tidak ditemukan!';
+            $_SESSION['notification_type'] = 'error';
+            $this->redirect('/productmanagement');
+            exit();
+        }
+
+        $auctionModel = new AuctionModel();
+        if ($auctionModel->hasActiveAuctionByStoreId($product['store_id'])) {
+            $_SESSION['notification'] = 'Anda sudah memiliki lelang aktif! Hanya 1 lelang aktif diperbolehkan per toko.';
+            $_SESSION['notification_type'] = 'error';
+            $this->redirect('/productmanagement');
+            exit();
+        }
+
         // Convert datetime-local to ISO 8601 format
         $startTime = date('Y-m-d H:i:s', strtotime($startTimeInput));
 
-        $auctionModel = new AuctionModel();
         $auctionModel->createAuction($productId, (int) $startingPrice, (int) $minIncrement, (int) $quantity, $startTime);
 
         // Redirect dengan success message
