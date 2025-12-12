@@ -1,6 +1,6 @@
 import pool from "../config/database.js";
 import { getIO } from "../services/websocket.js";
-
+import { sendPushNotification, createNotificationPayload } from '../services/push.js';
 
 export const uploadChatImage = async (req, res) => {
   try {
@@ -38,6 +38,24 @@ export const uploadChatImage = async (req, res) => {
       is_read: saved.is_read,
       created_at: saved.created_at,
     });
+
+    const receiverId = saved.sender_id === buyer_id ? storeOwnerId : buyer_id;
+
+    const senderRes = await pool.query(
+      `SELECT name FROM "User" WHERE user_id = $1`,
+      [saved.sender_id]
+    );
+
+    const payload = createNotificationPayload('chat', {
+      senderName: senderRes.rows[0].name,
+      message: saved.message_type === 'image' ? '📷 Mengirim gambar' : saved.content,
+      roomId: `${saved.store_id}:${saved.buyer_id}`,
+      storeId: saved.store_id,
+      buyerId: saved.buyer_id
+    });
+
+    sendPushNotification(receiverId, payload, 'chat')
+      .catch(err => console.error('Chat push failed:', err));
 
     return res.json({
       success: true,

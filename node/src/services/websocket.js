@@ -1,6 +1,7 @@
 import { Server } from 'socket.io';
 import { verifySession } from '../middleware/auth.js';
 import { getAuctionCountdown } from '../controllers/auctionController.js';
+import { sendPushNotification, createNotificationPayload } from '../services/push.js';
 
 import pool from '../config/database.js';
 
@@ -336,6 +337,54 @@ export const initializeWebSocket = (server) => {
           content: insertedMessage.content,
           created_at: insertedMessage.created_at,
         });
+
+        const sellerResult = await pool.query(
+          `SELECT u.user_id
+          FROM "User" u
+          JOIN Store s ON u.user_id = s.user_id
+          WHERE s.store_id = $1`,
+          [store_id]
+        );
+
+        if (sellerResult.rows.length === 0) {
+          console.error('[CHAT PUSH] Seller not found for store:', store_id);
+          return;
+        }
+
+        const sellerId = sellerResult.rows[0].user_id;
+
+        const receiverId = socket.userId === buyer_id ? sellerId : buyer_id;
+
+        const senderRes = await pool.query(
+          `SELECT name FROM "User" WHERE user_id = $1`,
+          [socket.userId]
+        );
+
+        let notificationMessage;
+        switch (insertedMessage.message_type) {
+          case 'image':
+            notificationMessage = '📷 Mengirim gambar';
+            break;
+          case 'item_preview':
+            notificationMessage = '🛒 Mengirim produk';
+            break;
+          default:
+            notificationMessage = insertedMessage.content;
+        }
+
+        // kirim push
+        sendPushNotification(
+          receiverId,
+          createNotificationPayload('chat', {
+            senderName: senderRes.rows[0].name,
+            message: notificationMessage,
+            roomId: `${store_id}:${buyer_id}`,
+            storeId: store_id,
+            buyerId: buyer_id
+          }),
+          'chat'
+        ).catch(err => console.error('Chat push failed:', err));
+
 
         console.log(`[WS] Message from ${socket.userId} in room ${room}: ${message}`);
       } catch (err) {
