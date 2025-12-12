@@ -5,6 +5,7 @@ import BidForm from '../components/auction/BidForm';
 import BidHistory from '../components/auction/BidHistory';
 import api from '../services/api';
 import { useWebSocket } from '../hooks/useWebSocket';
+import { useFeatureFlag } from '../hooks/useFeatureFlag';
 
 interface AuctionDetail {
   auction_id: number;
@@ -44,6 +45,9 @@ export default function AuctionDetailPage() {
   const { auctionId } = useParams<{ auctionId: string }>();
   const navigate = useNavigate();
   const { socket, isConnected } = useWebSocket();
+
+  // cek feature flag auction enabled
+  useFeatureFlag('auction_enabled');
 
   const [auction, setAuction] = useState<AuctionDetail | null>(null);
   const [bids, setBids] = useState<Bid[]>([]);

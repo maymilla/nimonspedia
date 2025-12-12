@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useWebSocket } from "../hooks/useWebSocket";
+import { useFeatureFlag } from "../hooks/useFeatureFlag";
 import "../App.css";
 
 export interface ChatRoomBase {
@@ -173,6 +174,10 @@ const ItemPreviewBubble: React.FC<{ productId: number; align: "left" | "right" }
 
 
 const ChatPage: React.FC = () => {
+
+  // cek feature flag chat aktif apa nggak
+  useFeatureFlag("chat_enabled");
+
   const {
     isConnected, sendMessage, joinChatRoom, getChatRooms, onChatRooms,
     getMessages, sendTyping, onNewMessage, onChatJoined, onReadUpdate, onTyping,

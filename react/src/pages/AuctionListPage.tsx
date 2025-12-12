@@ -1,6 +1,7 @@
   import { useState, useEffect } from 'react';
 import AuctionCard from '../components/auction/AuctionCard';
 import useDebounce from '../hooks/useDebounce';
+import { useFeatureFlag } from '../hooks/useFeatureFlag';
 import api from '../services/api';
 
 interface Auction {
@@ -21,6 +22,10 @@ interface Auction {
 type TabType = 'active' | 'scheduled';
 
 export default function AuctionListPage() {
+
+  // cek feature flag auction enabled
+  useFeatureFlag('auction_enabled');
+
   const [activeTab, setActiveTab] = useState<TabType>('active');
   const [auctions, setAuctions] = useState<Auction[]>([]);
   const [isLoading, setIsLoading] = useState(true);
