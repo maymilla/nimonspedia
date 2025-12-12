@@ -97,5 +97,40 @@ class AuctionModel {
         $result = $stmt->fetch();
         return $result['total'];
     }
+
+    public function getActiveOrScheduledAuctionByStoreId($storeId) {
+        $query = 'SELECT 
+                    a.auction_id,
+                    a.starting_price,
+                    a.current_price,
+                    a.start_time,
+                    a.status,
+                    p.product_name,
+                    p.main_image_path,
+                    u.name as winner_name
+                  FROM Auctions a
+                  INNER JOIN Product p ON a.product_id = p.product_id
+                  INNER JOIN Store s ON p.store_id = s.store_id
+                  LEFT JOIN "User" u ON a.winner_id = u.user_id
+                  WHERE s.store_id = ? AND (a.status = \'scheduled\' OR a.status = \'active\')
+                  ORDER BY a.start_time DESC
+                  LIMIT 1';
+        
+        $stmt = $this->db->query($query, [$storeId]);
+        return $stmt->fetch();
+    }
+
+    public function getActiveOrScheduledAuctionByProductId($productId) {
+        $query = 'SELECT 
+                    a.auction_id,
+                    a.product_id,
+                    a.status
+                  FROM Auctions a
+                  WHERE a.product_id = ? AND (a.status = \'scheduled\' OR a.status = \'active\')
+                  LIMIT 1';
+        
+        $stmt = $this->db->query($query, [$productId]);
+        return $stmt->fetch();
+    }
 }
 ?>

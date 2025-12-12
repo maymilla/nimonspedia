@@ -26,11 +26,14 @@
 
 .auth-card {
   background: white;
-  border-radius: 8px;
+  border-radius: 12px;
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
   padding: 40px;
   width: 100%;
   max-width: 400px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
 }
 
 .auth-subtitle {
@@ -102,14 +105,14 @@
 }
 
 .auth-link a {
-  color: #27ae60;
+  color: #2d3ba3;
   text-decoration: none;
   font-weight: 600;
   transition: color 0.3s ease;
 }
 
 .auth-link a:hover {
-  color: #219150;
+  color: #2d3ba3;
 }
 
 .auth-error {

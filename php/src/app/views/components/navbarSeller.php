@@ -13,14 +13,6 @@ $chatAccess = $featureHelper->checkFeatureAccess($userId, FeatureFlagHelper::CHA
     <a href="/dashboard" class="logo">
         <span>Nimonspedia</span>
     </a>
-    <form action="search.php" method="GET" class="search-bar">
-        <input 
-            type="text" 
-            name="query"
-            class="search-input"
-            placeholder="Cari produk, toko, atau kategori..."
-        >
-    </form>
 
     <div class="balance-display" onclick="openTopupModal()">
         <span id="balance-display">Balance: Rp 0</span>

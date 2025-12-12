@@ -1,30 +1,29 @@
-import { useState } from 'react';
-import api from '../services/api';
-import { useNavigate } from 'react-router-dom';
-import "../styles/auth.css"
+import { useState } from "react";
+import api from "../services/api";
+import { useNavigate } from "react-router-dom";
+import "../styles/auth.css";
 
 export default function AdminLoginPage() {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError('');
+    setError("");
     setLoading(true);
 
     try {
       const response = await api.admin.login(email, password);
       if (response.data.token) {
-        localStorage.setItem('adminToken', response.data.token);
-        navigate('/admin/dashboard');
+        localStorage.setItem("adminToken", response.data.token);
+        navigate("/admin/dashboard");
       }
       console.log("Response data:", response.data);
-      
     } catch (err: any) {
-      setError(err.response?.data?.error || 'Login failed');
+      setError(err.response?.data?.error || "Login failed");
     } finally {
       setLoading(false);
     }
@@ -116,7 +115,9 @@ export default function AdminLoginPage() {
         </button>
       </form>
 
+      <p className="auth-link">
+        Bukan admin? <a href="/login">Login sebagai user</a>
+      </p>
     </div>
   );
-
 }

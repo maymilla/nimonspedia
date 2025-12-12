@@ -151,32 +151,32 @@ VALUES
 -- Auction 1: Headphone Wireless - Started Dec 7, ends Dec 10
 (2, 100000, 115000, 5000, 10, '2025-12-07 09:00:00+07', '2025-12-10 18:00:00+07', 'active'),
 
--- Auction 2: Tenda Camping - Starts Dec 9 (scheduled for tomorrow)
-(4, 200000, NULL, 10000, 5, '2025-12-09 10:00:00+07', '2025-12-12 10:00:00+07', 'scheduled'),
+-- -- Auction 2: Tenda Camping - Starts Dec 9 (scheduled for tomorrow)
+-- (4, 200000, NULL, 10000, 5, '2025-12-09 10:00:00+07', '2025-12-12 10:00:00+07', 'scheduled'),
 
--- Auction 3: Kemeja Denim - Started Dec 7, ends Dec 11
-(6, 150000, 160000, 5000, 8, '2025-12-07 11:00:00+07', '2025-12-11 20:00:00+07', 'active'),
+-- -- Auction 3: Kemeja Denim - Started Dec 7, ends Dec 11
+-- (6, 150000, 160000, 5000, 8, '2025-12-07 11:00:00+07', '2025-12-11 20:00:00+07', 'active'),
 
--- Auction 4: Camilan Kacang - Starts Dec 9 (scheduled for tomorrow)
-(8, 80000, NULL, 2000, 15, '2025-12-09 08:00:00+07', '2025-12-13 08:00:00+07', 'scheduled'),
+-- -- Auction 4: Camilan Kacang - Starts Dec 9 (scheduled for tomorrow)
+-- (8, 80000, NULL, 2000, 15, '2025-12-09 08:00:00+07', '2025-12-13 08:00:00+07', 'scheduled'),
 
--- Auction 5: Botol Air Reusable - Started Dec 7, ends Dec 10
-(10, 50000, 52000, 1000, 20, '2025-12-07 12:00:00+07', '2025-12-10 15:00:00+07', 'active'),
+-- -- Auction 5: Botol Air Reusable - Started Dec 7, ends Dec 10
+-- (10, 50000, 52000, 1000, 20, '2025-12-07 12:00:00+07', '2025-12-10 15:00:00+07', 'active'),
 
--- Auction 6: Tas Ransel Kulit - Started Dec 8 (today), ends Dec 11
-(11, 150000, 150000, 7500, 12, '2025-12-08 08:00:00+07', '2025-12-11 22:00:00+07', 'active'),
+-- -- Auction 6: Tas Ransel Kulit - Started Dec 8 (today), ends Dec 11
+-- (11, 150000, 150000, 7500, 12, '2025-12-08 08:00:00+07', '2025-12-11 22:00:00+07', 'active'),
 
--- Auction 7: Powerbank 10000mAh - Started Dec 6, ends Dec 9
-(12, 80000, 95000, 5000, 25, '2025-12-06 14:00:00+07', '2025-12-09 14:00:00+07', 'active'),
+-- -- Auction 7: Powerbank 10000mAh - Started Dec 6, ends Dec 9
+-- (12, 80000, 95000, 5000, 25, '2025-12-06 14:00:00+07', '2025-12-09 14:00:00+07', 'active'),
 
--- Auction 8: Mouse Wireless - Started Dec 8 (today), ends Dec 12
-(14, 50000, 50000, 2500, 30, '2025-12-08 10:00:00+07', '2025-12-12 17:00:00+07', 'active'),
+-- -- Auction 8: Mouse Wireless - Started Dec 8 (today), ends Dec 12
+-- (14, 50000, 50000, 2500, 30, '2025-12-08 10:00:00+07', '2025-12-12 17:00:00+07', 'active'),
 
--- Auction 9: Keyboard Mekanikal - Started Dec 7, ends Dec 10
-(15, 200000, 220000, 10000, 10, '2025-12-07 15:00:00+07', '2025-12-10 21:00:00+07', 'active'),
+-- -- Auction 9: Keyboard Mekanikal - Started Dec 7, ends Dec 10
+-- (15, 200000, 220000, 10000, 10, '2025-12-07 15:00:00+07', '2025-12-10 21:00:00+07', 'active'),
 
--- Auction 10: Speaker Bluetooth - Started Dec 8 (today), ends Dec 11
-(18, 120000, 120000, 6000, 15, '2025-12-08 13:00:00+07', '2025-12-11 19:00:00+07', 'active');
+-- -- Auction 10: Speaker Bluetooth - Started Dec 8 (today), ends Dec 11
+-- (18, 120000, 120000, 6000, 15, '2025-12-08 13:00:00+07', '2025-12-11 19:00:00+07', 'active');
 
 -- Bid history for active auctions
 INSERT INTO Auction_Bids (auction_id, bidder_id, bid_amount)

@@ -6,12 +6,14 @@ class SellerProductController extends BaseController {
     private $productModel;
     private $userModel;
     private $categoryModel;
+    private $auctionModel;
 
     public function __construct() {
         parent::__construct(); 
         $this->productModel = new ProductModel();
         $this->userModel = new UserModel();
         $this->categoryModel = new CategoryModel();
+        $this->auctionModel = new AuctionModel();
     }
 
     public function create(){
@@ -26,6 +28,16 @@ class SellerProductController extends BaseController {
     public function edit($id){
         
         $product = $this->productModel->getById($id);
+        
+        // Check if product is in an active/scheduled auction
+        $auction = $this->auctionModel->getActiveOrScheduledAuctionByProductId($id);
+        if ($auction) {
+            $_SESSION['notification'] = 'Tidak dapat mengedit produk yang sedang dilelang!';
+            $_SESSION['notification_type'] = 'error';
+            header('Location: /productmanagement');
+            exit();
+        }
+        
         $categories = $this->categoryModel->getAll();
         $selected_category_id = $this->categoryModel->getCategoryIdByProductId($id);
         if (is_array($selected_category_id) && isset($selected_category_id[0]['category_id'])) {
@@ -216,6 +228,15 @@ class SellerProductController extends BaseController {
                 $this->redirect('/seller/products');
 
                 return;
+            }
+
+            // Check if product is in an active/scheduled auction
+            $auction = $this->auctionModel->getActiveOrScheduledAuctionByProductId($id);
+            if ($auction) {
+                $_SESSION['notification'] = 'Tidak dapat mengedit produk yang sedang dilelang!';
+                $_SESSION['notification_type'] = 'error';
+                $this->redirect('/productmanagement');
+                exit();
             }
 
             $user_id = $_SESSION['user_id'];
