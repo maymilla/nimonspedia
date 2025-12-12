@@ -166,6 +166,24 @@ class OrderHistoryController extends BaseController {
             // Add balance to store
             $this->orderModel->addStoreBalance($order['store_id'], $order['total_price']);
             
+            // Send push notification to seller
+            $orderItems = $this->orderModel->getOrderItems($orderId);
+            $productName = !empty($orderItems) ? $orderItems[0]['product_name'] : 'Produk';
+            
+            // Get seller_id from store
+            $storeModel = new StoreModel();
+            $store = $storeModel->getStoreById($order['store_id']);
+            if ($store) {
+                sendOrderPushNotification(
+                    $orderId,
+                    $order['buyer_id'],
+                    $store['user_id'],
+                    'received',
+                    $productName,
+                    $order['total_price']
+                );
+            }
+            
             echo json_encode(['success' => true, 'message' => 'Order confirmed as received']);
         } catch (Exception $e) {
             error_log("OrderHistory confirmDelivery error: " . $e->getMessage());

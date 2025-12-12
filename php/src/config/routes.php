@@ -33,6 +33,7 @@ class Router {
         $this->patch('/api/shoppingcart/selection/all', 'ShoppingCartController@updateAllSelection');
         $this->post('/api/topup', 'TopupController@topup');
         $this->get('/api/balance', 'ProfileController@getBalance');
+        $this->get('/api/profile', 'ProfileController@getProfile');
         $this->get('/api/orderhistory/detail', 'OrderHistoryController@detail');
         $this->post('/api/orderhistory/confirm', 'OrderHistoryController@confirmDelivery');
         $this->get('/api/ordermanagement/detail', 'OrderManagementController@detail');
@@ -55,6 +56,7 @@ class Router {
         $this->post('/profile/edit-password', 'ProfileController@editPassword');
         $this->post('/profile/edit-address', 'ProfileController@editAddress');
         $this->post('/profile/edit-avatar', 'ProfileController@editAvatar');
+        $this->post('/profile/notifications', 'ProfileController@updateNotifications');
         $this->post('/balance/topup', 'ProfileController@topup');
         $this->get('/discover', handler: 'ProductController@discover');
         $this->get('/store/{id}', handler: 'StoreController@show');
@@ -63,8 +65,10 @@ class Router {
         $this->get('/dashboard', 'DashboardController@index');
         $this->post('/dashboard/edit', 'DashboardController@edit');
         $this->get('/productmanagement', 'ProductManagementController@index');
-        $this->get('/productmanagement/search', 'ProductManagementController@search'); 
+        $this->get('/productmanagement/search', 'ProductManagementController@searchProducts'); 
+        $this->get('/productmanagement/auctions/search', 'ProductManagementController@searchAuctions');
         $this->post('/productmanagement/delete', 'ProductManagementController@delete');
+        $this->post('/productmanagement/auction/create', 'ProductManagementController@createAuction');
         // $this->get('/productmanagement/create', 'ProductManagementController@create');
         // $this->post('/productmanagement', 'ProductManagementController@store');
         // $this->get('/productmanagement/{id}/edit', 'ProductManagementController@edit');

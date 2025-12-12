@@ -36,6 +36,73 @@ class UserModel {
         return $stmt->fetch();
     }
 
+    public function getUserByEmail($email) {
+        $stmt = $this->db->query(
+            'SELECT * FROM "User" WHERE email = ?',
+            [$email]
+        );
+        return $stmt->fetch();
+    }
+
+    public function getPushPreferences($userId) {
+        $stmt = $this->db->query(
+            'SELECT chat_enabled, auction_enabled, order_enabled FROM Push_Preferences WHERE user_id = ?',
+            [$userId]
+        );
+        $result = $stmt->fetch();
+
+        if ($result) {
+            return [
+                'chat_enabled' => (bool) $result['chat_enabled'],
+                'auction_enabled' => (bool) $result['auction_enabled'],
+                'order_enabled' => (bool) $result['order_enabled'],
+            ];
+        }
+
+        return [
+            'chat_enabled' => true,
+            'auction_enabled' => true,
+            'order_enabled' => true,
+        ];
+    }
+
+    public function updatePushPreferences($userId, $chatEnabled, $auctionEnabled, $orderEnabled) {
+        // explicit boolean casting to avoid empty-string issues on PostgreSQL
+        $chatVal = $chatEnabled ? 'true' : 'false';
+        $auctionVal = $auctionEnabled ? 'true' : 'false';
+        $orderVal = $orderEnabled ? 'true' : 'false';
+
+        $this->db->query(
+            'INSERT INTO Push_Preferences (user_id, chat_enabled, auction_enabled, order_enabled)
+             VALUES (?, ?, ?, ?)
+             ON CONFLICT (user_id) DO UPDATE SET
+                 chat_enabled = EXCLUDED.chat_enabled,
+                 auction_enabled = EXCLUDED.auction_enabled,
+                 order_enabled = EXCLUDED.order_enabled,
+                 updated_at = now()',
+            [$userId, $chatVal, $auctionVal, $orderVal]
+        );
+    }
+
+    public function createDefaultPushPreferences($userId) {
+        $this->db->query(
+            'INSERT INTO Push_Preferences (user_id, chat_enabled, auction_enabled, order_enabled)
+             VALUES (?, TRUE, TRUE, TRUE)',
+            [$userId]
+        );
+    }
+
+    public function createDefaultUserFeatureAccess($userId) {
+        $features = ['checkout_enabled', 'chat_enabled', 'auction_enabled'];
+        foreach ($features as $feature) {
+            $this->db->query(
+                'INSERT INTO User_Feature_Access (user_id, feature_name, is_enabled, reason)
+                 VALUES (?, ?, TRUE, NULL)',
+                [$userId, $feature]
+            );
+        }
+    }
+
     public function getAvatarPathByUserId($userId) {
         $stmt = $this->db->query(
             'SELECT user_logo_path FROM "User" WHERE user_id = ?',

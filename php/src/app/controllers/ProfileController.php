@@ -13,19 +13,10 @@ class ProfileController extends BaseController {
         // mengambil data user dari database 
         $userid = $_SESSION['user_id'];
 
-        $name = $this->userModel->getUsernameById($userid);
-        $email = $this->userModel->getEmailById($userid);
-        $address = $this->userModel->getAddressById($userid);
-        $avatar = $this->userModel->getAvatarPathByUserId($userid);
-
-        $this->render('components/profile', [
+        $this->render('components/profile', $this->buildProfileData($userid, [
             'title' => 'Profile - Nimonspedia',
             'hideNavbar' => false,
-            'name' => $name,
-            'email' => $email,
-            'address' => $address,
-            'avatarpath' => $avatar
-        ]);
+        ]));
     }
 
     public function editUsername() {
@@ -61,20 +52,12 @@ class ProfileController extends BaseController {
         $_SESSION['username'] = $newUsername;
 
         // edit berhasil
-        $name = $this->userModel->getUsernameById($userid);
-        $email = $this->userModel->getEmailById($userid);
-        $address = $this->userModel->getAddressById($userid);
-        $avatar = $this->userModel->getAvatarPathByUserId($userid);
-        $this->render('components/profile', [
+        $this->render('components/profile', $this->buildProfileData($userid, [
             'title' => 'Edit Address - Nimonspedia',
             'hideNavbar' => false,
             'notification' => 'Username berhasil diupdate!',
-            'notification_type' => 'success',
-            'name' => $name,
-            'email' => $email,
-            'address' => $address,
-            'avatarpath' => $avatar
-        ]);
+            'notification_type' => 'success'
+        ]));
     }
 
     public function editAddress() {
@@ -98,20 +81,12 @@ class ProfileController extends BaseController {
         $this->userModel->updateAddress($userid, $newAddress);
 
         // edit berhasil
-        $name = $this->userModel->getUsernameById($userid);
-        $email = $this->userModel->getEmailById($userid);
-        $address = $this->userModel->getAddressById($userid);
-        $avatar = $this->userModel->getAvatarPathByUserId($userid);
-        $this->render('components/profile', [
+        $this->render('components/profile', $this->buildProfileData($userid, [
             'title' => 'Edit Address - Nimonspedia',
             'hideNavbar' => false,
             'notification' => 'Address berhasil diupdate!',
-            'notification_type' => 'success',
-            'name' => $name,
-            'email' => $email,
-            'address' => $address,
-            'avatarpath' => $avatar
-        ]);
+            'notification_type' => 'success'
+        ]));
     }
 
     public function editPassword() {
@@ -150,20 +125,12 @@ class ProfileController extends BaseController {
 
         // edit berhasil
         $_SESSION['password'] = $newPassword;
-        $name = $this->userModel->getUsernameById($userid);
-        $email = $this->userModel->getEmailById($userid);
-        $address = $this->userModel->getAddressById($userid);
-        $avatar = $this->userModel->getAvatarPathByUserId($userid);
-        $this->render('components/profile', [
+        $this->render('components/profile', $this->buildProfileData($userid, [
             'title' => 'Edit Address - Nimonspedia',
             'hideNavbar' => false,
             'notification' => 'Password berhasil diupdate!',
-            'notification_type' => 'success',
-            'name' => $name,
-            'email' => $email,
-            'address' => $address,
-            'avatarpath' => $avatar
-        ]);
+            'notification_type' => 'success'
+        ]));
     }
 
     public function editAvatar() {
@@ -211,21 +178,13 @@ class ProfileController extends BaseController {
         // echo "</pre>";
 
         // edit berhasil
-        $name = $this->userModel->getUsernameById($userid);
-        $email = $this->userModel->getEmailById($userid);
-        $address = $this->userModel->getAddressById($userid);
-        $avatar = $this->userModel->getAvatarPathByUserId($userid);
         $_SESSION['avatar_path'] = $avatarPath;
-        $this->render('components/profile', [
+        $this->render('components/profile', $this->buildProfileData($userid, [
             'title' => 'Edit Avatar - Nimonspedia',
             'hideNavbar' => false,
             'notification' => 'Avatar berhasil diupdate!',
-            'notification_type' => 'success',
-            'name' => $name,
-            'email' => $email,
-            'address' => $address,
-            'avatarpath' => $avatarPath
-        ]);
+            'notification_type' => 'success'
+        ]));
     }
 
     public function getBalance() {
@@ -240,6 +199,67 @@ class ProfileController extends BaseController {
         $balance = $this->userModel->getBalanceByUserId($userId);
         
         echo json_encode(['balance' => $balance]);
+    }
+
+    public function updateNotifications() {
+        $userid = $_SESSION['user_id'];
+
+        $chatPref = $_POST['notif_chat'] ?? 'enabled';
+        $auctionPref = $_POST['notif_lelang'] ?? 'enabled';
+        $orderPref = $_POST['notif_pesanan'] ?? 'enabled';
+
+        $chatEnabled = $chatPref === 'enabled';
+        $auctionEnabled = $auctionPref === 'enabled';
+        $orderEnabled = $orderPref === 'enabled';
+
+        $this->userModel->updatePushPreferences($userid, $chatEnabled, $auctionEnabled, $orderEnabled);
+
+        $this->render('components/profile', $this->buildProfileData($userid, [
+            'title' => 'Profile - Nimonspedia',
+            'hideNavbar' => false,
+            'notification' => 'Notifikasi berhasil diperbarui',
+            'notification_type' => 'success'
+        ]));
+    }
+
+    private function buildProfileData($userId, $extra = []) {
+        $name = $this->userModel->getUsernameById($userId);
+        $email = $this->userModel->getEmailById($userId);
+        $address = $this->userModel->getAddressById($userId);
+        $avatar = $this->userModel->getAvatarPathByUserId($userId);
+        $pushPrefs = $this->userModel->getPushPreferences($userId);
+
+        return array_merge([
+            'name' => $name,
+            'email' => $email,
+            'address' => $address,
+            'avatarpath' => $avatar,
+            'pushPrefs' => $pushPrefs
+        ], $extra);
+    }
+
+    public function getProfile() {
+        header('Content-Type: application/json');
+        
+        if (!isset($_SESSION['user_id'])) {
+            http_response_code(401);
+            echo json_encode(['error' => 'Unauthorized']);
+            return;
+        }
+
+        $userId = $_SESSION['user_id'];
+        
+        $user = [
+            'user_id' => $userId,
+            'name' => $this->userModel->getUsernameById($userId),
+            'email' => $this->userModel->getEmailById($userId),
+            'address' => $this->userModel->getAddressById($userId),
+            'balance' => $this->userModel->getBalanceByUserId($userId),
+            'avatar_path' => $this->userModel->getAvatarPathByUserId($userId),
+            'role' => $_SESSION['role'] ?? null
+        ];
+        
+        echo json_encode(['user' => $user]);
     }
 
 }

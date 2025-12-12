@@ -94,24 +94,45 @@
     </div>
     <div class="profile-confirm-toggle">
         <div id="edit-password-title" class="profile-edit-title">Notification Settings</div>
-        <form action="#profile-confirm-toggle" method="POST" class="profile-notif-toggle-form">
-            <div class="profile-notif-toggle-description">
-                <label class="profile-notif-label" for="notif_chat">Chat Notification</label>
-                <input class="profile-notif-checkbox" type="checkbox" id="notif_chat" name="notif_chat" value="1">
+        <form action="/profile/notifications" method="POST" class="profile-notif-toggle-form" id="notification-form">
+            <div class="profile-notif-grid">
+                <div class="profile-notif-toggle-description">
+                    <div class="profile-notif-text">
+                        <label class="profile-notif-label" for="notif_chat">Chat</label>
+                        <span class="profile-notif-subtext">Aktifkan pemberitahuan pesan masuk.</span>
+                    </div>
+                    <select class="profile-notif-select <?php echo $pushPrefs['chat_enabled'] ? 'is-enabled' : 'is-disabled'; ?>" id="notif_chat" name="notif_chat">
+                        <option value="enabled" <?php echo $pushPrefs['chat_enabled'] ? 'selected' : ''; ?>>Enabled</option>
+                        <option value="disabled" <?php echo !$pushPrefs['chat_enabled'] ? 'selected' : ''; ?>>Disabled</option>
+                    </select>
+                </div>
+
+                <div class="profile-notif-toggle-description">
+                    <div class="profile-notif-text">
+                        <label class="profile-notif-label" for="notif_lelang">Auction</label>
+                        <span class="profile-notif-subtext">Dapatkan update penawaran lelang.</span>
+                    </div>
+                    <select class="profile-notif-select <?php echo $pushPrefs['auction_enabled'] ? 'is-enabled' : 'is-disabled'; ?>" id="notif_lelang" name="notif_lelang">
+                        <option value="enabled" <?php echo $pushPrefs['auction_enabled'] ? 'selected' : ''; ?>>Enabled</option>
+                        <option value="disabled" <?php echo !$pushPrefs['auction_enabled'] ? 'selected' : ''; ?>>Disabled</option>
+                    </select>
+                </div>
+
+                <div class="profile-notif-toggle-description">
+                    <div class="profile-notif-text">
+                        <label class="profile-notif-label" for="notif_pesanan">Order</label>
+                        <span class="profile-notif-subtext">Notifikasi status pesanan terbaru.</span>
+                    </div>
+                    <select class="profile-notif-select <?php echo $pushPrefs['order_enabled'] ? 'is-enabled' : 'is-disabled'; ?>" id="notif_pesanan" name="notif_pesanan">
+                        <option value="enabled" <?php echo $pushPrefs['order_enabled'] ? 'selected' : ''; ?>>Enabled</option>
+                        <option value="disabled" <?php echo !$pushPrefs['order_enabled'] ? 'selected' : ''; ?>>Disabled</option>
+                    </select>
+                </div>
             </div>
 
-            <div class="profile-notif-toggle-description">
-                <label  class="profile-notif-label" for="notif_lelang">Auction Notification</label>
-                <input class="profile-notif-checkbox" type="checkbox" id="notif_lelang" name="notif_lelang" value="1">
-            </div>
-
-            <div class="profile-notif-toggle-description">
-                <label class="profile-notif-label" for="notif_pesanan">Order Notification</label>
-                <input class="profile-notif-checkbox" type="checkbox" id="notif_pesanan" name="notif_pesanan" value="1">
-            </div>
-
-            <button type="submit" class="profile-edit-button">Save</button>
+            <button type="submit" class="profile-edit-button profile-notif-save" id="save-preferences-btn">Simpan Preferensi</button>
         </form>
+        
     </div>
 </div>
 
@@ -128,6 +149,17 @@
 </div>
 
 <script>
+
+    // Sync select styling for enabled/disabled states
+    const notifSelects = document.querySelectorAll('.profile-notif-select');
+    notifSelects.forEach((select) => {
+        const toggleStateClass = (el) => {
+            el.classList.remove('is-enabled', 'is-disabled');
+            el.classList.add(el.value === 'enabled' ? 'is-enabled' : 'is-disabled');
+        };
+        toggleStateClass(select);
+        select.addEventListener('change', () => toggleStateClass(select));
+    });
 
     // MODAL 
     const pmDeleteBtn = document.getElementById('profile-button-delete-icon');
@@ -160,7 +192,145 @@
     }
     });
 
+    // ============================================
+    // SMART PUSH NOTIFICATION MANAGEMENT
+    // ============================================
 
+    const notificationForm = document.getElementById('notification-form');
+    const savePrefBtn = document.getElementById('save-preferences-btn');
+    
+    let currentSubscription = null;
+
+    // Utility: Convert VAPID key
+    function urlBase64ToUint8Array(base64String) {
+        const padding = '='.repeat((4 - base64String.length % 4) % 4);
+        const base64 = (base64String + padding).replace(/\-/g, '+').replace(/_/g, '/');
+        const rawData = window.atob(base64);
+        const outputArray = new Uint8Array(rawData.length);
+        for (let i = 0; i < rawData.length; ++i) {
+            outputArray[i] = rawData.charCodeAt(i);
+        }
+        return outputArray;
+    }
+
+    // Check if any notification is enabled
+    function isAnyNotificationEnabled() {
+        return Array.from(notifSelects).some(select => select.value === 'enabled');
+    }
+
+    // Check current subscription status
+    async function checkCurrentSubscription() {
+        try {
+            if ('serviceWorker' in navigator) {
+                const registration = await navigator.serviceWorker.ready;
+                currentSubscription = await registration.pushManager.getSubscription();
+            }
+        } catch (error) {
+            console.error('Error checking subscription:', error);
+        }
+    }
+
+    // Subscribe to push notifications
+    async function subscribeToPush() {
+        try {
+            // Request permission
+            const permission = await Notification.requestPermission();
+            if (permission !== 'granted') {
+                alert('Izin notifikasi browser diperlukan untuk menerima update.');
+                return false;
+            }
+
+            // Get VAPID key
+            const vapidResponse = await fetch('/api/node/push/vapid-public-key');
+            if (!vapidResponse.ok) throw new Error('Failed to get VAPID key');
+            const { publicKey } = await vapidResponse.json();
+
+            // Register service worker
+            const registration = await navigator.serviceWorker.register('/service-worker.js', { scope: '/' });
+            await navigator.serviceWorker.ready;
+
+            // Subscribe
+            const subscription = await registration.pushManager.subscribe({
+                userVisibleOnly: true,
+                applicationServerKey: urlBase64ToUint8Array(publicKey)
+            });
+
+            // Save to backend
+            const response = await fetch('/api/node/push/subscribe', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include',
+                body: JSON.stringify({
+                    endpoint: subscription.endpoint,
+                    keys: {
+                        p256dh: btoa(String.fromCharCode(...new Uint8Array(subscription.getKey('p256dh')))),
+                        auth: btoa(String.fromCharCode(...new Uint8Array(subscription.getKey('auth'))))
+                    }
+                })
+            });
+
+            if (!response.ok) throw new Error('Failed to save subscription');
+            
+            currentSubscription = subscription;
+            return true;
+        } catch (error) {
+            console.error('Error subscribing to push:', error);
+            alert('Gagal mengaktifkan push notification: ' + error.message);
+            return false;
+        }
+    }
+
+    // Unsubscribe from push notifications
+    async function unsubscribeFromPush() {
+        try {
+            if (currentSubscription) {
+                await currentSubscription.unsubscribe();
+                
+                await fetch('/api/node/push/unsubscribe', {
+                    method: 'DELETE',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({ endpoint: currentSubscription.endpoint })
+                });
+                
+                currentSubscription = null;
+            }
+            return true;
+        } catch (error) {
+            console.error('Error unsubscribing:', error);
+            return false;
+        }
+    }
+
+    // Handle form submission
+    notificationForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        const anyEnabled = isAnyNotificationEnabled();
+        
+        // Auto-handle push subscription based on preferences
+        if (anyEnabled && !currentSubscription) {
+            savePrefBtn.disabled = true;
+            savePrefBtn.textContent = 'Mengaktifkan Push...';
+            
+            const subscribed = await subscribeToPush();
+            if (!subscribed) {
+                savePrefBtn.disabled = false;
+                savePrefBtn.textContent = 'Simpan Preferensi';
+                return; // Don't submit if subscription failed
+            }
+        } else if (!anyEnabled && currentSubscription) {
+            // All disabled, unsubscribe
+            await unsubscribeFromPush();
+        }
+        
+        // Submit the form
+        savePrefBtn.textContent = 'Menyimpan...';
+        notificationForm.submit();
+    });
+
+    // Initialize - check current subscription on page load
+    checkCurrentSubscription();
 
 </script>
 

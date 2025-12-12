@@ -163,6 +163,18 @@ class OrderManagementController extends BaseController {
 
             $this->orderModel->approveOrder($orderId);
             
+            // Send push notification to buyer
+            $orderItems = $this->orderModel->getOrderItems($orderId);
+            $productName = !empty($orderItems) ? $orderItems[0]['product_name'] : 'Produk';
+            sendOrderPushNotification(
+                $orderId,
+                $order['buyer_id'],
+                $_SESSION['user_id'],
+                'approved',
+                $productName,
+                $order['total_price']
+            );
+            
             $_SESSION['notification'] = 'Pesanan berhasil disetujui!';
             $_SESSION['notification_type'] = 'success';
             
@@ -224,6 +236,19 @@ class OrderManagementController extends BaseController {
 
             // Commit transaction
             $this->orderModel->db->commit();
+            
+            // Send push notification to buyer
+            $orderItems = $this->orderModel->getOrderItems($orderId);
+            $productName = !empty($orderItems) ? $orderItems[0]['product_name'] : 'Produk';
+            sendOrderPushNotification(
+                $orderId,
+                $order['buyer_id'],
+                $_SESSION['user_id'],
+                'rejected',
+                $productName,
+                $order['total_price'],
+                $rejectReason
+            );
 
             $_SESSION['notification'] = 'Pesanan berhasil ditolak. Balance buyer telah dikembalikan.';
             $_SESSION['notification_type'] = 'success';
@@ -283,6 +308,18 @@ class OrderManagementController extends BaseController {
             }
 
             $this->orderModel->setDelivery($orderId, $deliveryTime);
+            
+            // Send push notification to buyer
+            $orderItems = $this->orderModel->getOrderItems($orderId);
+            $productName = !empty($orderItems) ? $orderItems[0]['product_name'] : 'Produk';
+            sendOrderPushNotification(
+                $orderId,
+                $order['buyer_id'],
+                $_SESSION['user_id'],
+                'on_delivery',
+                $productName,
+                $order['total_price']
+            );
             
             $_SESSION['notification'] = 'Barang berhasil dikirim!';
             $_SESSION['notification_type'] = 'success';

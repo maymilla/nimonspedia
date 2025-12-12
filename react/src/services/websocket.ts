@@ -22,22 +22,31 @@ let socket: Socket | null = null;
 
 // Initialize WebSocket
 export const initializeWebSocket = () => {
-  if (socket) return socket;
+  if (socket) {
+    // If socket exists but is disconnected, reconnect it
+    if (!socket.connected) {
+      socket.connect();
+    }
+    return socket;
+  }
 
+  // In Docker, WebSocket connects through Nginx at /ws
+  // Nginx proxies this to Node.js container
   socket = io('', {
     path: '/ws/socket.io',
     withCredentials: true,
-    autoConnect: false,
+    autoConnect: true, // Changed to true so it connects immediately
+    reconnection: true,
+    reconnectionDelay: 1000,
+    reconnectionAttempts: 5,
     auth: {
+      // Send PHP session ID for authentication
       sessionId: document.cookie.match(/PHPSESSID=([^;]+)/)?.[1]
     },
   });
 
-  console.log("WebSocket PATH CLIENT:", socket.io.opts.path);
-  
-  socket.on("connect", () => {
-    console.log("WebSocket connected with id:", socket?.id);
-    console.log("Socket is connected, ready to emit events");
+  socket.on('connect', () => {
+    console.log('✅ WebSocket connected');
   });
 
   socket.on("disconnect", (reason) => {

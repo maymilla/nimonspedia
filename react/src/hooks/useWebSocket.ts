@@ -8,17 +8,26 @@ export const useWebSocket = () => {
   useEffect(() => {
     const socket = initializeWebSocket();
 
-    const handleConnect = () => setIsConnected(true);
-    const handleDisconnect = () => setIsConnected(false);
+    const handleConnect = () => {
+      console.log('✅ WebSocket connected in useWebSocket');
+      setIsConnected(true);
+    };
+    
+    const handleDisconnect = () => {
+      console.log('❌ WebSocket disconnected in useWebSocket');
+      setIsConnected(false);
+    };
 
     socket.on('connect', handleConnect);
     socket.on('disconnect', handleDisconnect);
 
-    socket.connect();
+    // Set initial connection state
+    setIsConnected(socket.connected);
 
     return () => {
       socket.off('connect', handleConnect);
       socket.off('disconnect', handleDisconnect);
+      // Don't disconnect socket on unmount - keep it alive for other components
     };
   }, []);
 

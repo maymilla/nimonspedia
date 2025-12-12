@@ -1,3 +1,10 @@
+DROP TABLE IF EXISTS User_Feature_Access CASCADE;
+DROP TABLE IF EXISTS Push_Preferences CASCADE;
+DROP TABLE IF EXISTS Push_Subscriptions CASCADE;
+DROP TABLE IF EXISTS Chat_Messages CASCADE;
+DROP TABLE IF EXISTS Chat_Room CASCADE;
+DROP TABLE IF EXISTS Auction_Bids CASCADE;
+DROP TABLE IF EXISTS Auctions CASCADE;
 DROP TABLE IF EXISTS Order_Items CASCADE;
 DROP TABLE IF EXISTS Orders CASCADE;
 DROP TABLE IF EXISTS Category_Item CASCADE;
@@ -189,8 +196,12 @@ CREATE TABLE User_Feature_Access (
     feature_name feature_name_enum NOT NULL,
     is_enabled BOOLEAN NOT NULL DEFAULT TRUE,
     reason TEXT NULL,
-    updated_at TIMESTAMP NOT NULL DEFAULT now()
+    updated_at TIMESTAMP NOT NULL DEFAULT now(),
+    UNIQUE (user_id, feature_name)
 );
+
+-- For global flags (user_id IS NULL)
+CREATE UNIQUE INDEX idx_global_flags ON User_Feature_Access (feature_name) WHERE user_id IS NULL;
 
 -- Create indexes for better performance
 CREATE INDEX idx_user_email ON "User"(email);

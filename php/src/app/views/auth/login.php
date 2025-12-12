@@ -19,11 +19,7 @@
 
         <ul class="auth-input-list">
             <li class="auth-input-item">
-                <input class="auth-input" type="text" id="username" name="username" placeholder="Username" required>
-            </li>
-            
-            <li class="auth-input-item">
-                <input class="auth-input" type="email" id="email" name="email" placeholder="Email" required>
+                <input class="auth-input" type="text" id="identifier" name="identifier" placeholder="Username atau Email" required>
             </li>
             
             <li class="auth-input-item">

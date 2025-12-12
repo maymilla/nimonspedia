@@ -1,16 +1,22 @@
 import jwt from 'jsonwebtoken';
 import redisClient from '../config/redis.js';
 
-// JWT verification for Admin routes
+// JWT verification for Admin routes ONLY
 export const verifyJWT = (req, res, next) => {
-  const token = req.headers.authorization?.split(' ')[1]; // Bearer <token>
+  // Try to get token from Authorization header or cookie
+  let token = req.headers.authorization?.split(' ')[1]; // Bearer <token>
+  
+  if (!token) {
+    // Try to get from cookie
+    token = req.cookies?.auth_token;
+  }
 
   if (!token) {
     return res.status(401).json({ error: 'No token provided' });
   }
 
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET || 'your-secret-key');
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
     req.user = decoded; // Attach user info to request
     next();
   } catch (error) {
@@ -18,7 +24,15 @@ export const verifyJWT = (req, res, next) => {
   }
 };
 
-// Verify PHP session from Redis (for WebSocket authentication)
+// Verify user is ADMIN (use after verifyJWT)
+export const verifyAdminRole = (req, res, next) => {
+  if (req.user.role !== 'ADMIN') {
+    return res.status(403).json({ error: 'Access denied. Admin only.' });
+  }
+  next();
+};
+
+// Verify PHP session from Redis (for WebSocket and Auction APIs)
 export const verifySession = async (sessionId) => {
   try {
     const sessionKey = `PHPREDIS_SESSION:${sessionId}`;
@@ -31,6 +45,12 @@ export const verifySession = async (sessionId) => {
     // Parse PHP session data (simplified - you may need a proper PHP session parser)
     // For now, we assume session data contains user_id and role
     const parsedSession = parsePhpSession(sessionData);
+    
+    // Reject ADMIN from using WebSocket/Auctions
+    if (parsedSession && parsedSession.role === 'ADMIN') {
+      return null;
+    }
+    
     return parsedSession;
   } catch (error) {
     console.error('Session verification error:', error);
