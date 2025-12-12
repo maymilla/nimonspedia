@@ -113,10 +113,12 @@ export const createOrGetChatRoom = async (req, res) => {
     if (!store_id) return res.status(400).json({ error: "store_id is required" });
 
     const storeRes = await pool.query(
-      `SELECT store_id, store_name FROM Store WHERE store_id = $1`,
+      `SELECT store_id, store_name, user_id FROM Store WHERE store_id = $1`,
       [store_id]
     );
     if (!storeRes.rows[0]) return res.status(404).json({ error: "Store not found" });
+
+    const seller_id = storeRes.rows[0].user_id;
 
     await pool.query(
       `INSERT INTO Chat_Room (store_id, buyer_id, last_message_at)
@@ -136,8 +138,9 @@ export const createOrGetChatRoom = async (req, res) => {
 
     const io = getIO();
 
-    io.to(`user:${store_id}`).emit("chat:rooms_refresh");
+    io.to(`user:${seller_id}`).emit("chat:rooms_refresh");
     io.to(`user:${buyer_id}`).emit("chat:rooms_refresh");
+    console.log("[CHAT] refresh emitted to:", `user:${seller_id}`, "buyer:", `user:${buyer_id}`);
 
     res.json({ room: roomRes.rows[0] });
   } catch (err) {

@@ -268,6 +268,7 @@ const ChatPage: React.FC = () => {
   useEffect(() => {
     if (!isConnected) return;
     const off = onRoomsRefresh(() => getChatRooms());
+    console.log("REFRESH CLIENT")
     return off;
   }, [isConnected, onRoomsRefresh, getChatRooms]);
 
