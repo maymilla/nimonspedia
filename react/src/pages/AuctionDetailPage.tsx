@@ -64,28 +64,27 @@ export default function AuctionDetailPage() {
   useEffect(() => {
     if (isConnected && auctionId) {
       // Join auction room
-      socket().emit('auction:join', { auctionId: parseInt(auctionId) });
+      socket.emit('auction:join', { auctionId: parseInt(auctionId) });
 
       // Listen for countdown state when joining
-      socket().on('auction:countdown', handleCountdownUpdate);
+      socket.on('auction:countdown', handleCountdownUpdate);
 
       // Listen for new bids
-      socket().on('auction:bid', handleNewBid);
+      socket.on('auction:bid', handleNewBid);
 
       // Listen for auction end
-      socket().on('auction:ended', handleAuctionEnded);
+      socket.on('auction:ended', handleAuctionEnded);
 
       // Listen for bid success/error
-      socket().on('auction:bid:success', handleBidSuccess);
-      socket().on('auction:bid:error', handleBidError);
-
+      socket.on('auction:bid:success', handleBidSuccess);
+      socket.on('auction:bid:error', handleBidError); 
       return () => {
-        socket().off('auction:countdown', handleCountdownUpdate);
-        socket().off('auction:bid', handleNewBid);
-        socket().off('auction:ended', handleAuctionEnded);
-        socket().off('auction:bid:success', handleBidSuccess);
-        socket().off('auction:bid:error', handleBidError);
-        socket().emit('auction:leave', { auctionId: parseInt(auctionId) });
+        socket.off('auction:countdown', handleCountdownUpdate);
+        socket.off('auction:bid', handleNewBid);
+        socket.off('auction:ended', handleAuctionEnded);
+        socket.off('auction:bid:success', handleBidSuccess);
+        socket.off('auction:bid:error', handleBidError);
+        socket.emit('auction:leave', { auctionId: parseInt(auctionId) });
       };
     }
   }, [isConnected, auctionId]);
@@ -199,7 +198,7 @@ export default function AuctionDetailPage() {
 
     try {
       // Emit bid via WebSocket
-      socket().emit('auction:bid', {
+      socket.emit('auction:bid', {
         auctionId: parseInt(auctionId!),
         bidAmount,
       });
