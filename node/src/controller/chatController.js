@@ -134,6 +134,11 @@ export const createOrGetChatRoom = async (req, res) => {
       [store_id, buyer_id]
     );
 
+    const io = getIO();
+
+    io.to(`user:${store_id}`).emit("chat:rooms_refresh");
+    io.to(`user:${buyer_id}`).emit("chat:rooms_refresh");
+
     res.json({ room: roomRes.rows[0] });
   } catch (err) {
     console.error("Error createOrGetChatRoom:", err);

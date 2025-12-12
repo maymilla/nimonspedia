@@ -176,7 +176,7 @@ const ChatPage: React.FC = () => {
   const {
     isConnected, sendMessage, joinChatRoom, getChatRooms, onChatRooms,
     getMessages, sendTyping, onNewMessage, onChatJoined, onReadUpdate, onTyping,
-    onChatError, onSavedMessages, onSessionUser, sendRead, sendProductMessage
+    onChatError, onSavedMessages, onSessionUser, sendRead, sendProductMessage, onRoomsRefresh
   } = useWebSocket();
 
   const [rooms, setRooms] = useState<ChatRoom[]>([]);
@@ -228,6 +228,29 @@ const ChatPage: React.FC = () => {
   const initialStore = params.get("store_id");
   const initialBuyer = params.get("buyer_id");
 
+  useEffect(() => {
+    if (!isConnected) return;
+    const off = onRoomsRefresh(() => getChatRooms());
+    return off;
+  }, [isConnected, onRoomsRefresh, getChatRooms]);
+
+
+  const bumpRoomPreview = useCallback((storeId: number, buyerId: number, preview: string, ts: string) => {
+    setRooms(prev => {
+      const updated = prev.map(r =>
+        r.store_id === storeId && r.buyer_id === buyerId
+          ? { ...r, last_message_at: ts, last_message_preview: preview }
+          : r
+      );
+      return [...updated].sort((a, b) => {
+        const ta = a.last_message_at ? new Date(a.last_message_at).getTime() : 0;
+        const tb = b.last_message_at ? new Date(b.last_message_at).getTime() : 0;
+        return tb - ta;
+      });
+    });
+  }, []);
+
+
   const openNewChatModal = async () => {
     if (!isBuyer) return;
     setIsNewChatModalOpen(true);
@@ -270,6 +293,8 @@ const ChatPage: React.FC = () => {
       setIsNewChatModalOpen(false);
       setAvailableStores([]);
       openRoom(room);
+      joinChatRoom(room.store_id, room.buyer_id);
+      getMessages(room.store_id, room.buyer_id);
     } catch (e) {
       console.error(e);
       setError((e as Error).message || "Gagal membuat room chat");
@@ -698,6 +723,7 @@ const ChatPage: React.FC = () => {
     scrollToBottom();
 
     sendMessage(selectedRoom.store_id, selectedRoom.buyer_id, input);
+    bumpRoomPreview(selectedRoom.store_id, selectedRoom.buyer_id, input, new Date().toISOString());
     setInput("");
   };
 
@@ -722,8 +748,10 @@ const ChatPage: React.FC = () => {
       setMessages(computeVisibleMessages(newAll, visibleCount));
       return newAll;
     });
-
+    
     sendProductMessage(selectedRoom.store_id, selectedRoom.buyer_id, p.product_id);
+    bumpRoomPreview(selectedRoom.store_id, selectedRoom.buyer_id, input, new Date().toISOString());
+
   };
 
 

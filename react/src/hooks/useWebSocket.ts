@@ -22,6 +22,7 @@ export const useWebSocket = () => {
     socket.on('disconnect', handleDisconnect);
 
     // Set initial connection state
+    // eslint-disable-next-line 
     setIsConnected(socket.connected);
 
     return () => {
@@ -253,5 +254,25 @@ export const useWebSocket = () => {
     []
   );
 
-  return { isConnected, socket, sendMessage, sendProductMessage, joinChatRoom, getChatRooms, onChatRooms, getMessages, sendTyping, onNewMessage, onChatJoined, onReadUpdate, onTyping, onChatError, onSavedMessages, onSessionUser, sendRead  };
+  const onRoomsRefresh = useCallback(
+    (callback: () => void) => {
+      const socket = getSocket();
+
+      const handler = () => {
+        console.log("Received chat:rooms_refresh");
+        callback();
+      };
+
+      socket.on("chat:rooms_refresh", handler);
+
+      return () => {
+        socket.off("chat:rooms_refresh", handler);
+      };
+    },
+    []
+  );
+
+
+  return { isConnected, socket, sendMessage, sendProductMessage, joinChatRoom, getChatRooms, onChatRooms, getMessages, sendTyping, 
+    onNewMessage, onChatJoined, onReadUpdate, onTyping, onChatError, onSavedMessages, onSessionUser, sendRead, onRoomsRefresh  };
 };
