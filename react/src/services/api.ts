@@ -20,7 +20,7 @@ const nodeApi = axios.create({
 
 // Add JWT token to Node.js requests ONLY (for Admin APIs)
 const addAuthToken = (config: any) => {
-  const token = localStorage.getItem('auth_token');
+  const token = localStorage.getItem('adminToken');
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
@@ -36,9 +36,9 @@ const handle401 = (error: any) => {
   if (error.response?.status === 401) {
     // Only clear token if it's from Node.js (admin)
     if (error.config.baseURL?.includes('/api/node')) {
-      localStorage.removeItem('auth_token');
+      localStorage.removeItem('adminToken');
       if (window.location.pathname.startsWith('/admin')) {
-        window.location.href = '/admin'; // Redirect to admin login
+        window.location.href = '/admin/login'; // Redirect to admin login
       }
     } else {
       // PHP session expired - redirect to regular login
