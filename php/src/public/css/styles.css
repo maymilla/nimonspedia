@@ -2906,6 +2906,23 @@ form textarea,
   width: 100%;
 }
 
+.btn-start-chat {
+  background: var(--primary-dark);
+  color: white;
+  border: none;
+  padding: 0.875rem 2rem;
+  font-size: 1rem;
+  font-weight: 600;
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  transition: all 0.2s;
+  width: 100%;
+}
+
 .btn-add-to-cart:hover:not(:disabled) {
   background: var(--primary-dark);
   transform: translateY(-1px);

@@ -1,7 +1,26 @@
-import { io, Socket } from 'socket.io-client';
+import { io, Socket } from "socket.io-client";
+
+export interface ChatRoomBase {
+  store_id: number;
+  buyer_id: number;
+  last_message_at: string | null;
+}
+
+export interface SellerChatRoom extends ChatRoomBase {
+  buyer_name: string;
+  store_name?: never;
+}
+
+export interface BuyerChatRoom extends ChatRoomBase {
+  store_name: string;
+  buyer_name?: never;
+}
+
+export type ChatRoom = SellerChatRoom | BuyerChatRoom;
 
 let socket: Socket | null = null;
 
+// Initialize WebSocket
 export const initializeWebSocket = () => {
   if (socket) {
     // If socket exists but is disconnected, reconnect it
@@ -30,12 +49,12 @@ export const initializeWebSocket = () => {
     console.log('✅ WebSocket connected');
   });
 
-  socket.on('disconnect', () => {
-    console.log('❌ WebSocket disconnected');
+  socket.on("disconnect", (reason) => {
+    console.log("WebSocket disconnected. Reason:", reason);
   });
 
-  socket.on('connect_error', (error) => {
-    console.error('WebSocket connection error:', error);
+  socket.on("connect_error", (error) => {
+    console.error("WebSocket connection error:", error.message);
   });
 
   return socket;
@@ -43,7 +62,7 @@ export const initializeWebSocket = () => {
 
 export const getSocket = () => {
   if (!socket) {
-    throw new Error('WebSocket not initialized. Call initializeWebSocket first.');
+    return initializeWebSocket();
   }
   return socket;
 };

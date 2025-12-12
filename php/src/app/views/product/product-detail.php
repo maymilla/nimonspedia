@@ -105,6 +105,13 @@ $storeLogo = $product['store_logo_url'] ?? '/public/assets/images/owlcat.webp';
               <i class="fas fa-shopping-cart"></i>
               + Keranjang
             </button>
+
+            <a 
+              href="/chat?store_id=<?= (int)$product['store_id'] ?>&buyer_id=<?= (int)$_SESSION['user_id'] ?>"
+              class="btn btn-start-chat"
+            >
+              Start Chat dengan Toko
+            </a>
           </div>
         </form>
         <?php else: ?>

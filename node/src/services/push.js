@@ -158,7 +158,7 @@ export const createNotificationPayload = (type, data) => {
         roomId: data.roomId,
         storeId: data.storeId,
         buyerId: data.buyerId,
-        url: `/chat?room=${data.roomId}`
+        url: `/chat?store_id=${data.storeId}&buyer_id=${data.buyerId}`
       }
     },
     
