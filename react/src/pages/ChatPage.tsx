@@ -90,12 +90,6 @@ const truncate = (text: string | null | undefined, max: number) => {
 
 const currencyIDR = (n: number | null | undefined) => `Rp ${(Number(n || 0)).toLocaleString("id-ID")}`;
 
-const fallbackProductImg =
-  "data:image/svg+xml;utf8," +
-  encodeURIComponent(
-    `<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><rect width='100%' height='100%' fill='#f3f4f6'/><text x='50%' y='50%' font-family='Arial' font-size='14' fill='#9ca3af' text-anchor='middle' dominant-baseline='middle'>No Image</text></svg>`
-  );
-
 const ItemPreviewBubble: React.FC<{ productId: number; align: "left" | "right" }> = ({ productId }) => {
   const [loading, setLoading] = useState(!productCache.has(productId));
   const [error, setError] = useState<string | null>(null);
@@ -152,7 +146,7 @@ const ItemPreviewBubble: React.FC<{ productId: number; align: "left" | "right" }
     );
   }
 
-  const imgSrc = prod.main_image_path || fallbackProductImg;
+  const imgSrc = prod.main_image_path || "default-product.jpg";
 
   return (
     <div style={baseCardStyle}>
@@ -161,7 +155,7 @@ const ItemPreviewBubble: React.FC<{ productId: number; align: "left" | "right" }
           src={imgSrc}
           alt={prod.product_name}
           style={{ width: "100%", height: "100%", objectFit: "cover" }}
-          onError={(e) => { (e.currentTarget as HTMLImageElement).src = fallbackProductImg; }}
+          onError={(e) => { (e.currentTarget as HTMLImageElement).src = "default-product.jpg"; }}
         />
       </div>
       <div style={{ flex: 1, minWidth: 0 }}>
@@ -179,8 +173,8 @@ const ChatPage: React.FC = () => {
   useFeatureFlag("chat_enabled");
 
   const {
-    isConnected, sendMessage, joinChatRoom, getChatRooms, onChatRooms,
-    getMessages, sendTyping, onNewMessage, onChatJoined, onReadUpdate, onTyping,
+    isConnected, sendMessage, joinChatRoom, getChatRooms, onChatRooms, onChatForbidden,
+    getMessages, sendTyping, onNewMessage, onChatJoined, onReadUpdate, onTyping, onRoomUpdate,
     onChatError, onSavedMessages, onSessionUser, sendRead, sendProductMessage, onRoomsRefresh
   } = useWebSocket();
 
@@ -234,8 +228,49 @@ const ChatPage: React.FC = () => {
   const initialBuyer = params.get("buyer_id");
 
   useEffect(() => {
+    const off = onChatForbidden((d) => {
+      alert(d.message);
+      window.history.back(); 
+    });
+    return off;
+  }, [onChatForbidden]);
+
+  useEffect(() => {
+    if (!isConnected || !myUserId) return;
+
+    const off = onRoomUpdate((data) => {
+      setRooms((prev) =>
+        prev.map((room) => {
+          if (
+            room.store_id === data.store_id &&
+            room.buyer_id === data.buyer_id
+          ) {
+            const isActive =
+              selectedRoom &&
+              selectedRoom.store_id === data.store_id &&
+              selectedRoom.buyer_id === data.buyer_id;
+
+            return {
+              ...room,
+              last_message_at: data.last_message_at,
+              last_message_preview: data.last_message_preview,
+              unread_count: isActive
+                ? room.unread_count
+                : (room.unread_count || 0) + 1,
+            };
+          }
+          return room;
+        })
+      );
+    });
+
+    return off;
+  }, [isConnected, myUserId, selectedRoom, onRoomUpdate]);
+
+  useEffect(() => {
     if (!isConnected) return;
     const off = onRoomsRefresh(() => getChatRooms());
+    console.log("REFRESH CLIENT")
     return off;
   }, [isConnected, onRoomsRefresh, getChatRooms]);
 
