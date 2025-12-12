@@ -304,6 +304,7 @@ class ProductManagementController extends BaseController {
         // Convert datetime-local to ISO 8601 format
         $startTime = date('Y-m-d H:i:s', strtotime($startTimeInput));
 
+        $auctionModel = new AuctionModel();
         $auctionModel->createAuction($productId, (int) $startingPrice, (int) $minIncrement, (int) $quantity, $startTime);
 
         // Redirect dengan success message
