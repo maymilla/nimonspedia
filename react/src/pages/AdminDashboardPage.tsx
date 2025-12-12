@@ -43,14 +43,13 @@ export default function AdminDashboardPage() {
 
   const debouncedSearch = useDebounce(searchTerm, 300);
 
-  // ----------- Check auth (optional) -----------
+  // ----------- Check auth -----------
   useEffect(() => {
-    // const token = localStorage.getItem("token")
-    // if (!token) {
-    //   navigate("/admin/login")
-    //   return
-    // }
-    // fetchAdminInfo()
+    const token = localStorage.getItem("adminToken");
+    if (!token) {
+      navigate("/forbidden");
+      return;
+    }
   }, [navigate]);
 
   // Fetch users when search or page changes
@@ -99,7 +98,8 @@ export default function AdminDashboardPage() {
   };
 
   const handleLogout = () => {
-    localStorage.removeItem("token");
+    // Remove admin JWT token and redirect to login
+    localStorage.removeItem("adminToken");
     navigate("/admin/login");
   };
 

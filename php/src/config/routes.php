@@ -40,6 +40,8 @@ class Router {
         $this->post('/api/ordermanagement/approve', 'OrderManagementController@approve');
         $this->post('/api/ordermanagement/reject', 'OrderManagementController@reject');
         $this->post('/api/ordermanagement/setdelivery', 'OrderManagementController@setDelivery');
+        $this->get('/api/features/check', 'FeatureController@checkAccess');
+        $this->get('/api/features/all', 'FeatureController@getAllAccess');
         
         // Authenticated routes (auth required)
         $this->get('/logout', 'AuthController@logout');

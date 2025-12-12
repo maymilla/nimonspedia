@@ -1,6 +1,13 @@
 <?php
 // components/seller-navbar.php
 include __DIR__ . '/../modal/topup-balance.php';
+
+// Initialize feature flag helper
+$featureHelper = new FeatureFlagHelper();
+$userId = $_SESSION['user_id'] ?? null;
+
+// Check feature access
+$chatAccess = $featureHelper->checkFeatureAccess($userId, FeatureFlagHelper::CHAT);
 ?>
 <nav class="navbar">
     <a href="/dashboard" class="logo">
@@ -28,6 +35,12 @@ include __DIR__ . '/../modal/topup-balance.php';
 
         </div>
         <div class="dropdown-menu" id="Dropdown">
+            <?php if ($chatAccess['enabled']): ?>
+                <a href="/chat" class="dropdown-item">
+                    <span>Chat</span>
+                </a>
+            <?php endif; ?>
+
             <a href="/profile" class="dropdown-item">
                 <span>Profile</span>
             </a>
@@ -69,4 +82,3 @@ document.addEventListener('click', function(event) {
 });
 
 </script>
-

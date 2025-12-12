@@ -74,7 +74,7 @@ router.post("/login", async (req, res) => {
 });
 
 // admin.js
-router.get("/users", async (req, res) => {
+router.get("/users", verifyJWT, async (req, res) => {
   try {
     const usersResult = await pool.query(`
       SELECT 
@@ -187,7 +187,7 @@ router.put("/users/:userId/features", verifyJWT, async (req, res) => {
 });
 
 // Get global feature flags
-router.get("/features/global", async (req, res) => {
+router.get("/features/global", verifyJWT, async (req, res) => {
   try {
     // Query to get all global feature flags
     // We'll use a convention: user_id IS NULL represents global flags
@@ -222,7 +222,7 @@ router.get("/features/global", async (req, res) => {
 });
 
 // Update global feature flags (protected)
-router.put("/features/global", async (req, res) => {
+router.put("/features/global", verifyJWT, async (req, res) => {
   const { auctionEnabled, chatEnabled, checkoutEnabled, reasons } = req.body;
 
   // Validation

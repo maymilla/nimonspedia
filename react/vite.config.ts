@@ -14,6 +14,7 @@ export default defineConfig({
       },
       '/ws': {
         target: 'http://nginx:80',
+        // target: 'http://localhost:8080',
         ws: true,
       }
     }
