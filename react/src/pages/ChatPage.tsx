@@ -994,7 +994,7 @@ const ChatPage: React.FC = () => {
                     padding: "8px 14px",
                     borderRadius: "6px",
                     border: "none",
-                    background: "#4a63ff",
+                    background: "#2bad5fff",
                     color: "#fff",
                     fontSize: "13px",
                     cursor: "pointer",
@@ -1027,7 +1027,7 @@ const ChatPage: React.FC = () => {
                     borderRadius: "8px",
                     background: isActive ? "#e8ecff" : "#f9f9f9",
                     cursor: "pointer",
-                    border: isActive ? "1px solid #4a63ff" : "1px solid #ddd",
+                    border: isActive ? "1px solid #2bad5fff" : "1px solid #ddd",
                     transition: "background 0.2s, border 0.2s",
                   }}
                 >
