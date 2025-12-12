@@ -51,7 +51,8 @@ export const uploadChatImage = async (req, res) => {
       message: saved.message_type === 'image' ? '📷 Mengirim gambar' : saved.content,
       roomId: `${saved.store_id}:${saved.buyer_id}`,
       storeId: saved.store_id,
-      buyerId: saved.buyer_id
+      buyerId: saved.buyer_id,
+      messageId: new Date().toISOString(),
     });
 
     sendPushNotification(receiverId, payload, 'chat')

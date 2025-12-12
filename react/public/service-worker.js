@@ -42,6 +42,8 @@ self.addEventListener('push', (event) => {
     data: data.data || {},
     vibrate: [200, 100, 200],
     requireInteraction: false,
+    renotify: true,
+    silent:false,
     actions: data.actions || []
   };
 
