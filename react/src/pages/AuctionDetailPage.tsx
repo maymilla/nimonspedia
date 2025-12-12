@@ -65,6 +65,29 @@ export default function AuctionDetailPage() {
     }
   }, [auctionId]);
 
+  // Auto-sync countdown every 30 seconds to prevent drift
+  useEffect(() => {
+    if (!auctionId || auction?.status !== 'active') return;
+
+    const syncInterval = setInterval(async () => {
+      try {
+        const response = await api.auctions.getById(Number(auctionId));
+        const auctionData = response.data.auction;
+        
+        // Only update current price if it changed (avoid unnecessary re-renders)
+        if (auctionData.current_price !== auction?.current_price) {
+          setAuction(prev => prev ? { ...prev, current_price: auctionData.current_price } : null);
+        }
+        
+        console.log('🔄 Countdown synced with server');
+      } catch (error) {
+        console.error('Error syncing countdown:', error);
+      }
+    }, 30000); // 30 seconds
+
+    return () => clearInterval(syncInterval);
+  }, [auctionId, auction?.status, auction?.current_price]);
+
   useEffect(() => {
     if (isConnected && auctionId) {
       // Join auction room

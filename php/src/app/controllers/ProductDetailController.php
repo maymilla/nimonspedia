@@ -27,9 +27,14 @@ class ProductDetailController extends BaseController {
             ? '/public/assets/images/stores/' . $product['store_logo_path']
             : '/public/assets/images/owlcat.webp';
         
+        // Check if product has active or scheduled auction
+        $auctionModel = new AuctionModel();
+        $auction = $auctionModel->getActiveOrScheduledAuctionByProductId($id);
+        
         $this->render('product/product-detail', [
             'title' => escape($product['product_name']) . ' - Nimonspedia',
             'product' => $product,
+            'auction' => $auction,
             'hideNavbar' => false
         ]);
     }

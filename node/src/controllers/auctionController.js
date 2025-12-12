@@ -5,11 +5,11 @@ import { sendPushNotification, createNotificationPayload } from '../services/pus
 // Store auction timeouts for 15-second countdown
 const auctionTimeouts = new Map();
 
-// Get auctions list with pagination and search
+// Get auctions list with cursor-based pagination and search
 export const getAuctions = async (req, res) => {
   try {
-    const { status = 'active', search = '', page = 1, limit = 12 } = req.query;
-    const offset = (parseInt(page) - 1) * parseInt(limit);
+    const { status = 'active', search = '', cursor, limit = 12 } = req.query;
+    const limitInt = parseInt(limit) + 1; // Fetch one extra to determine if there's a next page
 
     let query = `
       SELECT 
@@ -23,6 +23,7 @@ export const getAuctions = async (req, res) => {
         a.starting_price,
         a.start_time,
         a.status,
+        a.created_at,
         COUNT(DISTINCT ab.bidder_id) as bidders_count
       FROM Auctions a
       JOIN Product p ON a.product_id = p.product_id
@@ -34,51 +35,38 @@ export const getAuctions = async (req, res) => {
 
     const params = [status];
 
+    // Add cursor condition for pagination
+    if (cursor) {
+      query += ` AND a.auction_id > $${params.length + 1}`;
+      params.push(parseInt(cursor));
+    }
+
     if (search) {
       query += ` AND (p.product_name ILIKE $${params.length + 1} OR s.store_name ILIKE $${params.length + 1})`;
       params.push(`%${search}%`);
     }
 
     query += `
-      GROUP BY a.auction_id, p.product_id, p.product_name, p.main_image_path, s.store_id, s.store_name
-      ORDER BY 
-        CASE 
-          WHEN a.status = 'scheduled' THEN a.start_time 
-          ELSE a.created_at 
-        END ASC
-      LIMIT $${params.length + 1} OFFSET $${params.length + 2}
+      GROUP BY a.auction_id, p.product_id, p.product_name, p.main_image_path, s.store_id, s.store_name, a.created_at
+      ORDER BY a.auction_id ASC
+      LIMIT $${params.length + 1}
     `;
 
-    params.push(parseInt(limit), offset);
+    params.push(limitInt);
 
     const result = await pool.query(query, params);
-
-    // Get total count
-    let countQuery = `
-      SELECT COUNT(*) as total
-      FROM Auctions a
-      JOIN Product p ON a.product_id = p.product_id
-      JOIN Store s ON p.store_id = s.store_id
-      WHERE a.status = $1
-        AND p.deleted_at IS NULL
-    `;
-
-    const countParams = [status];
-
-    if (search) {
-      countQuery += ` AND (p.product_name ILIKE $2 OR s.store_name ILIKE $2)`;
-      countParams.push(`%${search}%`);
-    }
-
-    const countResult = await pool.query(countQuery, countParams);
-    const totalItems = parseInt(countResult.rows[0].total);
-    const totalPages = Math.ceil(totalItems / parseInt(limit));
+    
+    // Check if there are more results
+    const hasMore = result.rows.length > parseInt(limit);
+    const auctions = hasMore ? result.rows.slice(0, -1) : result.rows;
+    
+    // Get next cursor from the last item
+    const nextCursor = auctions.length > 0 ? auctions[auctions.length - 1].auction_id : null;
 
     res.json({
-      auctions: result.rows,
-      totalPages,
-      currentPage: parseInt(page),
-      totalItems,
+      auctions,
+      next_cursor: hasMore ? nextCursor : null,
+      has_more: hasMore,
     });
   } catch (error) {
     console.error('Error fetching auctions:', error);

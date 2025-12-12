@@ -112,6 +112,16 @@ $storeLogo = $product['store_logo_url'] ?? '/public/assets/images/owlcat.webp';
             >
               Start Chat dengan Toko
             </a>
+
+            <?php if (isset($auction) && $auction): ?>
+            <a 
+              href="/auction/<?= (int)$auction['auction_id'] ?>"
+              class="btn btn-go-to-auction"
+            >
+              <i class="fas fa-gavel"></i>
+              Pergi ke Lelang
+            </a>
+            <?php endif; ?>
           </div>
         </form>
         <?php else: ?>

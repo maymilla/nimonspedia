@@ -2,6 +2,7 @@
 import AuctionCard from '../components/auction/AuctionCard';
 import useDebounce from '../hooks/useDebounce';
 import { useFeatureFlag } from '../hooks/useFeatureFlag';
+import { useWebSocket } from '../hooks/useWebSocket';
 import api from '../services/api';
 
 interface Auction {
@@ -26,19 +27,47 @@ export default function AuctionListPage() {
   // cek feature flag auction enabled
   useFeatureFlag('auction_enabled');
 
+  const { socket, isConnected } = useWebSocket();
+
   const [activeTab, setActiveTab] = useState<TabType>('active');
   const [auctions, setAuctions] = useState<Auction[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
-  const [currentPage, setCurrentPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
+  const [cursor, setCursor] = useState<number | null>(null);
+  const [cursorHistory, setCursorHistory] = useState<(number | null)[]>([null]); // Stack of previous cursors
+  const [hasMore, setHasMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const debouncedSearch = useDebounce(searchQuery, 300);
 
   useEffect(() => {
     fetchAuctions();
-  }, [activeTab, debouncedSearch, currentPage]);
+  }, [activeTab, debouncedSearch, cursor]);
+
+  // Listen for auction status changes via WebSocket
+  useEffect(() => {
+    if (!isConnected) return;
+
+    const handleAuctionStarted = (data: any) => {
+      console.log('🚀 Auction started:', data);
+      
+      // If we're on the scheduled tab and an auction just started, refresh
+      if (activeTab === 'scheduled') {
+        fetchAuctions();
+      }
+      
+      // If we're on the active tab and an auction just started, add it
+      if (activeTab === 'active') {
+        fetchAuctions();
+      }
+    };
+
+    socket.on('auction:started', handleAuctionStarted);
+
+    return () => {
+      socket.off('auction:started', handleAuctionStarted);
+    };
+  }, [isConnected, activeTab, socket]);
 
   const fetchAuctions = async () => {
     setIsLoading(true);
@@ -48,12 +77,12 @@ export default function AuctionListPage() {
       const response = await api.auctions.getAll({
         status: activeTab,
         search: debouncedSearch,
-        page: currentPage,
+        cursor: cursor || undefined,
         limit: 12,
       });
 
       setAuctions(response.data.auctions || []);
-      setTotalPages(response.data.totalPages || 1);
+      setHasMore(response.data.has_more || false);
       
     } catch (err: any) {
       console.error('Error fetching auctions:', err);
@@ -66,84 +95,40 @@ export default function AuctionListPage() {
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchQuery(e.target.value);
-    setCurrentPage(1); // Reset to first page on new search
+    setCursor(null);
+    setCursorHistory([null]); // Reset history on new search
   };
 
   const handleTabChange = (tab: TabType) => {
     setActiveTab(tab);
-    setCurrentPage(1);
+    setCursor(null);
+    setCursorHistory([null]);
     setSearchQuery('');
   };
 
-  const handlePageChange = (page: number) => {
-    setCurrentPage(page);
+  const handleNextPage = () => {
+    if (!hasMore || isLoading) return;
+    
+    // Get next_cursor from the last auction
+    const nextCursor = auctions.length > 0 ? auctions[auctions.length - 1].auction_id : null;
+    
+    // Save current cursor to history before moving forward
+    setCursorHistory(prev => [...prev, cursor]);
+    setCursor(nextCursor);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const renderPagination = () => {
-    const pages = [];
-    const maxVisible = 5;
-    let startPage = Math.max(1, currentPage - Math.floor(maxVisible / 2));
-    let endPage = Math.min(totalPages, startPage + maxVisible - 1);
-
-    if (endPage - startPage < maxVisible - 1) {
-      startPage = Math.max(1, endPage - maxVisible + 1);
-    }
-
-    for (let i = startPage; i <= endPage; i++) {
-      pages.push(
-        <button
-          key={i}
-          onClick={() => handlePageChange(i)}
-          className={`px-3 py-1 rounded ${
-            i === currentPage
-              ? 'bg-green-600 text-white'
-              : 'bg-white text-gray-700 border hover:bg-gray-50'
-          }`}
-        >
-          {i}
-        </button>
-      );
-    }
-
-    return (
-      <div className="flex justify-center items-center gap-2 mt-8">
-        <button
-          onClick={() => handlePageChange(currentPage - 1)}
-          disabled={currentPage === 1}
-          className="px-3 py-1 rounded border bg-white disabled:opacity-50 disabled:cursor-not-allowed"
-        >
-          ← Prev
-        </button>
-        {startPage > 1 && (
-          <>
-            <button onClick={() => handlePageChange(1)} className="px-3 py-1 rounded border bg-white">
-              1
-            </button>
-            {startPage > 2 && <span className="px-2">...</span>}
-          </>
-        )}
-        {pages}
-        {endPage < totalPages && (
-          <>
-            {endPage < totalPages - 1 && <span className="px-2">...</span>}
-            <button
-              onClick={() => handlePageChange(totalPages)}
-              className="px-3 py-1 rounded border bg-white"
-            >
-              {totalPages}
-            </button>
-          </>
-        )}
-        <button
-          onClick={() => handlePageChange(currentPage + 1)}
-          disabled={currentPage === totalPages}
-          className="px-3 py-1 rounded border bg-white disabled:opacity-50 disabled:cursor-not-allowed"
-        >
-          Next →
-        </button>
-      </div>
-    );
+  const handlePrevPage = () => {
+    if (cursorHistory.length <= 1 || isLoading) return;
+    
+    // Pop the last cursor from history
+    const newHistory = [...cursorHistory];
+    newHistory.pop();
+    const prevCursor = newHistory[newHistory.length - 1];
+    
+    setCursorHistory(newHistory);
+    setCursor(prevCursor);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (
@@ -253,7 +238,27 @@ export default function AuctionListPage() {
           </div>
 
           {/* Pagination */}
-          {renderPagination()}
+          <div className="flex justify-center items-center gap-4 mt-8">
+            <button
+              onClick={handlePrevPage}
+              disabled={cursorHistory.length <= 1 || isLoading}
+              className="px-4 py-2 rounded border bg-white text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              ← Previous
+            </button>
+            
+            <span className="text-gray-600">
+              Page {cursorHistory.length}
+            </span>
+            
+            <button
+              onClick={handleNextPage}
+              disabled={!hasMore || isLoading}
+              className="px-4 py-2 rounded border bg-white text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              Next →
+            </button>
+          </div>
         </>
       )}
     </div>
