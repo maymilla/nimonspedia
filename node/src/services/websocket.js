@@ -468,7 +468,7 @@ export const initializeWebSocket = (server) => {
 
     socket.on('chat:typing', ({store_id, buyer_id, isTyping}) => {
       const room = `chat:${store_id}:${buyer_id}`;
-      socket.to(room).emit("chat:typing", { userId: socket.userId, isTyping });
+      socket.to(room).emit("chat:typing", { userId: socket.userId, isTyping, store_id, buyer_id });
     });
 
     socket.on('chat:joined', ({store_id, buyer_id}) => {

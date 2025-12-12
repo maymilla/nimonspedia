@@ -509,9 +509,12 @@ const ChatPage: React.FC = () => {
         created_at: data.created_at || new Date().toISOString(),
       };
 
-      setAllMessages((prevAll) => [...prevAll, newMsg]);
+      const isActiveRoom = !!selectedRoom && selectedRoom.store_id === newMsg.store_id && selectedRoom.buyer_id === newMsg.buyer_id;
 
-      setMessages((prevMsgs) => [...prevMsgs, newMsg]);
+      if (isActiveRoom) {
+        setAllMessages((prev) => [...prev, newMsg]);
+        setMessages((prev) => [...prev, newMsg]);
+      }
 
       setRooms((prevRooms) => {
         const updated = prevRooms.map((room) => {
@@ -545,14 +548,19 @@ const ChatPage: React.FC = () => {
         });
       });
     },
-    [myUserId, selectedRoom]  
+    [selectedRoom]  
   );
 
 
   const handleTyping = useCallback(
-    (data: { userId: number; isTyping: boolean }) => {
-      console.log("Typing indicator:", data);
+    (data: { userId: number; isTyping: boolean; store_id: number; buyer_id: number }) => {
       if (!selectedRoom) return;
+
+      const isActiveRoom =
+        selectedRoom.store_id === Number(data.store_id) &&
+        selectedRoom.buyer_id === Number(data.buyer_id);
+
+      if (!isActiveRoom) return;
 
       const otherName =
         selectedRoom.store_name || selectedRoom.buyer_name || "Pengguna";

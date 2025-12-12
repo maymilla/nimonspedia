@@ -224,12 +224,18 @@ export const useWebSocket = () => {
   );
 
 
-  const onTyping = useCallback( (callback: (data: { userId: number; isTyping: boolean }) => void) => {
+  const onTyping = useCallback(
+    (callback: (data: { userId: number; isTyping: boolean; store_id: number; buyer_id: number }) => void) => {
       const socket = getSocket();
-      socket.on("chat:typing", callback);
+
+      const handler = (data: { userId: number; isTyping: boolean; store_id: number; buyer_id: number }) => {
+        callback(data);
+      };
+
+      socket.on("chat:typing", handler);
 
       return () => {
-        socket.off("chat:typing", callback);
+        socket.off("chat:typing", handler);
       };
     },
     []
