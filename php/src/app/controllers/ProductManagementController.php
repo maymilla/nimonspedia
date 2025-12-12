@@ -40,26 +40,14 @@ class ProductManagementController extends BaseController {
         // $products = $this->productModel->getProductsByStoreIdWithSortAndFilter($store_id, $offset, $orderBy, $filterby);
         $products = $this->productModel->getProductsByStoreIdWithSortAndFilterAndKeyword($store_id, $offset, $orderBy, $filterby, $keyword);
 
-        // Fetch auction data
-        $auctionPage = $_GET['auction_page'] ?? 1;
-        $auctionSortBy = $_GET['auction_sortby'] ?? 'Start Time Terbaru';
-        $auctionFilterBy = $_GET['auction_filterby'] ?? 'All';
-        $auctionKeyword = $_GET['auction_keyword'] ?? '';
-        $auctionOffset = ($auctionPage - 1) * $limit;
+        // Check which products are in active/scheduled auctions
+        foreach ($products as &$product) {
+            $auction = $this->auctionModel->getActiveOrScheduledAuctionByProductId($product['product_id']);
+            $product['in_auction'] = !empty($auction);
+        }
 
-        // Auction sort options
-        $auctionSortOptions = [
-            'Start Time Terbaru' => 'a.start_time DESC',
-            'Start Time Terlama' => 'a.start_time ASC',
-            'Starting Price Terendah' => 'a.starting_price ASC',
-            'Starting Price Tertinggi' => 'a.starting_price DESC',
-            'Current Price Terendah' => 'a.current_price ASC',
-            'Current Price Tertinggi' => 'a.current_price DESC'
-        ];
-        $auctionOrderBy = $auctionSortOptions[$auctionSortBy] ?? 'a.start_time DESC';
-
-        $auctionCount = $this->auctionModel->countAuctionsByStoreId($store_id, $auctionFilterBy, $auctionKeyword);
-        $auctions = $this->auctionModel->getAuctionsByStoreId($store_id, $auctionOffset, $auctionOrderBy, $auctionFilterBy, $auctionKeyword);
+        // Fetch active/scheduled auction (only one)
+        $currentAuction = $this->auctionModel->getActiveOrScheduledAuctionByStoreId($store_id);
 
         $this->render('components/productManagement', [
             'title' => 'Product Management - Nimonspedia',
@@ -70,12 +58,7 @@ class ProductManagementController extends BaseController {
             'sortby' => $sortby,
             'filterby' => $filterby,
             'keyword' => $keyword,
-            'auctions' => $auctions,
-            'auctionCount' => $auctionCount,
-            'auctionPage' => $auctionPage,
-            'auctionSortBy' => $auctionSortBy,
-            'auctionFilterBy' => $auctionFilterBy,
-            'auctionKeyword' => $auctionKeyword
+            'currentAuction' => $currentAuction
         ]);
     }
 
@@ -87,6 +70,14 @@ class ProductManagementController extends BaseController {
         // echo "</pre>";
 
         if ($productid !== null && is_numeric($productid)) {
+            // Check if product is in an active/scheduled auction
+            $auction = $this->auctionModel->getActiveOrScheduledAuctionByProductId($productid);
+            if ($auction) {
+                $_SESSION['notification'] = 'Tidak dapat menghapus produk yang sedang dilelang!';
+                $_SESSION['notification_type'] = 'error';
+                $this->redirect('/productmanagement');
+                exit();
+            }
 
             $this->productModel->softDeleteProductById($productid);
         }
@@ -122,6 +113,12 @@ class ProductManagementController extends BaseController {
         $count = $this->productModel->countProductsByStoreIdWithFilter($store_id, $filterby);
         $products = $this->productModel->getProductsByStoreIdWithSortAndFilterAndKeyword($store_id, $offset, $orderBy, $filterby, $keyword);
 
+        // Check which products are in active/scheduled auctions
+        foreach ($products as &$product) {
+            $auction = $this->auctionModel->getActiveOrScheduledAuctionByProductId($product['product_id']);
+            $product['in_auction'] = !empty($auction);
+        }
+
         // Generate HTML for table rows
         $html = '';
         if (empty($products)) {
@@ -130,6 +127,7 @@ class ProductManagementController extends BaseController {
             foreach ($products as $item) {
                 $priceFormatted = "Rp" . number_format($item['price'], 0, ',', '.');
                 $productId = $item['product_id'];
+                $inAuction = $item['in_auction'] ?? false;
                 
                 $status = '';
                 switch ($item['stock']) {
@@ -144,23 +142,41 @@ class ProductManagementController extends BaseController {
                         break;
                 }
                 
+                // Add product name with auction badge if in auction
+                $productNameDisplay = $item['product_name'];
+                if ($inAuction) {
+                    $productNameDisplay .= " <span class='pm-status-in-auction'>DALAM LELANG</span>";
+                }
+                
+                $editDisabled = $inAuction ? "disabled style='opacity: 0.5; cursor: not-allowed;'" : "";
+                $deleteDisabled = $inAuction ? "disabled style='opacity: 0.5; cursor: not-allowed;'" : "";
+                $auctionDisabled = $inAuction ? "disabled style='opacity: 0.5; cursor: not-allowed;'" : "";
+                
                 $html .= "<tr>";
                 $html .= "<td><img src='/public/assets/images/products/{$item['main_image_path']}' alt='thumb' width='60' height='60'></td>";
-                $html .= "<td>{$item['product_name']}</td>";
+                $html .= "<td>{$productNameDisplay}</td>";
                 $html .= "<td>{$item['category_name']}</td>";
                 $html .= "<td>{$priceFormatted}</td>";
                 $html .= "<td>{$item['stock']}</td>";
                 $html .= "<td>{$status}</td>";
-                $html .= "<td class='pm-actions'>
-                            <form action='/seller/products/{$productId}/edit' method='GET' class='pm-button-edit'>
+                $html .= "<td class='pm-actions'>";
+                
+                if ($inAuction) {
+                    $html .= "<button type='button' class='pm-action-btn pm-action-edit' {$editDisabled}>Ubah</button>";
+                    $html .= "<button type='button' class='pm-action-btn pm-action-auction' {$auctionDisabled}>Lelang</button>";
+                    $html .= "<button type='button' class='pm-action-btn pm-action-delete' {$deleteDisabled}>Hapus</button>";
+                } else {
+                    $html .= "<form action='/seller/products/{$productId}/edit' method='GET' class='pm-button-edit'>
                                 <button type='submit' class='pm-action-btn pm-action-edit'>Ubah</button>
-                            </form>
-                            <button type='button' class='pm-action-btn pm-action-auction' onclick='openAuctionModal({$productId}, &quot;{$item['product_name']}&quot;, {$item['price']})'>Lelang</button>
-                            <form action='/productmanagement/delete' method='POST' class='pm-button-delete pm-delete-form'>
+                              </form>";
+                    $html .= "<button type='button' class='pm-action-btn pm-action-auction' onclick='openAuctionModal({$productId}, &quot;{$item['product_name']}&quot;, {$item['price']})'>Lelang</button>";
+                    $html .= "<form action='/productmanagement/delete' method='POST' class='pm-button-delete pm-delete-form'>
                                 <input type='hidden' name='product_id' value='{$productId}'/>
                                 <button type='button' class='pm-action-btn pm-action-delete pm-delete-trigger'>Hapus</button>
-                            </form>
-                            </td>";
+                              </form>";
+                }
+                
+                $html .= "</td>";
                 $html .= "</tr>";
             }
         }
@@ -275,20 +291,11 @@ class ProductManagementController extends BaseController {
             exit();
         }
 
-        // Check if seller already has an active auction
-        $productModel = new ProductModel();
-        $product = $productModel->getProductById($productId);
-        
-        if (!$product) {
-            $_SESSION['notification'] = 'Produk tidak ditemukan!';
-            $_SESSION['notification_type'] = 'error';
-            $this->redirect('/productmanagement');
-            exit();
-        }
-
-        $auctionModel = new AuctionModel();
-        if ($auctionModel->hasActiveAuctionByStoreId($product['store_id'])) {
-            $_SESSION['notification'] = 'Anda sudah memiliki lelang aktif! Hanya 1 lelang aktif diperbolehkan per toko.';
+        // Check if seller already has an active/scheduled auction
+        $store_id = $_SESSION['store_id'];
+        $existingAuction = $this->auctionModel->getActiveOrScheduledAuctionByStoreId($store_id);
+        if ($existingAuction) {
+            $_SESSION['notification'] = 'Anda sudah memiliki lelang aktif/dijadwalkan. Tunggu hingga selesai untuk membuat lelang baru.';
             $_SESSION['notification_type'] = 'error';
             $this->redirect('/productmanagement');
             exit();

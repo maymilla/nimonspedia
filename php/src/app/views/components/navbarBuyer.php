@@ -14,14 +14,6 @@ $auctionAccess = $featureHelper->checkFeatureAccess($userId, FeatureFlagHelper::
     <a href="/products" class="logo">
         <span>Nimonspedia</span>
     </a>
-    <form action="search.php" method="GET" class="search-bar">
-        <input 
-            type="text" 
-            name="search"
-            class="search-input"
-            placeholder="Cari produk, toko, atau kategori..."
-        />
-    </form>
 
     <a href="/shoppingcart" class="cart-icon" title="Shopping Cart">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">

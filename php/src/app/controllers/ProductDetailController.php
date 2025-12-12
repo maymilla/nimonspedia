@@ -29,7 +29,7 @@ class ProductDetailController extends BaseController {
         
         // Check if product has active or scheduled auction
         $auctionModel = new AuctionModel();
-        $auction = $auctionModel->getActiveAuctionByProductId($id);
+        $auction = $auctionModel->getActiveOrScheduledAuctionByProductId($id);
         
         $this->render('product/product-detail', [
             'title' => escape($product['product_name']) . ' - Nimonspedia',
