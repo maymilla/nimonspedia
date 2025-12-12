@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useWebSocket } from "../hooks/useWebSocket";
 import { useFeatureFlag } from "../hooks/useFeatureFlag";
+import { useNavigate } from "react-router-dom";
+
 import "../App.css";
 
 export interface ChatRoomBase {
@@ -171,6 +173,7 @@ const ChatPage: React.FC = () => {
 
   // cek feature flag chat aktif apa nggak
   useFeatureFlag("chat_enabled");
+  const navigate = useNavigate();
 
   const {
     isConnected, sendMessage, joinChatRoom, getChatRooms, onChatRooms, onChatForbidden,
@@ -933,11 +936,25 @@ const ChatPage: React.FC = () => {
         <div
           style={{
             display: "flex",
-            justifyContent: "space-between",
+            justifyContent: "left",
             alignItems: "center",
             marginBottom: "10px",
           }}
         >
+          <button
+            type="button"
+            onClick={() => navigate(-1)}
+            style={{
+              border: "none",
+              background: "transparent",
+              color: "#176b39ff",
+              fontSize: 22,
+              cursor: "pointer",
+            }}
+          >
+            ←
+          </button>
+
           <h3 style={{ margin: 0, color: "black" }}>Chat</h3>
           {isBuyer && (
             <button
