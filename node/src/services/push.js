@@ -152,7 +152,7 @@ export const createNotificationPayload = (type, data) => {
       body: data.message,
       icon: '/icon-192.png',
       badge: '/badge-72.png',
-      tag: `chat-${data.roomId}`,
+      tag: `chat-${data.roomId}-${data.messageId}`,
       data: {
         type: 'chat',
         roomId: data.roomId,

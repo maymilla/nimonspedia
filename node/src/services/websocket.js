@@ -67,9 +67,57 @@ export const initializeWebSocket = (server) => {
     }
   });
 
-  io.on('connection', (socket) => {
+  const getFeatureAccess = async (userId, featureName) => {
+    const result = await pool.query(
+      `
+      SELECT user_id, is_enabled, reason
+      FROM User_Feature_Access
+      WHERE feature_name = $1
+        AND (user_id = $2 OR user_id IS NULL)
+      ORDER BY (user_id IS NULL) ASC, updated_at DESC
+      LIMIT 1
+      `,
+      [featureName, userId]
+    );
+
+    if (result.rows.length === 0) {
+      return { enabled: true, reason: null, source: "default" };
+    }
+
+    const row = result.rows[0];
+    return {
+      enabled: !!row.is_enabled,
+      reason: row.reason || null,
+      source: row.user_id ? "user" : "global",
+    };
+  };
+
+  const ensureChatAllowed = (socket) => {
+    if (socket.canChat === false) {
+      socket.emit("chat:forbidden", {
+        message: "Anda tidak memiliki hak untuk chat.",
+        reason: socket.chatBlockReason,
+      });
+      return false;
+    }
+    return true;
+  };
+
+  io.on('connection', async (socket) => {
     console.log(` User connected: ${socket.userId} (${socket.userRole})`);
     console.log("[WS] Connected on namespace:", socket.nsp.name);
+
+    const chatAccess = await getFeatureAccess(socket.userId, "chat_enabled");
+    socket.canChat = chatAccess.enabled;
+    socket.chatBlockReason = chatAccess.reason;
+
+    if (!chatAccess.enabled) {
+      socket.emit("chat:forbidden", {
+        message: "Anda tidak memiliki hak untuk chat.",
+        reason: chatAccess.reason,
+      });
+      return; 
+    }
 
     socket.emit("session:user", { userId: socket.userId, role: socket.userRole });
 
@@ -119,6 +167,7 @@ export const initializeWebSocket = (server) => {
     });
 
     socket.on("chat:get_rooms", async () => {
+      if (!ensureChatAllowed(socket)) return;
       console.log(`\n[WS SERVER] === CHAT:GET_ROOMS EVENT ===`);
       console.log(`[WS SERVER] Requested by User ID: ${socket.userId}`);
       console.log(`[WS SERVER] Role: ${socket.userRole}`);
@@ -187,12 +236,14 @@ export const initializeWebSocket = (server) => {
     });
 
     socket.on("chat:join", ({ store_id, buyer_id }) => {  
+      if (!ensureChatAllowed(socket)) return;
       const room = `chat:${store_id}:${buyer_id}`;
       socket.join(room);
       console.log(`[WS] User ${socket.userId} JOINED room ${room}`);
     });
 
     socket.on("chat:get_messages", async ({ store_id, buyer_id }) => {
+      if (!ensureChatAllowed(socket)) return;
       console.log("\n[WS] === chat:get_messages RECEIVED ===");
       console.log("[WS] From user:", socket.userId, "role:", socket.userRole);
       console.log("[WS] Payload:", { store_id, buyer_id });
@@ -241,6 +292,7 @@ export const initializeWebSocket = (server) => {
     });
 
     socket.on("chat:message", async ({ store_id, buyer_id, message, message_type, product_id }) => {
+      if (!ensureChatAllowed(socket)) return;
       console.log("\n[WS] === chat:new_message RECEIVED ===");
       console.log("[WS] From user:", socket.userId, "role:", socket.userRole);
       console.log("[WS] Payload:", { store_id, buyer_id, message, message_type, product_id });
@@ -334,6 +386,7 @@ export const initializeWebSocket = (server) => {
           buyer_id: insertedMessage.buyer_id,
           sender_id: insertedMessage.sender_id,
           message_type: insertedMessage.message_type,
+          product_id: insertedMessage.product_id,
           content: insertedMessage.content,
           created_at: insertedMessage.created_at,
         });
@@ -354,6 +407,25 @@ export const initializeWebSocket = (server) => {
         const sellerId = sellerResult.rows[0].user_id;
 
         const receiverId = socket.userId === buyer_id ? sellerId : buyer_id;
+
+        let preview;
+        switch (insertedMessage.message_type) {
+          case "image":
+            preview = "📷 Gambar";
+            break;
+          case "item_preview":
+            preview = "🛒 Produk";
+            break;
+          default:
+            preview = insertedMessage.content.length > 50 ? insertedMessage.content.slice(0, 50) + "…" : insertedMessage.content;
+        }
+
+        io.to(`user:${receiverId}`).emit("chat:room_update", {
+          store_id,
+          buyer_id,
+          last_message_at: insertedMessage.created_at,
+          last_message_preview: preview,
+        });
 
         const senderRes = await pool.query(
           `SELECT name FROM "User" WHERE user_id = $1`,

@@ -91,8 +91,7 @@ export const useWebSocket = () => {
     socket.emit("chat:get_messages", { store_id, buyer_id });
   }, []);
 
-  const sendMessage = useCallback(
-    (store_id: number, buyer_id: number, message: string) => {
+  const sendMessage = useCallback((store_id: number, buyer_id: number, message: string) => {
       const socket = getSocket();
       if (!socket.connected) {
         console.error("Cannot send message: socket not connected");
@@ -110,8 +109,7 @@ export const useWebSocket = () => {
     []
   );
 
-  const sendProductMessage = useCallback(
-  (store_id: number, buyer_id: number, product_id: number) => {
+  const sendProductMessage = useCallback((store_id: number, buyer_id: number, product_id: number) => {
     const socket = getSocket();
     if (!socket.connected) {
       console.error("Cannot send product message: socket not connected");
@@ -133,8 +131,7 @@ export const useWebSocket = () => {
 );
 
 
-  const sendTyping = useCallback(
-    (store_id: number, buyer_id: number, isTyping: boolean) => {
+  const sendTyping = useCallback((store_id: number, buyer_id: number, isTyping: boolean) => {
       const socket = getSocket();
       if (!socket.connected) return;
 
@@ -143,8 +140,7 @@ export const useWebSocket = () => {
     []
   );
 
-  const onSessionUser = useCallback(
-    (callback: (data: { userId: number; role: "BUYER" | "SELLER" | "ADMIN"  }) => void) => {
+  const onSessionUser = useCallback((callback: (data: { userId: number; role: "BUYER" | "SELLER" | "ADMIN"  }) => void) => {
       const socket = getSocket();
       socket.on("session:user", callback);
 
@@ -153,8 +149,7 @@ export const useWebSocket = () => {
       };
     },[]);
 
-  const onSavedMessages = useCallback(
-    (callback: (data: ChatMessage[]) => void) => {
+  const onSavedMessages = useCallback((callback: (data: ChatMessage[]) => void) => {
       const socket = getSocket();
 
       const handler = (data: ChatMessage[]) => {
@@ -201,8 +196,7 @@ export const useWebSocket = () => {
   }, []);
 
 
-  const onChatJoined = useCallback(
-    (callback: (data: { userId: number }) => void) => {
+  const onChatJoined = useCallback( (callback: (data: { userId: number }) => void) => {
       const socket = getSocket();
       socket.on("chat:joined", callback);
 
@@ -230,8 +224,7 @@ export const useWebSocket = () => {
   );
 
 
-  const onTyping = useCallback(
-    (callback: (data: { userId: number; isTyping: boolean }) => void) => {
+  const onTyping = useCallback( (callback: (data: { userId: number; isTyping: boolean }) => void) => {
       const socket = getSocket();
       socket.on("chat:typing", callback);
 
@@ -242,8 +235,7 @@ export const useWebSocket = () => {
     []
   );
 
-  const onChatError = useCallback(
-    (callback: (error: { message: string }) => void) => {
+  const onChatError = useCallback((callback: (error: { message: string }) => void) => {
       const socket = getSocket();
       socket.on("chat:error", callback);
 
@@ -272,7 +264,32 @@ export const useWebSocket = () => {
     []
   );
 
+  const onRoomUpdate = useCallback((callback: (data: { store_id: number; buyer_id: number; last_message_at: string; last_message_preview: string; }) => void) => {
+      const socket = getSocket();
 
-  return { isConnected, socket, sendMessage, sendProductMessage, joinChatRoom, getChatRooms, onChatRooms, getMessages, sendTyping, 
-    onNewMessage, onChatJoined, onReadUpdate, onTyping, onChatError, onSavedMessages, onSessionUser, sendRead, onRoomsRefresh  };
+      socket.on("chat:room_update", callback);
+
+      return () => {
+        socket.off("chat:room_update", callback);
+      };
+    },
+    []
+  );
+
+ const onChatForbidden = useCallback((callback: (d: { message: string; reason?: string | null }) => void) => {
+    const socket = getSocket();
+    const handler = (d: { message: string; reason?: string | null }) => {
+      callback(d);
+    };
+    socket.on("chat:forbidden", handler);
+    return () => {
+      socket.off("chat:forbidden", handler);
+    };
+  },
+  []
+);
+
+
+  return { isConnected, socket, sendMessage, sendProductMessage, joinChatRoom, getChatRooms, onChatRooms, getMessages, sendTyping, onChatForbidden,
+    onNewMessage, onChatJoined, onReadUpdate, onTyping, onChatError, onSavedMessages, onSessionUser, sendRead, onRoomsRefresh, onRoomUpdate  };
 };
