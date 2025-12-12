@@ -180,7 +180,7 @@ const ChatPage: React.FC = () => {
 
   const {
     isConnected, sendMessage, joinChatRoom, getChatRooms, onChatRooms,
-    getMessages, sendTyping, onNewMessage, onChatJoined, onReadUpdate, onTyping,
+    getMessages, sendTyping, onNewMessage, onChatJoined, onReadUpdate, onTyping, onRoomUpdate,
     onChatError, onSavedMessages, onSessionUser, sendRead, sendProductMessage, onRoomsRefresh
   } = useWebSocket();
 
@@ -232,6 +232,38 @@ const ChatPage: React.FC = () => {
   const params = new URLSearchParams(window.location.search);
   const initialStore = params.get("store_id");
   const initialBuyer = params.get("buyer_id");
+
+  useEffect(() => {
+    if (!isConnected || !myUserId) return;
+
+    const off = onRoomUpdate((data) => {
+      setRooms((prev) =>
+        prev.map((room) => {
+          if (
+            room.store_id === data.store_id &&
+            room.buyer_id === data.buyer_id
+          ) {
+            const isActive =
+              selectedRoom &&
+              selectedRoom.store_id === data.store_id &&
+              selectedRoom.buyer_id === data.buyer_id;
+
+            return {
+              ...room,
+              last_message_at: data.last_message_at,
+              last_message_preview: data.last_message_preview,
+              unread_count: isActive
+                ? room.unread_count
+                : (room.unread_count || 0) + 1,
+            };
+          }
+          return room;
+        })
+      );
+    });
+
+    return off;
+  }, [isConnected, myUserId, selectedRoom, onRoomUpdate]);
 
   useEffect(() => {
     if (!isConnected) return;

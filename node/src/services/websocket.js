@@ -334,6 +334,7 @@ export const initializeWebSocket = (server) => {
           buyer_id: insertedMessage.buyer_id,
           sender_id: insertedMessage.sender_id,
           message_type: insertedMessage.message_type,
+          product_id: insertedMessage,product_id,
           content: insertedMessage.content,
           created_at: insertedMessage.created_at,
         });
@@ -354,6 +355,25 @@ export const initializeWebSocket = (server) => {
         const sellerId = sellerResult.rows[0].user_id;
 
         const receiverId = socket.userId === buyer_id ? sellerId : buyer_id;
+
+        let preview;
+        switch (insertedMessage.message_type) {
+          case "image":
+            preview = "📷 Gambar";
+            break;
+          case "item_preview":
+            preview = "🛒 Produk";
+            break;
+          default:
+            preview = insertedMessage.content.length > 50 ? insertedMessage.content.slice(0, max) + "…" : insertedMessage.content;
+        }
+
+        io.to(`user:${receiverId}`).emit("chat:room_update", {
+          store_id,
+          buyer_id,
+          last_message_at: insertedMessage.created_at,
+          last_message_preview: preview,
+        });
 
         const senderRes = await pool.query(
           `SELECT name FROM "User" WHERE user_id = $1`,

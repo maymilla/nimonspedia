@@ -272,7 +272,21 @@ export const useWebSocket = () => {
     []
   );
 
+  const onRoomUpdate = useCallback(
+    (callback: (data: {
+      store_id: number; buyer_id: number; last_message_at: string; last_message_preview: string;
+    }) => void) => {
+      const socket = getSocket();
+
+      socket.on("chat:room_update", callback);
+
+      return () => {
+        socket.off("chat:room_update", callback);
+      };
+    },
+    []
+  );
 
   return { isConnected, socket, sendMessage, sendProductMessage, joinChatRoom, getChatRooms, onChatRooms, getMessages, sendTyping, 
-    onNewMessage, onChatJoined, onReadUpdate, onTyping, onChatError, onSavedMessages, onSessionUser, sendRead, onRoomsRefresh  };
+    onNewMessage, onChatJoined, onReadUpdate, onTyping, onChatError, onSavedMessages, onSessionUser, sendRead, onRoomsRefresh, onRoomUpdate  };
 };
