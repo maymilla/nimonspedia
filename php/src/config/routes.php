@@ -23,6 +23,7 @@ class Router {
         $this->get('/stores/{id}', 'StoreController@index');
         
         // API routes (AJAX endpoints)
+        $this->get('/api/products', 'ProductController@discoverApi');
         $this->post('/api/products/search', 'ProductController@search');
         $this->post('/api/shoppingcart/add', 'ShoppingCartController@add');
         $this->get('/api/shoppingcart', 'ShoppingCartController@index');

@@ -73,6 +73,60 @@ class ProductController extends BaseController {
             ]
         ]);
     }
+
+    public function discoverApi() {
+        try {
+            $filters = [
+                'q' => isset($_GET['q']) ? trim($_GET['q']) : '', 
+                'category' => isset($_GET['category']) ? trim($_GET['category']) : '',
+                'min_price' => isset($_GET['min_price']) && $_GET['min_price'] !== '' ? $_GET['min_price'] : null,
+                'max_price' => isset($_GET['max_price']) && $_GET['max_price'] !== '' ? $_GET['max_price'] : null,
+                'sort' => isset($_GET['sort']) ? trim($_GET['sort']) : '',
+            ];
+            
+            $page = isset($_GET['page']) ? max(1, (int)$_GET['page']) : 1;
+            $perPage = isset($_GET['per_page']) ? max(1, (int)$_GET['per_page']) : 18;
+            
+            $products = $this->productModel->getFilteredProductsWithPagination($filters, $page, $perPage);
+            $totalProducts = $this->productModel->getFilteredProductsCount($filters);
+            $totalPages = (int) max(1, ceil($totalProducts / $perPage));
+            $page = min($page, $totalPages);
+            
+            $formattedProducts = array_map(function($p) {
+                return [
+                    'product_id' => $p['product_id'] ?? null,
+                    'product_name' => $p['product_name'] ?? '',
+                    'price' => (float)($p['price'] ?? 0),
+                    'stock' => (int)($p['stock'] ?? 0),
+                    'main_image_path' => $p['main_image_path'] ?? '',
+                    'store_id' => $p['store_id'] ?? null,
+                    'store_name' => $p['store_name'] ?? '',
+                    'category_name' => $p['category_name'] ?? '',
+                ];
+            }, $products);
+            
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode([
+                'success' => true,
+                'data' => $formattedProducts,
+                'pagination' => [
+                    'page' => $page,
+                    'perPage' => $perPage,
+                    'totalPages' => $totalPages,
+                    'total' => $totalProducts,
+                ]
+            ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+            exit;
+        } catch (Exception $e) {
+            header('Content-Type: application/json; charset=utf-8');
+            http_response_code(500);
+            echo json_encode([
+                'success' => false,
+                'error' => $e->getMessage()
+            ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+            exit;
+        }
+    }
 }
 
 
